@@ -292,7 +292,7 @@ test.describe('Historical period comparison', () => {
     live.archive = [entry(period(start, 28, days), today())];
     await openComparison(page, live);
     const order = await page.locator('#v-trend > *').evaluateAll(nodes => nodes.map(node => node.id || node.querySelector('h2')?.textContent));
-    expect(order.slice(0,4)).toEqual(['experimentOverview','experimentSummary','historicalComparison','dataBasis']);
+    expect(order.slice(0,5)).toEqual(['fixedCharts','experimentSummary','experimentOverview','historicalComparison','dataBasis']);
     expect(order.at(-1)).toBe('Vergleich zweier Werte');
     await expect(page.locator('#experimentOverview')).toBeVisible();
     await expect(page.locator('#experimentSummary')).toBeVisible();
@@ -307,9 +307,9 @@ test.describe('Historical period comparison', () => {
     await expect(page.locator('#cmpChart')).toContainText('Gewicht');
   });
 
-  test('release and storage metadata remain synchronized at 1.10.1', async ({ page }) => {
+  test('release and storage metadata remain synchronized at 1.11.0', async ({ page }) => {
     await gotoApp(page);
     expect(await page.evaluate(() => ({ version: VERSION, schema: DATA_VERSION, key: KEY, recovery: RECOVERY_KEY })))
-      .toEqual({ version: '1.10.1', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
+      .toEqual({ version: '1.11.0', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
   });
 });

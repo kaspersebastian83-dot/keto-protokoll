@@ -335,7 +335,7 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     await expect(page.locator('#wsel')).toHaveValue('1');
   });
 
-  test('experiment overview and data-basis rows fit before charts and comparison', async ({ page }) => {
+  test('experiment overview and data-basis rows fit after charts and before comparison', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState({ days: { [today()]: { w: 80, c: 30, k: 1 } } }));
     await page.locator('nav button[data-tab="trend"]').tap();
@@ -356,7 +356,7 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
     await expect(page.locator('#v-trend .chart').first()).toBeVisible();
     const order = await page.locator('#v-trend > *').evaluateAll(nodes => nodes.map(node => node.id||node.querySelector('h2')?.textContent));
-    expect(order.slice(0,4)).toEqual(['experimentOverview','experimentSummary','historicalComparison','dataBasis']);
+    expect(order.slice(0,5)).toEqual(['fixedCharts','experimentSummary','experimentOverview','historicalComparison','dataBasis']);
     await expect(page.locator('#cmpA')).toBeVisible();
     await expect(page.locator('#cmpB')).toBeVisible();
     await page.locator('#cmpA').selectOption('w');
@@ -388,7 +388,7 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     expect(await heading.evaluate(el => el.getBoundingClientRect().height > parseFloat(getComputedStyle(el).lineHeight))).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
     const order = await page.locator('#v-trend > *').evaluateAll(nodes => nodes.map(node => node.id || node.querySelector('h2')?.textContent));
-    expect(order.slice(0,4)).toEqual(['experimentOverview','experimentSummary','historicalComparison','dataBasis']);
+    expect(order.slice(0,5)).toEqual(['fixedCharts','experimentSummary','experimentOverview','historicalComparison','dataBasis']);
     await expect(page.locator('#v-trend .chart').first()).toBeVisible();
     await expect(page.locator('#cmpA')).toBeVisible();
     await expect(page.locator('#cmpB')).toBeVisible();
@@ -439,13 +439,13 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     expect(await panel.evaluate(el => getComputedStyle(el).overflowX)).not.toBe('auto');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
     const order = await page.locator('#v-trend > *').evaluateAll(nodes => nodes.map(node => node.id || node.querySelector('h2')?.textContent));
-    expect(order.slice(0,4)).toEqual(['experimentOverview','experimentSummary','historicalComparison','dataBasis']);
+    expect(order.slice(0,5)).toEqual(['fixedCharts','experimentSummary','experimentOverview','historicalComparison','dataBasis']);
     await expect(page.locator('#v-trend .chart').first()).toBeVisible();
     await expect(page.locator('#cmpA')).toBeVisible();
     await expect(page.locator('#cmpB')).toBeVisible();
   });
 
-  test('fixed charts keep readable SVG width inside keyboard and touch scroll regions', async ({ page }) => {
+  test('fixed charts are drawn at phone width and fit without sideways scrolling', async ({ page }) => {
     const start = addDays(today(), -20), change = addDays(start, 7);
     const meds = [{ id: 'syntheticMed', name: `Synthetic ${'long-name-'.repeat(12)}`,
       dose: '10 mg', category: 'Medikament', startedAt: start, stoppedAt: null }];
@@ -460,13 +460,13 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     await expect(figures).toHaveCount(7);
     await expect(page.locator('.fixed-charts > h2')).toBeVisible();
     await expect(figures.first().locator('.chart-meta')).toBeVisible();
-    await expect(figures.first().locator('.chart-scroll-hint')).toBeVisible();
+    await expect(figures.first().locator('.chart-scroll-hint')).toHaveCount(0);
     const widths = await page.locator('.fixed-charts .chart-viewport').evaluateAll(nodes => nodes.map(node => {
       const box = node.getBoundingClientRect();
       const svg = node.querySelector('svg').getBoundingClientRect();
       const caption = node.closest('figure').querySelector('figcaption').getBoundingClientRect();
       return { left: box.left, right: box.right, client: node.clientWidth, scroll: node.scrollWidth,
-        svg: svg.width, captionLeft: caption.left, captionRight: caption.right,
+        svg: svg.width, viewBox: node.querySelector('svg').getAttribute('viewBox'), captionLeft: caption.left, captionRight: caption.right,
         tabIndex: node.tabIndex, role: node.getAttribute('role'), label: node.getAttribute('aria-label') };
     }));
     expect(widths).toHaveLength(7);
@@ -476,19 +476,13 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
       expect(item.right).toBeLessThanOrEqual(viewportWidth + 1);
       expect(item.captionLeft).toBeGreaterThanOrEqual(-1);
       expect(item.captionRight).toBeLessThanOrEqual(viewportWidth + 1);
-      expect(item.svg).toBeGreaterThanOrEqual(599);
-      expect(item.scroll).toBeGreaterThan(item.client);
-      expect(item.tabIndex).toBe(0);
-      expect(item.role).toBe('region');
-      expect(item.label).toContain('seitlich verschiebbares Diagramm');
+      // Charts are drawn for the phone width: they fit without sideways scrolling.
+      expect(item.svg).toBeLessThanOrEqual(item.client + 1);
+      expect(item.scroll).toBeLessThanOrEqual(item.client + 1);
+      expect(item.viewBox).toBe('0 0 360 190');
+      expect(item.role).toBeNull();
     }
-    const first = page.locator('.fixed-charts .chart-viewport').first();
-    await first.evaluate(node => { node.scrollLeft = 120; });
-    expect(await first.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
-    await first.focus();
-    const beforeKey = await first.evaluate(node => node.scrollLeft);
-    await page.keyboard.press('ArrowRight');
-    await expect.poll(() => first.evaluate(node => node.scrollLeft)).toBeGreaterThan(beforeKey);
+    await expect(figures.first().locator('.chart-delta')).toHaveCount(0); // two weeks: no modeled trend yet
     await expect(figures.nth(3)).toContainText('Diastolisch: 2');
     await expect(figures.nth(3)).toContainText('diastolisch (gestrichelt)');
     for (const panel of ['#experimentOverview', '#experimentSummary', '#historicalComparison', '#dataBasis'])

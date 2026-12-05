@@ -52,7 +52,7 @@ it silently, no PWA install prompt and no offline support in that case.
 - Medication tracking: medications and supplements, daily adherence, and dose-change history
 - Doctor-agreed alert thresholds
 - Tracking periods: extend an active period, archive a period, start a new period, regenerate archived reports, and compare the current period descriptively with an archived period
-- Literature: curated references, reading progress, and references included in the doctor report
+- Curated literature references are included in the doctor report
 - Print: weekly A4 landscape fridge sheet, final doctor report, and saving as PDF through the browser print dialog
 - Data safety: local-only storage, JSON backup and restore, browser-local recovery around backup import, CSV export, schema migration, backup reminders, and persistent-storage request where supported
 - Installable PWA: home-screen installation, offline support, and GitHub Pages compatibility

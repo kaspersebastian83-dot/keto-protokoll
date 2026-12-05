@@ -47,9 +47,9 @@ async function openGuide(page, state = blankState()) {
 }
 
 test.describe('Bundled GI food guide', () => {
-  test('opens from the calculator, keeps seven primary tabs, and returns to the dated calculator', async ({ page }) => {
+  test('opens from the calculator, keeps six primary tabs, and returns to the dated calculator', async ({ page }) => {
     await openGuide(page);
-    await expect(page.locator('nav button[data-tab]')).toHaveCount(7);
+    await expect(page.locator('nav button[data-tab]')).toHaveCount(6);
     await expect(page.locator('#giSearch')).toBeFocused();
     await page.locator('#giToCalc').click();
     await expect(page.locator('#carbCalc')).toBeVisible();
