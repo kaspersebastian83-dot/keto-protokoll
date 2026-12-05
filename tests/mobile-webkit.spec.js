@@ -167,20 +167,50 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   });
 
-  test('Today rows stack and common controls meet phone touch targets', async ({ page }) => {
+  test('Today number rows sit beside their label, wide controls stack, and controls meet phone touch targets', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState());
     const row = page.locator('#v-day #todayDue .row').first();
     const label = await row.locator('label').boundingBox();
     const control = await row.locator('.inp').boundingBox();
-    expect(control.y).toBeGreaterThanOrEqual(label.y + label.height - 1);
-    expect(control.width).toBeGreaterThan(220);
+    expect(control.x).toBeGreaterThanOrEqual(label.x + label.width - 1);
+    expect(control.x + control.width).toBeLessThanOrEqual(page.viewportSize().width);
+    expect((await page.locator('#f_w').boundingBox()).width).toBeGreaterThanOrEqual(80);
+    for (const stacked of ['.row:has(> .scale)', '.row:has(> .carb-entry)']) {
+      const wide = page.locator(`#v-day ${stacked}`).first();
+      const lbl = await wide.locator('.lbl, label').first().boundingBox();
+      const ctl = await wide.locator('.scale, .carb-entry').first().boundingBox();
+      expect(ctl.y, stacked).toBeGreaterThanOrEqual(lbl.y + lbl.height - 1);
+    }
     for (const selector of ['#f_w', '#dpick', '[data-scale="en"][data-v="1"]',
       '[data-plan="y"]', '[data-sym]', '[data-nav="-1"]']) {
       const box = await page.locator(`#v-day ${selector}`).first().boundingBox();
       expect(box.height, selector).toBeGreaterThanOrEqual(44);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+  });
+
+  test('Settings jump bar reaches a section and medication rows fit the phone as cards', async ({ page }) => {
+    await gotoApp(page);
+    await seed(page, blankState({ settings: { ...blankState().settings, meds: [
+      { id: 'syntheticMed', name: 'Testmed A', dose: '10 mg', category: 'Medikament', startedAt: today(), stoppedAt: null }] } }));
+    await page.locator('nav button[data-tab="set"]').tap();
+    await expect(page.locator('#strip')).toBeHidden();
+    await expect(page.locator('.set-jump button')).toHaveCount(7);
+    await page.locator('[data-jump="setAlerts"]').tap();
+    await expect(page.locator('#setAlerts h2')).toBeInViewport();
+    await page.locator('[data-jump="setMeds"]').tap();
+    await expect(page.locator('#setMeds h2')).toBeInViewport();
+    const width = page.viewportSize().width;
+    for (const selector of ['[data-mk="name"]', '[data-mk="dose"]', '[data-mk="category"]', '[data-mdose]', '[data-mdel]']) {
+      const box = await page.locator(`#setMeds ${selector}`).boundingBox();
+      expect(box.height, selector).toBeGreaterThanOrEqual(44);
+      expect(box.x + box.width, selector).toBeLessThanOrEqual(width);
+    }
+    expect((await page.locator('#setMeds [data-mk="name"]').boundingBox()).width).toBeGreaterThan(250);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+    await page.locator('nav button[data-tab="day"]').tap();
+    await expect(page.locator('#strip')).toBeVisible();
   });
 
   test('carb dialog stacks ingredients, scrolls on a short phone viewport, and keeps actions reachable', async ({ page }) => {
@@ -308,14 +338,15 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   });
 
-  test('Week rows stack and its fields and navigation stay touchable', async ({ page }) => {
+  test('Week number rows sit beside their label and fields and navigation stay touchable', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState());
     await page.locator('nav button[data-tab="week"]').tap();
     const row = page.locator('#v-week .row').first();
     const label = await row.locator('label').boundingBox();
     const control = await row.locator('.inp').boundingBox();
-    expect(control.y).toBeGreaterThanOrEqual(label.y + label.height - 1);
+    expect(control.x).toBeGreaterThanOrEqual(label.x + label.width - 1);
+    expect(control.x + control.width).toBeLessThanOrEqual(page.viewportSize().width);
     for (const selector of ['#w_waist', '#w_note', '#wsel', '[data-wnav="-1"]', '[data-wnav="1"]'])
       expect((await page.locator(`#v-week ${selector}`).boundingBox()).height, selector).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);

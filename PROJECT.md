@@ -343,6 +343,10 @@ Presentation-only restyle: translucent glass panels over a soft gradient backgro
 
 Verlauf now opens with the seven fixed charts, each showing the modeled trend delta from the summary beside its title. The trend summary follows with the delta emphasised; the period overview is compact, and historical comparison (when no archive exists) and the data basis start collapsed. Screen charts are drawn for the current width class and no longer scroll sideways on phones; they use three grid lines, a soft area under single series and an emphasised last point. Chart mathematics, trend calculations, wording limits and print output are unchanged.
 
+#### Usability pass (1.11.0) — COMPLETE
+
+The header no longer repeats the version, and the day strip appears only on Heute and Woche. On phones, plain number rows in Heute and Woche keep label and field on one line while scales, segmented controls and the carbohydrate row still stack. Einstellungen opens with a jump bar and is ordered by frequency of use (Zeitraum, Backup, Medikamente, Messplan, Grenzwerte, Commitment, Durchgang, Löschen); medication rows render as cards on phones. No function, data field, or print output was removed.
+
 ### Later possibilities
 
 Uncommitted possibilities include an evidence/library refresh, onboarding/help improvements, import/convenience features, continued mobile refinement, and optional deeper statistical analysis only after explicit statistical and medical design review.
