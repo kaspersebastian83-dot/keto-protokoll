@@ -339,6 +339,10 @@ Glycemic load calculation remains a possible later feature; it is not part of P4
 
 Presentation-only restyle: translucent glass panels over a soft gradient background, a floating icon tab bar (docked at the bottom on phones, sticky at the top on wider screens), capsule buttons and segmented controls, with light/dark support and opaque fallbacks for reduced transparency. Data, analysis, and both print outputs are unchanged.
 
+#### Verlauf: charts first (1.11.0) — COMPLETE
+
+Verlauf now opens with the seven fixed charts, each showing the modeled trend delta from the summary beside its title. The trend summary follows with the delta emphasised; the period overview is compact, and historical comparison (when no archive exists) and the data basis start collapsed. Screen charts are drawn for the current width class and no longer scroll sideways on phones; they use three grid lines, a soft area under single series and an emphasised last point. Chart mathematics, trend calculations, wording limits and print output are unchanged.
+
 ### Later possibilities
 
 Uncommitted possibilities include an evidence/library refresh, onboarding/help improvements, import/convenience features, continued mobile refinement, and optional deeper statistical analysis only after explicit statistical and medical design review.

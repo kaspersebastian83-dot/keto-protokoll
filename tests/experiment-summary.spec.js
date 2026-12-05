@@ -49,6 +49,28 @@ test.describe('Experiment summary in Verlauf', () => {
     expect(fitted.result.delta).toBeCloseTo(-3, 10);
   });
 
+  test('charts lead Verlauf with the modeled trend delta beside each title; secondary panels start collapsed', async ({ page }) => {
+    const start = addDays(today(), -20);
+    await openSummary(page, withPeriod(start, 28, { days: {
+      [start]: { w: 82, sys: 130, dia: 84 }, [addDays(start, 7)]: { w: 80, sys: 128, dia: 83 },
+      [addDays(start, 14)]: { w: 79, sys: 126, dia: 82 },
+    } }));
+    const charts = page.locator('#fixedCharts figure.chart-fixed');
+    await expect(charts.nth(0).locator('.chart-delta')).toHaveText('Trend Δ −3 kg');
+    await expect(charts.nth(3).locator('.chart-delta')).toHaveText('Trend Δ −4 / −2 mmHg');
+    await expect(charts.nth(1).locator('.chart-delta')).toHaveCount(0); // no glucose data, no claim
+    await expect(row(page, 'w').locator('.summary-delta')).toHaveText('Δ −3 kg');
+    const tops = await page.evaluate(() => ['#fixedCharts', '#experimentSummary', '#experimentOverview']
+      .map(sel => document.querySelector(sel).getBoundingClientRect().top));
+    expect(tops[0]).toBeLessThan(tops[1]);
+    expect(tops[1]).toBeLessThan(tops[2]);
+    await expect(page.locator('#dataBasis details')).not.toHaveAttribute('open', '');
+    await expect(page.locator('#historicalComparison details')).not.toHaveAttribute('open', '');
+    await page.locator('#dataBasis summary').click();
+    await expect(page.locator('#dataBasis [data-quality="w"]')).toBeVisible();
+    expect(await page.evaluate(() => chartSet().join('').includes('chart-delta'))).toBe(false); // print unchanged
+  });
+
   test('positive and zero deltas use + and ± while zero daily values count', async ({ page }) => {
     const start = addDays(today(), -20);
     await openSummary(page, withPeriod(start, 28, { days: {
@@ -132,6 +154,8 @@ test.describe('Experiment summary in Verlauf', () => {
     } }));
     await expect(row(page, 'w')).toBeVisible();
     await expect(row(page, 'g')).toHaveCount(0);
+    await expect(page.locator('#experimentSummary')).toContainText('Modellierter Anfang → Ende je Messwert');
+    await page.locator('#experimentSummary details.more summary').click();
     const text = await page.locator('#experimentSummary').innerText();
     expect(text).toContain('modellierte Werte aus dem linearen Trend');
     expect(text).toContain('keine einzelnen ersten oder letzten Messungen');
@@ -158,14 +182,14 @@ test.describe('Experiment summary in Verlauf', () => {
     }
   });
 
-  test('summary precedes data basis and charts while comparison stays usable', async ({ page }) => {
+  test('charts come first, then the summary, while comparison stays usable', async ({ page }) => {
     const start = addDays(today(), -20);
     await openSummary(page, withPeriod(start, 28, { days: {
       [start]: { c: 30, k: 1 }, [addDays(start, 7)]: { c: 40, k: 1.1 },
       [addDays(start, 14)]: { c: 50, k: 1.2 },
     } }));
     const children = await page.locator('#v-trend > *').evaluateAll(nodes => nodes.map(node => node.id || node.querySelector('h2')?.textContent));
-    expect(children.slice(0,4)).toEqual(['experimentOverview','experimentSummary','historicalComparison','dataBasis']);
+    expect(children.slice(0,5)).toEqual(['fixedCharts','experimentSummary','experimentOverview','historicalComparison','dataBasis']);
     expect(children.at(-1)).toBe('Vergleich zweier Werte');
     const captions = await page.locator('#v-trend .chart figcaption').allTextContents();
     for (const label of ['Gewicht','Blutzucker nüchtern','Ketone','Blutdruck','Kohlenhydrate',

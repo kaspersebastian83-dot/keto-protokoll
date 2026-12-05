@@ -179,26 +179,46 @@ td.num,th.num{text-align:right}
 .chart{margin:0 0 18px}
 .chart figcaption{font-weight:500;margin-bottom:2px}
 .chart svg{width:100%;height:auto;display:block}
-.fixed-charts .chart-meta{display:block;color:var(--muted);font-size:.85rem;font-weight:400;overflow-wrap:anywhere}
+.fixed-charts .chart-fixed{margin:0;padding:14px 0 12px;border-top:1px solid var(--sep)}
+.fixed-charts>.sub+.chart-fixed{margin-top:10px}
+.fixed-charts figcaption{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;margin-bottom:6px}
+.fixed-charts .chart-title{font-size:1rem;font-weight:650;color:var(--text)}
+.fixed-charts .chart-delta{margin-left:auto;font-size:.85rem;font-weight:650;color:var(--ink);background:var(--pill);padding:2px 10px;border-radius:999px;white-space:nowrap}
+.fixed-charts .chart-meta{flex:1 0 100%;color:var(--muted);font-size:.78rem;font-weight:400;overflow-wrap:anywhere}
 .fixed-charts .chart-viewport{max-width:100%}
+.fixed-charts .gl{stroke:var(--sep)}
+.fixed-charts .s1,.fixed-charts .s2,.fixed-charts .s3{stroke-width:2.4;stroke-linecap:round}
+.fixed-charts circle{r:1.8px}
+.fixed-charts circle.last{r:4.2px;stroke:var(--field);stroke-width:2}
+.fixed-charts .area{stroke:none;opacity:.1}
+.fixed-charts .s1a{fill:var(--ink)}.fixed-charts .s2a{fill:var(--s2)}.fixed-charts .s3a{fill:var(--keto)}
 .fixed-charts .bp-diastolic{stroke-dasharray:6 4}
 .fixed-charts .key-dashed{background:none!important;border-top:2px dashed var(--s2);height:0}
-.fixed-charts .chart-scroll-hint{display:none}
-@media(max-width:600px){
- .fixed-charts .chart-viewport{overflow-x:auto;-webkit-overflow-scrolling:touch}
- .fixed-charts .chart-viewport svg{min-width:600px}
- .fixed-charts .chart-scroll-hint{display:block;margin:2px 0 6px}
-}
-.overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.overview-stat{min-width:0;border:1px solid var(--soft);border-radius:16px;padding:10px 14px;overflow-wrap:anywhere;background:var(--inset)}
-.overview-stat h3{font-size:.9rem;font-weight:500;color:var(--muted);margin:0 0 4px}
+.fixed-charts .chart-fixed>.sub{font-size:.78rem;margin-top:4px}
+details.more{margin-top:8px}
+details.more>summary,details.fold>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+details.more>summary::-webkit-details-marker,details.fold>summary::-webkit-details-marker{display:none}
+details.more>summary{color:var(--muted);font-size:.88rem}
+details.more>summary::after,details.fold>summary::after{content:"";width:8px;height:8px;margin-left:auto;margin-right:4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;flex:none}
+details.more[open]>summary::after,details.fold[open]>summary::after{transform:rotate(225deg)}
+details.more>summary::after{margin-left:6px}
+details.fold>summary h2{margin:0}
+details.fold[open]>summary{margin-bottom:6px}
+.panel:has(>details.fold:not([open])){padding-top:6px;padding-bottom:6px}
+.overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.overview-stat{min-width:0;border:1px solid var(--soft);border-radius:16px;padding:8px 12px;overflow-wrap:anywhere;background:var(--inset);font-size:.9rem}
+.overview-stat h3{font-size:.78rem;font-weight:500;color:var(--muted);margin:0 0 2px}
 .overview-stat p{margin:0}
 .overview-stat .sub{margin-top:3px}
 .summary-list{list-style:none;padding:0;margin:10px 0 12px}
-.summary-row{min-width:0;padding:10px 0;border-bottom:1px solid var(--sep);overflow-wrap:anywhere}
-.summary-row h3{font-size:.95rem;font-weight:500;margin:0 0 2px}
-.summary-value,.summary-basis{display:block}
-.summary-basis{color:var(--muted);font-size:.85rem}
+.summary-row{min-width:0;padding:8px 0;border-bottom:1px solid var(--sep);overflow-wrap:anywhere;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline}
+.summary-row:last-child{border-bottom:0}
+.summary-row h3{font-size:.95rem;font-weight:500;margin:0;grid-column:1;grid-row:1}
+.summary-value{display:contents}
+.summary-sep{display:none}
+.summary-delta{grid-column:2;grid-row:1;text-align:right;font-weight:650;color:var(--ink);white-space:nowrap}
+.summary-range{grid-column:1;grid-row:2;color:var(--muted);font-size:.85rem}
+.summary-basis{grid-column:2;grid-row:2;text-align:right;color:var(--muted);font-size:.75rem}
 .period-compare-list{list-style:none;padding:0;margin:12px 0}
 .period-compare-row{padding:12px 0;border-bottom:1px solid var(--sep);min-width:0;overflow-wrap:anywhere}
 .period-compare-row h3{font-size:.95rem;font-weight:500;margin:0 0 6px}
@@ -237,7 +257,8 @@ td.num,th.num{text-align:right}
 #status.show{opacity:1}
 [hidden]{display:none!important}
 @media (max-width:540px){.row{grid-template-columns:1fr 140px}.strip{grid-template-columns:repeat(15,1fr)}header h1{font-size:1.45rem}}
-@media (max-width:540px){.overview-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:330px){.overview-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:450px){.summary-range{white-space:nowrap}.summary-basis{grid-column:1/-1;grid-row:3;text-align:left}}
 @media (max-width:450px){
  #v-day .row:not(.wide),#v-week .row:not(.wide){grid-template-columns:minmax(0,1fr);gap:5px}
  #v-day .row .inp,#v-week .row .inp{width:100%;min-width:0}
@@ -1596,18 +1617,20 @@ const wser=f=>Object.entries(S.weeks).map(([n,w])=>[(n-1)*7+3,w[f]]).filter(p=>p
 function chart(title,series,o={}){
  const pts=series.flatMap(s=>s.pts);
  const counts=o.seriesLabels?o.seriesLabels.map((label,i)=>`${label}: ${series[i].pts.length}`).join(' · '):`${pts.length} ${pts.length===1?'dargestellter Wert':'dargestellte Werte'}`;
- const cap=`<figcaption>${o.screen?`<span class="chart-title">${title}</span>`:title}${o.unit?` <span class="sub">(${o.unit})</span>`:''}${o.screen?`<span class="chart-meta">${counts}${o.source?` · ${o.source}`:''}</span>`:''}</figcaption>`;
+ const cap=`<figcaption>${o.screen?`<span class="chart-title">${title}</span>`:title}${o.unit?` <span class="sub">(${o.unit})</span>`:''}${o.screen&&o.delta?`<span class="chart-delta" title="Veränderung im modellierten Trend">${o.delta}</span>`:''}${o.screen?`<span class="chart-meta">${counts}${o.source?` · ${o.source}`:''}</span>`:''}</figcaption>`;
  const figureClass=o.screen?'chart chart-fixed':'chart';
  if(!pts.length&&!o.goalSteps)return `<figure class="${figureClass}">${cap}<p class="sub">${o.screen?'Noch keine Messwerte.':'Noch keine Werte.'}</p></figure>`;
- const n=N(),W=600,H=o.h||170,L=44,R=10,T=10,B=22;
+ const narrow=!!o.screen&&window.matchMedia('(max-width:600px)').matches;
+ const n=N(),W=narrow?360:600,H=o.h||(narrow?190:170),L=narrow?38:44,R=10,T=10,B=22;
  const ys=pts.map(p=>p[1]);if(o.band)ys.push(...o.band);if(o.goal!=null)ys.push(o.goal);if(o.goalSteps)ys.push(...o.goalSteps.map(p=>p[1]));
  let lo=Math.min(...ys),hi=Math.max(...ys),pad=(hi-lo)*.15;if(!pad)pad=Math.abs(hi)*.05||1;lo-=pad;hi+=pad;
  const X=x=>L+x/(n-1)*(W-L-R),Y=y=>T+(1-(y-lo)/(hi-lo))*(H-T-B);
  const dec=hi-lo<3?2:hi-lo<15?1:0;
  let g='';
  if(o.band)g+=`<rect class="band" x="${L}" width="${W-L-R}" y="${Y(o.band[1]).toFixed(1)}" height="${(Y(o.band[0])-Y(o.band[1])).toFixed(1)}"/>`;
- for(let i=0;i<=4;i++){const y=lo+(hi-lo)*i/4,py=Y(y).toFixed(1);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${py}" y2="${py}"/><text x="${L-6}" y="${+py+4}" text-anchor="end">${fmt(y,dec)}</text>`}
- for(let w=0;w*7<n;w+=2)g+=`<text x="${X(w*7).toFixed(1)}" y="${H-5}">W${w+1}</text>`;
+ for(let i=0;i<=4;i+=o.screen?2:1){const y=lo+(hi-lo)*i/4,py=Y(y).toFixed(1);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${py}" y2="${py}"/><text x="${L-6}" y="${+py+4}" text-anchor="end">${fmt(y,dec)}</text>`}
+ const weekStep=o.screen?Math.max(2,2*Math.ceil(Math.ceil(n/7)/(narrow?12:26))):2;
+ for(let w=0;w*7<n;w+=weekStep)g+=`<text x="${X(w*7).toFixed(1)}" y="${H-5}">W${w+1}</text>`;
  if(o.goal!=null)g+=`<line class="goal" x1="${L}" x2="${W-R}" y1="${Y(o.goal).toFixed(1)}" y2="${Y(o.goal).toFixed(1)}"/>`;
  if(o.goalSteps){
   const steps=o.goalSteps;
@@ -1618,12 +1641,13 @@ function chart(title,series,o={}){
  }
  if(o.markers)o.markers.filter(mk=>mk.x>=0&&mk.x<n).forEach(mk=>{const mx=X(mk.x).toFixed(1);g+=`<line class="goal" x1="${mx}" x2="${mx}" y1="${T}" y2="${H-B}"/><text x="${mx}" y="${T+9}" transform="rotate(-90,${mx},${T+9})" text-anchor="start">${esc(mk.label)}</text>`});
  series.forEach(s=>{if(!s.pts.length)return;const sp=[...s.pts].sort((a,b)=>a[0]-b[0]);
+  if(o.screen&&series.length===1&&sp.length>1)g+=`<polygon class="area ${s.cls}a" points="${sp.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')} ${X(sp.at(-1)[0]).toFixed(1)},${H-B} ${X(sp[0][0]).toFixed(1)},${H-B}"/>`;
   g+=`<path class="${s.cls}${s.lineClass?' '+s.lineClass:''}" d="M${sp.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('L')}"/>`;
-  g+=sp.map(p=>`<circle class="${s.cls}d" r="2.6" cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}"/>`).join('')});
+  g+=sp.map((p,i)=>`<circle class="${s.cls}d${o.screen&&i===sp.length-1?' last':''}" r="2.6" cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}"/>`).join('')});
  const description=`${title}. Einheit ${o.unit}. ${counts}. Zeitraum ${o.period}.${o.a11yNote?` ${o.a11yNote}`:''}`;
  const svg=o.screen?`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(description)}"><title>${esc(title)}</title><desc>${esc(description)}</desc>${g}</svg>`:
   `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}">${g}</svg>`;
- const plot=o.screen?`<div class="chart-viewport" data-chart-label="${esc(title)}">${svg}</div><p class="sub chart-scroll-hint" aria-hidden="true">Diagramm seitlich verschieben</p>`:svg;
+ const plot=o.screen?`<div class="chart-viewport" data-chart-label="${esc(title)}">${svg}</div>`:svg;
  return `<figure class="${figureClass}">${cap}${plot}${o.screen&&!pts.length?'<p class="sub">Noch keine Messwerte. Der hinterlegte Zielverlauf wird angezeigt.</p>':''}${o.note?`<p class="sub">${o.note}</p>`:''}</figure>`;
 }
 function doseMarkers(){
@@ -1671,19 +1695,27 @@ function chart2(labelA,ptsA,unitA,labelB,ptsB,unitB){
  drawSeries(ptsB,YB,'s2');
  return `<figure class="chart">${cap}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${labelA} / ${labelB}">${g}</svg><p class="sub" style="color:var(--ink)"><span class="key" style="background:var(--ink)"></span>${labelA} (${unitA})</p><p class="sub" style="color:var(--s2)"><span class="key" style="background:var(--s2)"></span>${labelB} (${unitB})</p></figure>`;
 }
-function chartSet(screen=false){
+function summaryDeltaText(row,withUnit=true){
+ const rounded=Number(row.delta.toFixed(row.digits));
+ const sign=rounded>0?'+':rounded<0?'−':'±';
+ return `${sign}${fmt(Math.abs(rounded),row.digits)}${withUnit&&row.unit?` ${row.unit}`:''}`;
+}
+function chartSet(screen=false,summaryRows=[]){
  const start=S.settings.start,end=addDays(start,N()-1);
+ const trendRow=id=>summaryRows.find(row=>row.id===id);
+ const delta=(...ids)=>{const rows=ids.map(trendRow);if(!rows.every(Boolean))return '';
+  return `Trend Δ ${rows.map((row,i)=>summaryDeltaText(row,i===rows.length-1)).join(' / ')}`};
  const goalSteps=carbGoalsInRange(start,end).map(e=>[e.date&&e.date>start?diffDays(start,e.date):0,e.value]);
  const period=screen?`${fd(start,{day:'2-digit',month:'2-digit',year:'numeric'})} bis ${fd(end,{day:'2-digit',month:'2-digit',year:'numeric'})}`:'';
- const fixed=(title,series,options)=>chart(title,series,{...options,screen,period});
+ const fixed=(title,series,options,...ids)=>chart(title,series,{...options,screen,period,delta:screen?delta(...ids):''});
  return [
-  fixed('Gewicht',[{pts:ser('w'),cls:'s1'}],{unit:'kg'}),
-  fixed('Blutzucker nüchtern',[{pts:ser('g'),cls:'s1'}],{unit:'mg/dl'}),
-  fixed('Ketone',[{pts:ser('k'),cls:'s3'}],{unit:'mmol/l',band:[0.5,3],note:'Grüne Fläche: 0,5–3,0 mmol/l, der übliche Bereich einer ernährungsbedingten Ketose.',a11yNote:'Grüne Fläche: 0,5 bis 3,0 mmol/l als Referenzbereich.'}),
-  fixed('Blutdruck',[{pts:ser('sys'),cls:'s1'},{pts:ser('dia'),cls:'s2',lineClass:screen?'bp-diastolic':''}],{unit:'mmHg',seriesLabels:['Systolisch','Diastolisch'],source:'abgeleitete Tageswerte',markers:doseMarkers(),note:screen?'<span class="key" style="background:var(--ink)"></span>systolisch (durchgezogen)<span class="key key-dashed"></span>diastolisch (gestrichelt). Gestrichelte senkrechte Linie: Dosisänderung.':'<span class="key" style="background:var(--ink)"></span>systolisch<span class="key" style="background:var(--s2)"></span>diastolisch. Gestrichelte senkrechte Linie: Dosisänderung.',a11yNote:'Systolisch durchgezogen, diastolisch gestrichelt. Senkrechte gestrichelte Linien markieren Dosisänderungen.'}),
-  fixed('Kohlenhydrate',[{pts:ser('c'),cls:'s2'}],{unit:'g/Tag',goalSteps,note:'Gestrichelt: das jeweils gültige Limit.',a11yNote:'Eine gestrichelte Stufenlinie zeigt den jeweils gültigen Zielverlauf.'}),
-  fixed('Ruhepuls (Garmin, Wochenmittel)',[{pts:wser('rhr'),cls:'s1'}],{unit:'/min'}),
-  fixed('Bauchumfang',[{pts:wser('waist'),cls:'s1'}],{unit:'cm',source:'Wochenwert'})
+  fixed('Gewicht',[{pts:ser('w'),cls:'s1'}],{unit:'kg'},'w'),
+  fixed('Blutzucker nüchtern',[{pts:ser('g'),cls:'s1'}],{unit:'mg/dl'},'g'),
+  fixed('Ketone',[{pts:ser('k'),cls:'s3'}],{unit:'mmol/l',band:[0.5,3],note:'Grüne Fläche: 0,5–3,0 mmol/l, der übliche Bereich einer ernährungsbedingten Ketose.',a11yNote:'Grüne Fläche: 0,5 bis 3,0 mmol/l als Referenzbereich.'},'k'),
+  fixed('Blutdruck',[{pts:ser('sys'),cls:'s1'},{pts:ser('dia'),cls:'s2',lineClass:screen?'bp-diastolic':''}],{unit:'mmHg',seriesLabels:['Systolisch','Diastolisch'],source:'abgeleitete Tageswerte',markers:doseMarkers(),note:screen?'<span class="key" style="background:var(--ink)"></span>systolisch (durchgezogen)<span class="key key-dashed"></span>diastolisch (gestrichelt). Gestrichelte senkrechte Linie: Dosisänderung.':'<span class="key" style="background:var(--ink)"></span>systolisch<span class="key" style="background:var(--s2)"></span>diastolisch. Gestrichelte senkrechte Linie: Dosisänderung.',a11yNote:'Systolisch durchgezogen, diastolisch gestrichelt. Senkrechte gestrichelte Linien markieren Dosisänderungen.'},'sys','dia'),
+  fixed('Kohlenhydrate',[{pts:ser('c'),cls:'s2'}],{unit:'g/Tag',goalSteps,note:'Gestrichelt: das jeweils gültige Limit.',a11yNote:'Eine gestrichelte Stufenlinie zeigt den jeweils gültigen Zielverlauf.'},'c'),
+  fixed('Ruhepuls (Garmin, Wochenmittel)',[{pts:wser('rhr'),cls:'s1'}],{unit:'/min'},'rhr'),
+  fixed('Bauchumfang',[{pts:wser('waist'),cls:'s1'}],{unit:'cm',source:'Wochenwert'},'waist')
  ];
 }
 function compareChartHTML(idA,idB){
@@ -1763,10 +1795,10 @@ function experimentDataBasisHTML({daily,weekly}){
    <span class="quality-status">Trendberechnung ${item.trendReady?'möglich':'noch nicht möglich'}</span>
    ${id==='bp'?`<span class="quality-detail">2 Messungen vollständig: ${item.bpComplete} von ${item.count} Blutdrucktagen</span>`:''}</li>`;
  }).join('');
- return `<section class="panel data-basis" id="dataBasis" aria-labelledby="dataBasisHeading"><h2 id="dataBasisHeading">Datenbasis für Auswertungen</h2>
+ return `<section class="panel data-basis" id="dataBasis" aria-labelledby="dataBasisHeading"><details class="fold"><summary><h2 id="dataBasisHeading">Datenbasis für Auswertungen</h2></summary>
   <h3>Tägliche Werte</h3><ul class="quality-list">${rows(OVERVIEW_DAILY,daily)}</ul>
   <h3>Wöchentliche Werte</h3><ul class="quality-list">${rows(OVERVIEW_WEEKLY,weekly)}</ul>
-  <p class="sub">Die Trendberechnung dieser App benötigt Werte aus mindestens drei Wochen.</p>
+  <p class="sub">Die Trendberechnung dieser App benötigt Werte aus mindestens drei Wochen.</p></details>
  </section>`;
 }
 const SUMMARY_METRICS=[
@@ -1799,19 +1831,17 @@ function experimentSummary(state,asOf=today()){
 }
 function experimentSummaryHTML(summary){
  const rows=summary.rows.map(row=>{
-  const rounded=Number(row.delta.toFixed(row.digits));
-  const sign=rounded>0?'+':rounded<0?'−':'±';
   const unit=row.unit?` ${row.unit}`:'';
   return `<li class="summary-row" data-summary="${row.id}"><h3>${row.label}</h3>
-   <span class="summary-value">${fmt(row.start,row.digits)} → ${fmt(row.end,row.digits)}${unit} · Δ ${sign}${fmt(Math.abs(rounded),row.digits)}${unit}</span>
+   <span class="summary-value"><span class="summary-range">${fmt(row.start,row.digits)} → ${fmt(row.end,row.digits)}${unit}</span><span class="summary-sep"> · </span><b class="summary-delta">Δ ${summaryDeltaText(row)}</b></span>
    <span class="summary-basis">Datenbasis: ${row.count} ${row.count===1?'Wert':'Werte'} · ${row.weeks} ${row.weeks===1?'Woche':'Wochen'}</span></li>`;
  }).join('');
  const content=!summary.started?'<p>Der Durchgang hat noch nicht begonnen.</p>':
   !summary.rows.length?'<p>Für eine Trendzusammenfassung liegen noch nicht genügend Wochen mit Daten vor.</p>':
   `<ul class="summary-list">${rows}</ul>
-   <p class="sub">Anfang und Ende sind modellierte Werte aus dem linearen Trend über die vorhandenen Wochen, keine einzelnen ersten oder letzten Messungen. Die Zusammenfassung beschreibt aufgezeichnete Daten; sie bewertet weder statistische Signifikanz noch Ursachen.</p>
-   <p class="sub">Auch eine laufende Woche kann berücksichtigt werden, sobald Werte vorliegen; der Trend kann sich dadurch noch verändern.</p>`;
- return `<section class="panel experiment-summary" id="experimentSummary" aria-labelledby="experimentSummaryHeading"><h2 id="experimentSummaryHeading">Zusammenfassung des bisherigen Verlaufs</h2>${content}</section>`;
+   <details class="more"><summary>Hinweise zur Berechnung</summary><p class="sub">Anfang und Ende sind modellierte Werte aus dem linearen Trend über die vorhandenen Wochen, keine einzelnen ersten oder letzten Messungen. Die Zusammenfassung beschreibt aufgezeichnete Daten; sie bewertet weder statistische Signifikanz noch Ursachen.</p>
+   <p class="sub">Auch eine laufende Woche kann berücksichtigt werden, sobald Werte vorliegen; der Trend kann sich dadurch noch verändern.</p></details>`;
+ return `<section class="panel experiment-summary" id="experimentSummary" aria-labelledby="experimentSummaryHeading"><h2 id="experimentSummaryHeading">Veränderung im Trend</h2><p class="sub">Modellierter Anfang → Ende je Messwert</p>${content}</section>`;
 }
 function archiveSnapshotForComparison(entry){
  if(!plainObject(entry)||!plainObject(entry.data)||!validISODate(entry.archivedAt))return null;
@@ -1913,43 +1943,32 @@ function historicalComparisonContent(idx){
 }
 function historicalComparisonHTML(){
  const archives=Array.isArray(S.archive)?S.archive:[];
- if(!archives.length){selectedArchiveIndex=null;return `<section class="panel historical-comparison" id="historicalComparison" aria-labelledby="historicalComparisonHeading"><h2 id="historicalComparisonHeading">Mit früherem Durchgang vergleichen</h2><p>Ein Vergleich wird verfügbar, sobald ein früherer Durchgang archiviert wurde.</p></section>`}
+ if(!archives.length){selectedArchiveIndex=null;return `<section class="panel historical-comparison" id="historicalComparison" aria-labelledby="historicalComparisonHeading"><details class="fold"><summary><h2 id="historicalComparisonHeading">Mit früherem Durchgang vergleichen</h2></summary><p>Ein Vergleich wird verfügbar, sobald ein früherer Durchgang archiviert wurde.</p></details></section>`}
  if(!Number.isInteger(selectedArchiveIndex)||selectedArchiveIndex<0||selectedArchiveIndex>=archives.length)selectedArchiveIndex=archives.length-1;
  const options=[...archives.keys()].reverse().map(idx=>`<option value="${idx}"${idx===selectedArchiveIndex?' selected':''}>${esc(archiveComparisonLabel(archives[idx],idx))}</option>`).join('');
- return `<section class="panel historical-comparison" id="historicalComparison" aria-labelledby="historicalComparisonHeading"><h2 id="historicalComparisonHeading">Mit früherem Durchgang vergleichen</h2>
+ return `<section class="panel historical-comparison" id="historicalComparison" aria-labelledby="historicalComparisonHeading"><details class="fold" open><summary><h2 id="historicalComparisonHeading">Mit früherem Durchgang vergleichen</h2></summary>
   <label for="historicalArchive">Früherer Durchgang</label><select id="historicalArchive">${options}</select>
-  <div id="historicalComparisonContent">${historicalComparisonContent(selectedArchiveIndex)}</div></section>`;
+  <div id="historicalComparisonContent">${historicalComparisonContent(selectedArchiveIndex)}</div></details></section>`;
 }
 function renderTrend(){
  const asOf=today();
  const overview=experimentOverview(S,asOf);
  const dateFormat={day:'2-digit',month:'2-digit',year:'numeric'};
- $('#v-trend').innerHTML=`${experimentOverviewHTML(overview,asOf)}${experimentSummaryHTML(experimentSummary(S,asOf))}${historicalComparisonHTML()}${experimentDataBasisHTML(overview)}
- <section class="panel fixed-charts" aria-labelledby="fixedChartsHeading"><h2 id="fixedChartsHeading">Diagramme</h2>
+ const summary=experimentSummary(S,asOf);
+ $('#v-trend').innerHTML=`<section class="panel fixed-charts" id="fixedCharts" aria-labelledby="fixedChartsHeading"><h2 id="fixedChartsHeading">Diagramme</h2>
  <p class="sub">Zeitraum: ${fd(overview.range.start,dateFormat)} – ${fd(overview.range.end,dateFormat)}</p>
- <p class="sub">Die Punkte zeigen gespeicherte Messwerte. Linien verbinden diese Werte. Der modellierte Trend wird separat in der Zusammenfassung oben berechnet.</p>
- <p class="sub">Auch vorab eingetragene Werte innerhalb des konfigurierten Zeitraums können erscheinen.</p>
- ${chartSet(true).join('')}</section>
+ ${chartSet(true,summary.rows).join('')}
+ <details class="more"><summary>Hinweise zu den Diagrammen</summary>
+ <p class="sub">Die Punkte zeigen gespeicherte Messwerte. Linien verbinden diese Werte. Der modellierte Trend wird separat in der Zusammenfassung unten berechnet; „Trend Δ“ neben einem Diagramm stammt von dort.</p>
+ <p class="sub">Auch vorab eingetragene Werte innerhalb des konfigurierten Zeitraums können erscheinen.</p></details></section>
+ ${experimentSummaryHTML(summary)}${experimentOverviewHTML(overview,asOf)}${historicalComparisonHTML()}${experimentDataBasisHTML(overview)}
  <div class="panel"><h2>Vergleich zweier Werte</h2>
  <div class="row"><label for="cmpA"><b>Wert A</b></label><select id="cmpA">${METRICS.map(m=>`<option value="${m.id}"${m.id==='c'?' selected':''}>${m.label}</option>`).join('')}</select></div>
  <div class="row"><label for="cmpB"><b>Wert B</b></label><select id="cmpB">${METRICS.map(m=>`<option value="${m.id}"${m.id==='k'?' selected':''}>${m.label}</option>`).join('')}</select></div>
  <div id="cmpChart">${compareChartHTML('c','k')}</div></div>`;
- updateFixedChartScrollAccess();
 }
-function updateFixedChartScrollAccess(){
- const narrow=window.matchMedia('(max-width:600px)').matches;
- document.querySelectorAll('#v-trend .chart-viewport').forEach(viewport=>{
-  if(narrow){viewport.tabIndex=0;viewport.setAttribute('role','region');viewport.setAttribute('aria-label',`${viewport.dataset.chartLabel}: seitlich verschiebbares Diagramm`)}
-  else{viewport.removeAttribute('tabindex');viewport.removeAttribute('role');viewport.removeAttribute('aria-label')}
- });
-}
-window.addEventListener('resize',updateFixedChartScrollAccess);
-$('#v-trend').addEventListener('keydown',e=>{
- const viewport=e.target.closest('.chart-viewport');
- if(!viewport||e.target!==viewport||!['ArrowLeft','ArrowRight'].includes(e.key))return;
- viewport.scrollLeft+=e.key==='ArrowRight'?80:-80;
- e.preventDefault();
-});
+/* Screen charts are drawn for the current width class, so redraw when it changes. */
+window.matchMedia('(max-width:600px)').addEventListener('change',()=>{if(curTab==='trend')renderTrend()});
 $('#v-trend').addEventListener('change',e=>{
  if(e.target.id==='historicalArchive'){
   selectedArchiveIndex=Number(e.target.value);

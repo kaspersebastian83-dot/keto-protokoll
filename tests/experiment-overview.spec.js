@@ -148,10 +148,7 @@ test.describe('Experiment overview and data basis', () => {
     await page.locator('#cmpA').selectOption('w');
     await expect(page.locator('#cmpChart')).toContainText('Für diese Kombination liegen noch keine gemeinsamen Werte vor.');
     const sectionOrder = await page.locator('#v-trend > *').evaluateAll(nodes => nodes.map(node => node.id||node.querySelector('h2')?.textContent||''));
-    expect(sectionOrder[0]).toBe('experimentOverview');
-    expect(sectionOrder[1]).toBe('experimentSummary');
-    expect(sectionOrder[2]).toBe('historicalComparison');
-    expect(sectionOrder[3]).toBe('dataBasis');
+    expect(sectionOrder.slice(0,5)).toEqual(['fixedCharts','experimentSummary','experimentOverview','historicalComparison','dataBasis']);
     expect(sectionOrder.at(-1)).toBe('Vergleich zweier Werte');
   });
 

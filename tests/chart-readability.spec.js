@@ -30,7 +30,7 @@ test.describe('Fixed chart readability', () => {
     });
     await expect(page.locator('.fixed-charts')).toContainText(`Zeitraum: ${range}`);
     await expect(page.locator('.fixed-charts')).toContainText('Die Punkte zeigen gespeicherte Messwerte. Linien verbinden diese Werte.');
-    await expect(page.locator('.fixed-charts')).toContainText('Der modellierte Trend wird separat in der Zusammenfassung oben berechnet.');
+    await expect(page.locator('.fixed-charts')).toContainText('Der modellierte Trend wird separat in der Zusammenfassung unten berechnet');
     await expect(page.locator('.fixed-charts')).toContainText('vorab eingetragene Werte');
     await expect(fixed(page).nth(0).locator('.chart-meta')).toContainText('3 dargestellte Werte');
     await expect(fixed(page).nth(0).locator('circle.s1d')).toHaveCount(3);
@@ -74,6 +74,12 @@ test.describe('Fixed chart readability', () => {
     }
     expect(geometry[0].shownPoints[0][0]).toBe('44.0');
     expect(geometry[0].shownPoints[1][0]).toBe((44 + 7 / 27 * 546).toFixed(1));
+    // Screen-only decoration: three grid lines, a soft area under single series, an emphasised last point.
+    await expect(fixed(page).nth(0).locator('line.gl')).toHaveCount(3);
+    await expect(fixed(page).nth(0).locator('polygon.area')).toHaveCount(1);
+    await expect(fixed(page).nth(3).locator('polygon.area')).toHaveCount(0);
+    await expect(fixed(page).nth(0).locator('circle.last')).toHaveCount(1);
+    expect(await page.evaluate(() => chartSet().join('').includes('polygon'))).toBe(false);
     expect(await page.evaluate(() => ({ weight: ser('w'), systolic: ser('sys'), diastolic: ser('dia'), carbs: ser('c') })))
       .toEqual({ weight: [[0, 0], [7, 80]], systolic: [[0, 125], [7, 122]],
         diastolic: [[0, 82], [7, 78]], carbs: [[0, 0], [7, 40]] });

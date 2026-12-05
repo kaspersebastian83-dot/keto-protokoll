@@ -292,7 +292,7 @@ test.describe('Historical period comparison', () => {
     live.archive = [entry(period(start, 28, days), today())];
     await openComparison(page, live);
     const order = await page.locator('#v-trend > *').evaluateAll(nodes => nodes.map(node => node.id || node.querySelector('h2')?.textContent));
-    expect(order.slice(0,4)).toEqual(['experimentOverview','experimentSummary','historicalComparison','dataBasis']);
+    expect(order.slice(0,5)).toEqual(['fixedCharts','experimentSummary','experimentOverview','historicalComparison','dataBasis']);
     expect(order.at(-1)).toBe('Vergleich zweier Werte');
     await expect(page.locator('#experimentOverview')).toBeVisible();
     await expect(page.locator('#experimentSummary')).toBeVisible();
