@@ -9,7 +9,7 @@ test('normal app use requests resources only from the app origin', async ({ page
   await gotoApp(page);
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
 
-  for (const tab of ['week', 'lab', 'trend', 'print', 'set', 'lit', 'day']) {
+  for (const tab of ['week', 'lab', 'trend', 'print', 'set', 'day']) {
     await page.locator(`nav button[data-tab="${tab}"]`).click();
     await expect(page.locator(`#v-${tab}`)).toBeVisible();
   }

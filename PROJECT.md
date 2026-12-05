@@ -78,7 +78,7 @@ Important stored data includes:
 - alert thresholds
 - tracking periods
 - archived periods
-- literature reading state
+- literature reading state (legacy; retained for backup compatibility, no longer shown)
 
 Schema upgrades use the existing migration mechanism.
 
@@ -193,11 +193,7 @@ Users can:
 
 ### Literature
 
-Includes:
-
-- curated references
-- reading progress
-- references in the doctor report
+Curated references are listed in the doctor report. The separate Literatur tab and reading-progress view were removed in 1.11.0; stored reading state is kept untouched for backup compatibility.
 
 ### PWA
 
@@ -338,6 +334,10 @@ Potential goals include keyboard and accessibility review, responsive behavior, 
 The remaining planned P4 subphases are roadmap directions. Each must be inspected and scoped before implementation. Their bullets are not committed requirements.
 
 Glycemic load calculation remains a possible later feature; it is not part of P4.5.
+
+#### Liquid Glass visual redesign (1.11.0) — COMPLETE
+
+Presentation-only restyle: translucent glass panels over a soft gradient background, a floating icon tab bar (docked at the bottom on phones, sticky at the top on wider screens), capsule buttons and segmented controls, with light/dark support and opaque fallbacks for reduced transparency. Data, analysis, and both print outputs are unchanged.
 
 ### Later possibilities
 

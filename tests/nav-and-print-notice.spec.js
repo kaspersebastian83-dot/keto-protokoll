@@ -9,7 +9,7 @@ test.describe('Nav bar fixed height (Part A)', () => {
     await page.setViewportSize({ width: 1200, height: 800 });
     const wideHeight = await page.locator('nav').evaluate((el) => el.getBoundingClientRect().height);
 
-    await page.setViewportSize({ width: 320, height: 800 }); // narrow enough that all 7 tabs overflow
+    await page.setViewportSize({ width: 320, height: 800 }); // narrow enough that all 6 tabs overflow
     const overflows = await page.locator('nav').evaluate((el) => el.scrollWidth > el.clientWidth);
     expect(overflows).toBe(true); // confirms this actually exercises the overflow case, not a no-op
 
@@ -26,9 +26,22 @@ test.describe('Nav bar fixed height (Part A)', () => {
     const scrollLeft = await page.locator('nav').evaluate((el) => el.scrollLeft);
     expect(scrollLeft).toBeGreaterThan(0);
 
-    // The last tab (Literatur) is reachable by scrolling.
+    // The last tab (Einstellungen) is reachable by scrolling.
     await page.locator('nav').evaluate((el) => { el.scrollLeft = el.scrollWidth; });
-    await expect(page.locator('nav button[data-tab="lit"]')).toBeInViewport();
+    await expect(page.locator('nav button[data-tab="set"]')).toBeInViewport();
+  });
+});
+
+test.describe('Removed Literatur tab', () => {
+  test('there is no Literatur tab or view, stored reading state survives, and the report keeps its references', async ({ page }) => {
+    await gotoApp(page);
+    await seed(page, { ...blankState(), refRead: { example: true } });
+
+    await expect(page.locator('nav button[role="tab"]')).toHaveCount(6);
+    await expect(page.locator('nav button[data-tab="lit"]')).toHaveCount(0);
+    await expect(page.locator('#v-lit')).toHaveCount(0);
+    expect(await page.evaluate(() => S.refRead)).toEqual({ example: true });
+    expect(await page.evaluate(() => REFERENCES.length)).toBe(13);
   });
 });
 

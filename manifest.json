@@ -3,7 +3,7 @@
   "short_name": "Keto",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#FAFCFE",
+  "background_color": "#EEF2F8",
   "theme_color": "#1D3A6B",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
