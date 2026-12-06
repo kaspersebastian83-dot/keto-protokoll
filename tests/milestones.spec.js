@@ -47,6 +47,17 @@ test.describe('Milestone plan', () => {
     await expect(page.locator('#milestones')).toContainText('Sobald drei Gewichtswerte');
   });
 
+  test('a goal equal to the start is reached at once and Heute still renders', async ({ page }) => {
+    await gotoApp(page);
+    await seed(page, round([90, 90, 90, 90], { weight: 90, step: 2 }));
+    const plan = await page.evaluate(() => milestonePlan());
+    expect(plan.milestones).toEqual([{ value: 90, reachedOn: plan.startDay }]);
+    expect(plan.next).toBeNull();
+    await expect(page.locator('#todayDue')).toBeVisible();
+    await expect(page.locator('#milestones .ms-next')).toContainText('Ziel erreicht am');
+    expect(await page.evaluate(() => reportHTML())).toContain('1 von 1 erreicht');
+  });
+
   test('invalid stored goals become "no goal" on load', async ({ page }) => {
     await gotoApp(page);
     for (const goal of [{ weight: 5, step: 2 }, { weight: 80, step: 3 }, 'x', [80]]) {

@@ -2183,7 +2183,12 @@ function milestonePlan(){
  const startW=first.reduce((a,[,w])=>a+w,0)/3,startDay=first[2][0];
  const dir=goal.weight<startW?-1:1,step=goal.step,eps=1e-9;
  const values=[];
- if(Math.abs(goal.weight-startW)>eps){
+ if(Math.abs(goal.weight-startW)<=eps){
+  const milestones=[{value:goal.weight,reachedOn:startDay}];
+  const means=[];for(let ds=startDay;ds<=last;ds=addDays(ds,1)){const a=weightAvgAt(ds);if(a!=null)means.push([ds,a])}
+  return {goal,ready:true,startW,startDay,dir,current:means.length?means.at(-1)[1]:null,total:0,done:0,milestones,next:null,toNext:null};
+ }
+ {
   let m=dir<0?Math.floor((startW-eps)/step)*step:Math.ceil((startW+eps)/step)*step;
   while(dir*(goal.weight-m)>eps){values.push(Number(m.toFixed(2)));m+=dir*step}
   values.push(goal.weight);
@@ -2203,7 +2208,7 @@ function milestonesHTML(){
  const reached=plan.milestones.filter(m=>m.reachedOn),todayHit=reached.filter(m=>m.reachedOn===today());
  const pct=v=>plan.total?Math.max(0,Math.min(100,v/plan.total*100)):100;
  const ticks=plan.milestones.map(m=>`<span class="ms-tick${m.reachedOn?' on':''}" style="left:${pct(Math.abs(m.value-plan.startW)).toFixed(1)}%" title="${fmt(m.value,1)} kg"></span>`).join('');
- const status=!plan.next?`<p class="ms-next"><b>Ziel erreicht</b> am ${fd(reached.at(-1).reachedOn,{day:'numeric',month:'numeric'})}</p>`:
+ const status=!plan.next?`<p class="ms-next"><b>Ziel erreicht</b>${reached.length?` am ${fd(reached.at(-1).reachedOn,{day:'numeric',month:'numeric'})}`:''}</p>`:
   `<p class="ms-next">Nächste Etappe: <b>${fmt(plan.next.value,1)} kg</b>${plan.toNext!=null?` · noch ${fmt(plan.toNext,1)} kg`:''}</p>`;
  return `<section class="panel milestones" id="milestones" aria-labelledby="milestonesHeading">${head}
  ${todayHit.length?`<p class="ms-hit" role="status">Etappe erreicht: ${todayHit.map(m=>`${fmt(m.value,1)} kg`).join(', ')}</p>`:''}

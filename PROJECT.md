@@ -357,6 +357,32 @@ Heute opens with a "Seit Start" card: three values (default weight, ketones, sys
 
 
 
+#### Data safety (1.14.0) — COMPLETE
+
+- Unreadable stored data (broken JSON, or JSON that is not a state object) is no longer overwritten by the next save. It is kept under `ketoProtokoll_corrupt_<timestamp>`; Heute shows a warning with download and "Backup laden", and Einstellungen → Backup lists kept copies with download and delete. If no copy fits, saving is blocked until the original has been downloaded. "Alles löschen" removes kept copies.
+- Two open tabs: a save in another tab is loaded via the `storage` event, keeping text currently being typed. As a second guard, `persistState` refuses to write when storage differs from the last read or write, loads the newer data and says so.
+- iPhone print tip: home-screen apps have storage separate from Safari, so the tip explains the backup route and offers a backup button.
+
+#### Weekly recap (1.15.0) — COMPLETE
+
+Woche shows "Rückblick Woche N" for every started week: weekly means of the daily values and the weekly values, each with the difference to the week before; recorded vs due measurements up to today; plan adherence; symptoms; medication intake. Plain weekly observations without judgement of direction. A complete weekly check-in folds away (remembered only when the user taps it). On Heute, in the first three days of a new week and only after that week's check-in is complete, a card links to the recap; opening or hiding it is remembered per device and per round.
+
+#### Report: summary first and an in-app view (1.16.0) — COMPLETE
+
+"Laborwerte" follows "Verlauf im Überblick" directly, so trend changes and lab results start on page 1; report tables are slightly more compact on paper. "Bericht ansehen" on Drucken shows the same report full-screen in the app, always as a light page, with Drucken and Schließen; on narrow screens the lab unit moves next to the name (screen only). The tab bar's selected tab sits under a sliding liquid-glass lens (decorative only, solid pill with reduced transparency).
+
+#### 7-day weight mean, event markers, days within agreed limits (1.17.0) — COMPLETE
+
+- The weight chart shows single readings as dots and the 7-day mean of stored weights (at least three in seven days) as the line, on screen and in print. The weight tile and the morning check show the mean and its weekly change. A plain moving average, not a forecast.
+- Optional day field `ev` (event, max. 40 characters, quick chips) — additive like `note`, no schema change — shown as dotted markers in every drawn fixed chart, in the weekly recap and in the report. Marker labels run down inside the chart.
+- For BP, glucose and pulse: days with a value whose readings all stayed within the doctor-agreed limits valid on that date; a BP day counts only when a recorded component has its own limit. Shown in Verlauf, the weekly recap and the report; nothing without agreed limits.
+
+#### Milestones toward a personal weight goal (1.18.0) — COMPLETE
+
+Optional goal in Einstellungen → "Persönliches Ziel": a target weight the user sets (or agreed with the doctor) and a step size (1, 2, 2,5 or 5 kg); the app never proposes a value. Stored as `settings.goal` = `{weight, step}` or `null`, additive and normalized on every load. Start = mean of the first three weights of the round; milestones sit on multiples of the step, the goal last; a milestone is reached when the 7-day mean is at or beyond it and keeps the date first reached. A goal equal to the start counts as reached at once. Shown on Heute below "Seit Start", in the morning check when one is reached that morning, and as one line in the report.
+
+### Later possibilities
+
 Uncommitted possibilities include an evidence/library refresh, onboarding/help improvements, import/convenience features, continued mobile refinement, and optional deeper statistical analysis only after explicit statistical and medical design review.
 
 The project does not promise diagnosis, personalized treatment advice, automatic health scoring, causal inference, or predictive disease models.
