@@ -343,6 +343,12 @@ Presentation-only restyle: translucent glass panels over a soft gradient backgro
 
 Verlauf now opens with the seven fixed charts, each showing the modeled trend delta from the summary beside its title. The trend summary follows with the delta emphasised; the period overview is compact, and historical comparison (when no archive exists) and the data basis start collapsed. Screen charts are drawn for the current width class and no longer scroll sideways on phones; they use three grid lines, a soft area under single series and an emphasised last point. Chart mathematics, trend calculations, wording limits and print output are unchanged.
 
+#### Usability pass (1.12.0) — COMPLETE
+
+The header no longer repeats the version. On phones the day grid is replaced by a progress bar; tapping it reveals the full grid, and the grid stays where it navigates (Heute, Woche). On wider screens the grid is always shown there. Plain number rows in Heute and Woche keep label and field on one line on phones, while scales, segmented controls and the carbohydrate row still stack. Einstellungen is ordered by frequency of use (Zeitraum, Backup, Medikamente stay open; Messplan, Grenzwerte, Commitment, Neuer Durchgang and Alles löschen start folded, with a short status where useful); medication rows render as cards on phones.
+
+Which sections are open is a device-only view preference stored under `ketoProtokoll_ui`. It contains no health data, is not part of backups, and is removed by "Alles löschen". Tests run with all sections open via `gotoApp`; the default view is covered by tests that pass `{ defaultView: true }`. No function, data field, or print output was removed.
+
 ### Later possibilities
 
 Uncommitted possibilities include an evidence/library refresh, onboarding/help improvements, import/convenience features, continued mobile refinement, and optional deeper statistical analysis only after explicit statistical and medical design review.
