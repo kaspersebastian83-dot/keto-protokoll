@@ -165,9 +165,9 @@ test.describe('Experiment overview and data basis', () => {
       recovery: localStorage.getItem(RECOVERY_KEY) }))).toEqual(before);
   });
 
-  test('release and storage metadata remain synchronized at version 1.15.0', async ({ page }) => {
+  test('release and storage metadata remain synchronized at version 1.16.0', async ({ page }) => {
     await gotoApp(page);
     expect(await page.evaluate(() => ({ version: VERSION, schema: DATA_VERSION, key: KEY, recovery: RECOVERY_KEY })))
-      .toEqual({ version: '1.15.0', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
+      .toEqual({ version: '1.16.0', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
   });
 });

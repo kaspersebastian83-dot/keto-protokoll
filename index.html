@@ -323,6 +323,19 @@ details.fold[open]>summary{margin-bottom:6px}
 .recap-chip.full{background:var(--ketoBand)}
 .recap-card p{margin:2px 0 0}
 .recap-delta small{font-weight:400;color:var(--muted);font-size:.75rem}
+.report-view{width:100vw;max-width:100vw;height:100vh;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;background:#E9EDF2;color:#1B2430}
+.report-view::backdrop{background:rgba(8,14,24,.5)}
+.report-view[open]{display:flex;flex-direction:column}
+.report-view-bar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:rgba(255,255,255,.92);border-bottom:1px solid #C9D4E0;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.report-view-bar h2{flex:1;margin:0;font-size:1.05rem;color:#1D3A6B}
+.report-view-bar .btn{min-height:44px;--ink:#1D3A6B;--paper:#fff;--text:#1B2430;--soft:#C9D4E0;--inset:#fff}
+.report-view-page{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 8px calc(env(safe-area-inset-bottom,0px) + 24px)}
+/* The report is designed for paper: show it as a light page in every color scheme. */
+.report-view-page .report{--paper:#FFFFFF;--ink:#1D3A6B;--text:#1B2430;--muted:#5A6676;--line:#C9D4E0;--keto:#0F7F73;--ketoBand:rgba(15,127,115,.13);--s2:#B4541F;--warn:#B42318;--hair:#dfe5ec;--inkwash:#1D3A6B0D;--sep:#dfe5ec;--soft:#C9D4E0;--field:#fff;--well:#f2f5f8;--grid:#E6EDF5;
+ max-width:190mm;margin:0 auto;padding:12mm 10mm;background:#fff;color:#000;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.12);font-size:10.5pt}
+.report-view-page .report table{width:100%;border-collapse:collapse}
+.lab-unit-inline{display:none}
+@media (max-width:600px){.report-view-page{padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 24px)}.report-view-page .report{padding:7mm 3mm;border-radius:0;overflow-x:auto}.report-view-page .report table.data{font-size:7.8pt}.report-view-page .report table.data th{font-size:7.2pt;hyphens:auto;-webkit-hyphens:auto}.report-view-page .lab-report-table th .small{font-size:6.6pt}.report-view-page .report table.data td,.report-view-page .report table.data th{padding:1.4mm 1mm}.report-view-page .lab-report-table th:nth-child(2),.report-view-page .lab-report-table td:nth-child(2){display:none}.report-view-page .lab-unit-inline{display:inline;color:#5A6676}.report-view-page .report .cg{grid-template-columns:1fr}.report-view-page .report .stats td{display:block;width:auto;border-right:0;padding:0 0 3mm!important}}
 .fold-hint{margin-left:auto;color:var(--muted);font-size:.85rem;font-weight:400}
 details.fold>summary .fold-hint+*{margin-left:0}
 details.fold>summary:has(.fold-hint)::after{margin-left:0}
@@ -398,7 +411,7 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 .report h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:27pt;color:var(--ink);letter-spacing:-.01em;line-height:1.05;margin:0}
 .report-title .subtitle{font-size:10.3pt;color:var(--muted);margin-top:2mm}
 .report-title .rule{height:1pt;background:var(--ink);margin:5mm 0 6mm}
-.report .stats{width:100%;border-collapse:collapse;margin-bottom:9mm}
+.report .stats{width:100%;border-collapse:collapse;margin-bottom:7mm}
 .report .stats td{width:33.33%;padding:0 6mm 0 0;vertical-align:top;border-right:.6pt solid var(--line)}
 .report .stats td:last-child{border-right:0;padding-right:0}
 .report .stats td:not(:first-child){padding-left:6mm}
@@ -411,7 +424,7 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 .report h2+.lab-report-table{break-inside:auto}
 .report .lab-report-table thead{display:table-header-group}
 .report table{font-size:9.5pt}
-.report table.data td{padding:1.9mm 2.5mm;border-bottom:.4pt solid var(--hair)}
+.report table.data td{padding:1.25mm 2.5mm;border-bottom:.4pt solid var(--hair)}
 .report table.data th{border-bottom:1pt solid var(--ink)}
 .report table.data tr:nth-child(even) td{background:var(--inkwash)}
 .report table.data td.num,.report table.data th.num{font-variant-numeric:tabular-nums}
@@ -484,6 +497,10 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
   <div class="btns"><button type="submit" class="btn primary" id="mcNext">Weiter</button><button type="button" class="btn" id="mcSkip">Überspringen</button><button type="button" class="btn" id="mcClose">Beenden</button></div>
  </form>
 </dialog>
+<dialog id="reportView" class="report-view" aria-labelledby="reportViewTitle">
+ <div class="report-view-bar"><h2 id="reportViewTitle">Bericht</h2><button type="button" class="btn" id="reportViewPrint">Drucken</button><button type="button" class="btn primary" id="reportViewClose">Schließen</button></div>
+ <div class="report-view-page" id="reportViewPage"></div>
+</dialog>
 <dialog id="labImport" class="lab-import-dialog" aria-labelledby="labImportTitle" aria-describedby="labImportHelp">
  <h2 id="labImportTitle">Laborbefund einfügen</h2>
  <p id="labImportHelp" class="sub">Ausgangswerte aus vier Tab-Spalten einfügen: Parameter, Wert, Einheit, Referenzbereich. Die Prüfung erfolgt nur in diesem Browser.</p>
@@ -501,7 +518,7 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
 const CORRUPT_PREFIX='ketoProtokoll_corrupt_';
-const VERSION='1.15.0'; // keep in sync with package.json, package-lock.json, and sw.js
+const VERSION='1.16.0'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
@@ -2531,6 +2548,8 @@ function reportHTML(){
  <table class="data"><thead><tr><th>Parameter</th><th>Einheit</th><th class="num">Anfang (Trend)</th><th class="num">Ende (Trend)</th><th class="num">Veränderung</th></tr></thead><tbody>
  ${DR.map(([l,f,u,d])=>trendRow(l,u,d,weeklyPairsDay(f))).join('')}${WR.map(([l,f,u,d])=>trendRow(l,u,d,weeklyPairsWeek(f))).join('')}</tbody></table>
  <p class="small">Anfang und Ende basieren auf dem linearen Trend über alle Wochen mit Daten, nicht auf einzelnen Wochenwerten, damit einzelne ungewöhnliche Wochen das Ergebnis nicht verzerren.</p>
+ <h2>Laborwerte</h2>
+ ${labs.length?`<table class="data lab-report-table"><thead><tr><th>Parameter</th><th>Einheit</th><th>Normbereich</th><th class="num">Ausgang${S.labDates.base?'<br><span class="small">'+fd(S.labDates.base,{day:'2-digit',month:'2-digit',year:'numeric'})+'</span>':''}</th><th class="num">Abschluss${S.labDates.end?'<br><span class="small">'+fd(S.labDates.end,{day:'2-digit',month:'2-digit',year:'numeric'})+'</span>':''}</th><th class="num">Veränderung</th></tr></thead><tbody>${labs.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.unit)}</td><td>${esc(r.range)||'–'}</td><td class="num">${esc(r.base)||'–'}${isOutOfRange(num(r.base),r.range)?'<sup>*</sup>':''}</td><td class="num">${esc(r.end)||'–'}${isOutOfRange(num(r.end),r.range)?'<sup>*</sup>':''}</td><td class="num">${delta(r.base,r.end,2).replace(/<[^>]+>/g,'')}</td></tr>`).join('')}</tbody></table>${labs.some(r=>isOutOfRange(num(r.base),r.range)||isOutOfRange(num(r.end),r.range))?'<p class="small">* außerhalb des angegebenen Labor-Referenzbereichs</p>':''}`:'<p>Keine Laborwerte eingetragen.</p>'}
  <h2>Umsetzung</h2>
  <p>Im Plan geblieben (Selbsteinschätzung): ${pl.length?`${py} Tage voll, ${pt} teilweise, ${pl.length-py-pt} nicht (von ${pl.length} Tagen mit Angabe)`:'keine Angaben'}.</p>
  <p>Ketonmessungen: ${kd.length?`${kin} von ${kd.length} bei 0,5 mmol/l oder höher, Mittelwert ${fmt(kd.reduce((s,d)=>s+d.k,0)/kd.length,2)} mmol/l`:'keine'}.</p>
@@ -2538,8 +2557,6 @@ function reportHTML(){
  ${goalHistory.length>1?`<p class="small">Kohlenhydrat-Limit: ${goalHistory.map(e=>`${e.date?`ab ${fd(e.date,{day:'2-digit',month:'2-digit',year:'numeric'})}`:'Beginn des Zeitraums'}: ${fmt(e.value,0)} g/Tag`).join(' · ')}</p>`:''}
  <p>Blutdruck an ${bpTwo} Tagen mit zwei Messungen erfasst, an ${bpOne} Tagen mit einer.</p>
  <h2>Kurven</h2><div class="cg">${charts.join('')}</div>
- <h2>Laborwerte</h2>
- ${labs.length?`<table class="data lab-report-table"><thead><tr><th>Parameter</th><th>Einheit</th><th>Normbereich</th><th class="num">Ausgang${S.labDates.base?'<br><span class="small">'+fd(S.labDates.base,{day:'2-digit',month:'2-digit',year:'numeric'})+'</span>':''}</th><th class="num">Abschluss${S.labDates.end?'<br><span class="small">'+fd(S.labDates.end,{day:'2-digit',month:'2-digit',year:'numeric'})+'</span>':''}</th><th class="num">Veränderung</th></tr></thead><tbody>${labs.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.unit)}</td><td>${esc(r.range)||'–'}</td><td class="num">${esc(r.base)||'–'}${isOutOfRange(num(r.base),r.range)?'<sup>*</sup>':''}</td><td class="num">${esc(r.end)||'–'}${isOutOfRange(num(r.end),r.range)?'<sup>*</sup>':''}</td><td class="num">${delta(r.base,r.end,2).replace(/<[^>]+>/g,'')}</td></tr>`).join('')}</tbody></table>${labs.some(r=>isOutOfRange(num(r.base),r.range)||isOutOfRange(num(r.end),r.range))?'<p class="small">* außerhalb des angegebenen Labor-Referenzbereichs</p>':''}`:'<p>Keine Laborwerte eingetragen.</p>'}
  ${meds.length?`<h2>Medikation</h2>
  <table class="data"><thead><tr><th>Name</th><th>Letzte Dosis</th><th>Kategorie</th><th class="num">Einnahme (gesamter Zeitraum)</th></tr></thead><tbody>${meds.map(m=>{const {taken,logged}=medAdherence(st.start,end,m),period=medPeriodText(m),lastDate=m.stoppedAt&&m.stoppedAt<=end?addDays(m.stoppedAt,-1):end;return `<tr><td>${esc(m.name)}${period?`<br><span class="small">${esc(period)}</span>`:''}</td><td>${esc(medDoseOnDate(m,lastDate))}</td><td>${esc(m.category)}</td><td class="num">${logged?fmt(taken/logged*100,0)+' %':'–'} <span class="small">(${logged} Tage erfasst)</span></td></tr>`}).join('')}</tbody></table>
  ${validDoseChanges.length?`<p class="small" style="margin-top:2mm">Dosisänderungen</p><table class="data"><thead><tr><th>Datum</th><th>Medikament</th><th>Alte Dosis</th><th>Neue Dosis</th></tr></thead><tbody>${[...validDoseChanges].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).map(c=>{const m=st.meds.find(x=>x.id===c.medId);return `<tr><td>${fd(c.date)}</td><td>${esc(m.name)}</td><td>${esc(c.oldDose)||'–'}</td><td>${esc(c.newDose)}</td></tr>`}).join('')}</tbody></table>`:''}`:''}
@@ -2565,21 +2582,39 @@ function reportHTML(){
 // limitation where window.print() is unreliable — not fixable in-app, so
 // this is advisory only and never disables the print buttons themselves.
 const isStandalone=()=>(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+const reportViewDialog=$('#reportView');
+let reportViewLauncher=null;
+function openReportView(button){
+ reportViewLauncher=button;
+ $('#reportViewPage').innerHTML=reportHTML();
+ // Screen only: a copy of the unit next to the name, used when the unit column is hidden on narrow screens.
+ document.querySelectorAll('#reportViewPage .lab-report-table tbody tr').forEach(row=>{
+  const unit=row.cells[1]?.textContent.trim();
+  if(unit)row.cells[0].insertAdjacentHTML('beforeend',`<span class="lab-unit-inline"> (${esc(unit)})</span>`);
+ });
+ reportViewDialog.showModal();
+ $('#reportViewPage').scrollTop=0;
+ $('#reportViewClose').focus();
+}
+$('#reportViewClose').addEventListener('click',()=>reportViewDialog.close());
+$('#reportViewPrint').addEventListener('click',()=>{reportViewDialog.close();doPrint(reportHTML(),false)});
+reportViewDialog.addEventListener('close',()=>{$('#reportViewPage').innerHTML='';if(reportViewLauncher&&reportViewLauncher.isConnected)reportViewLauncher.focus()});
 function renderPrint(){
  const def=Math.min(nWeeks(),Math.max(1,weekOf(today())));
- $('#v-print').innerHTML=`${isStandalone()?'<div class="panel" id="standaloneNote"><p>Falls sich beim Drucken nichts öffnet: Die App vom Home-Bildschirm hat auf dem iPhone einen eigenen Datenspeicher, getrennt von Safari. In Safari wären deine Daten deshalb nicht da.</p><p class="sub">So geht es trotzdem: hier „Backup speichern“, die Seite in Safari öffnen, dort „Backup laden“ und drucken. Danach weiter nur in der App eintragen, sonst entstehen zwei getrennte Stände.</p><div class="btns"><button type="button" class="btn" id="printBackup">Backup speichern</button></div></div>':''}<div class="panel"><h2>Kühlschrank-Blatt</h2><p class="sub">Eine Woche auf A4 quer. Leer drucken zum Ausfüllen, oder mit den schon erfassten Werten.</p>
+ $('#v-print').innerHTML=`${isStandalone()?'<div class="panel" id="standaloneNote"><p>Falls sich beim Drucken nichts öffnet: Die App vom Home-Bildschirm hat auf dem iPhone einen eigenen Datenspeicher, getrennt von Safari. In Safari wären deine Daten deshalb nicht da.</p><p class="sub">Zum Zeigen in der Praxis reicht „Bericht ansehen“ – das klappt direkt hier. Für Papier: hier „Backup speichern“, die Seite in Safari öffnen, dort „Backup laden“ und drucken. Danach weiter nur in der App eintragen, sonst entstehen zwei getrennte Stände.</p><div class="btns"><button type="button" class="btn" id="printBackup">Backup speichern</button></div></div>':''}<div class="panel"><h2>Kühlschrank-Blatt</h2><p class="sub">Eine Woche auf A4 quer. Leer drucken zum Ausfüllen, oder mit den schon erfassten Werten.</p>
  <div class="row"><label for="pw"><b>Woche</b></label><select id="pw">${Array.from({length:nWeeks()},(_,i)=>{const [a]=weekRange(i+1);return `<option value="${i+1}" ${i+1===def?'selected':''}>Woche ${i+1} (ab ${fd(a)})</option>`}).join('')}</select></div>
  <div class="row"><label for="pfill"><b>Erfasste Werte eintragen</b><small>aus: leeres Blatt</small></label><input id="pfill" type="checkbox" style="width:22px;height:22px;justify-self:end"></div>
  <div class="btns"><button type="button" class="btn primary" id="doSheet">Blatt drucken</button></div></div>
  <div class="panel"><h2>Bericht für die Abschlussbesprechung</h2><p class="sub">Überblick, Kurven, Laborwerte vorher und nachher, Beschwerden und Notizen. Im Druckdialog kannst du auch als PDF speichern.</p>
  <div class="row wide"><label for="pq"><b>Fragen an den Arzt</b><small>sammle sie über die drei Monate hier, sie erscheinen am Ende des Berichts</small></label><textarea id="pq" rows="4">${esc(S.settings.questions)}</textarea></div>
- <div class="btns"><button type="button" class="btn primary" id="doReport">Bericht drucken</button></div></div>`;
+ <div class="btns"><button type="button" class="btn primary" id="viewReport">Bericht ansehen</button><button type="button" class="btn" id="doReport">Bericht drucken</button></div></div>`;
 }
 $('#v-print').addEventListener('change',e=>{if(e.target.id==='pq'){S.settings.questions=e.target.value;save()}});
 $('#v-print').addEventListener('click',e=>{
  if(e.target.id==='printBackup'){doExportBackup();return}
  if(e.target.id==='doSheet')doPrint(sheetHTML(+$('#pw').value,$('#pfill').checked),true);
  if(e.target.id==='doReport'){S.settings.questions=$('#pq').value;save();doPrint(reportHTML(),false)}
+ if(e.target.id==='viewReport'){S.settings.questions=$('#pq').value;save();openReportView(e.target)}
 });
 
 /* ---------- settings ---------- */
