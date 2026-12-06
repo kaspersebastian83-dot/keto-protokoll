@@ -259,6 +259,42 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     await expect(page.locator('#strip')).toBeVisible(); // the choice is remembered on this device
   });
 
+  test('trend card and morning check fit the phone with touchable controls', async ({ page }) => {
+    await gotoApp(page);
+    const start = addDays(today(), -29), days = {};
+    for (let i = 0; i < 29; i++) days[addDays(start, i)] = { w: 90 - i * 0.1, k: 0.5 + i * 0.02, sys1: 140, dia1: 90 };
+    await seed(page, blankState({ settings: { ...blankState().settings, start }, days }));
+    const width = page.viewportSize().width;
+    const tiles = await page.locator('#todayTrends .tt-tile').evaluateAll(nodes => nodes.map(node => {
+      const box = node.getBoundingClientRect();
+      return { left: box.left, right: box.right, top: box.top, overflow: node.scrollWidth - node.clientWidth };
+    }));
+    expect(tiles).toHaveLength(3);
+    expect(new Set(tiles.map(tile => Math.round(tile.top))).size).toBe(1); // one row
+    for (const tile of tiles) {
+      expect(tile.left).toBeGreaterThanOrEqual(0);
+      expect(tile.right).toBeLessThanOrEqual(width);
+      expect(tile.overflow).toBeLessThanOrEqual(1);
+    }
+    expect((await page.locator('#todayTrendsEdit').boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await page.locator('#morningCheckOpen').tap();
+    await expect(page.locator('#mc_w')).toBeFocused();
+    for (const selector of ['#mc_w', '#mcNext', '#mcSkip', '#mcClose']) {
+      const box = await page.locator(selector).boundingBox();
+      expect(box.height, selector).toBeGreaterThanOrEqual(44);
+      expect(box.x + box.width, selector).toBeLessThanOrEqual(width);
+    }
+    expect(await page.locator('#mc_w').evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(16);
+    await page.locator('#mcSkip').tap();
+    await page.locator('#mcSkip').tap();
+    await page.locator('#mcSkip').tap();
+    await expect(page.locator('#mcTitle')).toHaveText('Blutdruck · 1. Messung');
+    const bp = await page.locator('#mcInputs input').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().right));
+    expect(Math.max(...bp)).toBeLessThanOrEqual(width);
+    await page.locator('#mcClose').tap();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+  });
+
   test('carb dialog stacks ingredients, scrolls on a short phone viewport, and keeps actions reachable', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState({ days: { [today()]: { c: 18 } } }));

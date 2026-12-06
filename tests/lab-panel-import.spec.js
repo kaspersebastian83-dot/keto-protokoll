@@ -262,7 +262,7 @@ test.describe('Laboratory baseline panel import', () => {
     const before = await page.evaluate(() => ({ report: reportHTML(), sheet: sheetHTML(1, true), version: VERSION, dataVersion: DATA_VERSION, keys: [KEY, RECOVERY_KEY] }));
     expect(before.report).toContain('Synthetic parameter');
     expect(before.sheet).not.toContain('Synthetic parameter');
-    expect(before.version).toBe('1.12.0');
+    expect(before.version).toBe('1.13.0');
     expect(before.dataVersion).toBe(7);
     expect(before.keys).toEqual(['ketoProtokoll_v1', 'ketoProtokoll_recovery_v1']);
     await page.evaluate(() => startNewRound());
