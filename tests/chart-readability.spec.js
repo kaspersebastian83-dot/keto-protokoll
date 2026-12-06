@@ -45,7 +45,7 @@ test.describe('Fixed chart readability', () => {
     expect(await page.evaluate(() => ({ live: JSON.stringify(S), key: localStorage.getItem(KEY),
       recovery: localStorage.getItem(RECOVERY_KEY) }))).toEqual(before);
     expect(await page.evaluate(() => ({ version: VERSION, schema: DATA_VERSION, key: KEY, recovery: RECOVERY_KEY })))
-      .toEqual({ version: '1.16.0', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
+      .toEqual({ version: '1.17.0', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
   });
 
   test('screen presentation preserves observation and goal geometry, BP values, and non-color series distinction', async ({ page }) => {
@@ -76,7 +76,8 @@ test.describe('Fixed chart readability', () => {
     expect(geometry[0].shownPoints[1][0]).toBe((44 + 7 / 27 * 546).toFixed(1));
     // Screen-only decoration: three grid lines, a soft area under single series, an emphasised last point.
     await expect(fixed(page).nth(0).locator('line.gl')).toHaveCount(3);
-    await expect(fixed(page).nth(0).locator('polygon.area')).toHaveCount(1);
+    await expect(fixed(page).nth(2).locator('polygon.area')).toHaveCount(1);
+    await expect(fixed(page).nth(0).locator('polygon.area')).toHaveCount(0); // weight: dots plus 7-day mean, no area
     await expect(fixed(page).nth(3).locator('polygon.area')).toHaveCount(0);
     await expect(fixed(page).nth(0).locator('circle.last')).toHaveCount(1);
     expect(await page.evaluate(() => chartSet().join('').includes('polygon'))).toBe(false);
@@ -91,7 +92,8 @@ test.describe('Fixed chart readability', () => {
     expect(await fixed(page).nth(4).locator('path.goal').getAttribute('d')).toMatch(/^M[\d.]+,[\d.]+H[\d.]+V[\d.]+H[\d.]+$/);
     await expect(fixed(page).nth(2).locator('rect.band')).toHaveCount(1);
     await expect(fixed(page).nth(2)).toContainText('0,5–3,0 mmol/l');
-    await expect(fixed(page).nth(0).locator('path.s1')).toHaveCount(1);
+    await expect(fixed(page).nth(0).locator('path.s1')).toHaveCount(0); // two weights: too few for a 7-day mean
+    await expect(fixed(page).nth(0).locator('circle.raw')).toHaveCount(2);
     await expect(fixed(page).nth(3).locator('path.s1, path.s2')).toHaveCount(2);
   });
 
@@ -112,8 +114,7 @@ test.describe('Fixed chart readability', () => {
     await expect(fixed(page).nth(0).locator('circle')).toHaveCount(1);
     await expect(fixed(page).nth(0).locator('.chart-meta')).toContainText('1 dargestellter Wert');
     await expect(fixed(page).nth(1).locator('circle')).toHaveCount(1);
-    await expect(fixed(page).nth(0).locator('path.s1')).toHaveCount(1);
-    expect(await fixed(page).nth(0).locator('path.s1').getAttribute('d')).not.toContain('L');
+    await expect(fixed(page).nth(0).locator('path.s1')).toHaveCount(0); // a single weight is a dot, not a line
     await expect(page.locator('#experimentSummary .summary-row')).toHaveCount(0);
     const weight = fixed(page).nth(0).locator('svg');
     await expect(weight.locator('title')).toHaveText('Gewicht');
