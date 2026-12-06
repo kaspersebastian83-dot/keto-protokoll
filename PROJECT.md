@@ -349,7 +349,13 @@ The header no longer repeats the version. On phones the day grid is replaced by 
 
 Which sections are open is a device-only view preference stored under `ketoProtokoll_ui`. It contains no health data, is not part of backups, and is removed by "Alles löschen". Tests run with all sections open via `gotoApp`; the default view is covered by tests that pass `{ defaultView: true }`. No function, data field, or print output was removed.
 
-### Later possibilities
+#### Trend card and morning check (1.13.0) — COMPLETE
+
+Heute opens with a "Seit Start" card: three values (default weight, ketones, systolic blood pressure; changeable via "Anpassen", up to three) with the latest stored value, a small line of the values so far, and the modeled trend delta that Verlauf already calculates. Before a trend exists the card says so instead of showing a number. Tapping a tile opens Verlauf. The chosen values are a device-only view preference in `ketoProtokoll_ui`.
+
+"Morgen-Check starten" walks through the measurements that are due today and still open, one per screen with a large number field: weight, glucose, ketones, each blood pressure reading, pulse. It writes the same day fields as the form, uses the same plausibility hints (an implausible value needs a second confirmation), and the doctor-agreed limits are checked as before. It is offered only for today and only while something is open; the form stays for everything else.
+
+
 
 Uncommitted possibilities include an evidence/library refresh, onboarding/help improvements, import/convenience features, continued mobile refinement, and optional deeper statistical analysis only after explicit statistical and medical design review.
 
