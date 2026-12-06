@@ -64,6 +64,35 @@ test.describe('Trend card on Heute', () => {
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ketoProtokoll_ui')).trends)).toEqual(['w', 'sys', 'g']);
     expect(JSON.stringify(await stored(page))).not.toContain('trends');
   });
+
+  test('choosing only values without history keeps the card and its Anpassen button', async ({ page }) => {
+    await gotoApp(page);
+    await seed(page, monthOfData());
+    await page.click('#todayTrendsEdit');
+    await page.click('[data-trend-pick="waist"]'); // refused: already three
+    await page.click('[data-trend-pick="k"]');
+    await page.click('[data-trend-pick="sys"]');
+    await page.click('[data-trend-pick="waist"]');
+    await page.click('[data-trend-pick="w"]');
+    await expect(page.locator('#todayTrends .tt-label')).toHaveText(['Bauchumfang']);
+    await page.click('#todayTrendsEdit');
+    await page.reload();
+    await expect(page.locator('#todayTrends .tt-value')).toHaveText(['– cm']);
+    await page.click('#todayTrendsEdit'); // still reachable: the user can switch back
+    await page.click('[data-trend-pick="w"]');
+    await expect(page.locator('#todayTrends .tt-label')).toHaveText(['Bauchumfang', 'Gewicht']);
+  });
+
+  test('a weekly value counts as soon as its week has started, matching the trend delta', async ({ page }) => {
+    await gotoApp(page);
+    const start = addDays(today(), -21); // today is the first day of week 4
+    const weeks = { 1: { waist: 104 }, 2: { waist: 103 }, 3: { waist: 102 }, 4: { waist: 100.5 } };
+    await seed(page, blankState({ settings: { ...blankState().settings, start }, weeks }));
+    await page.evaluate(() => { ui.trends = ['waist']; saveUi(); renderDay(); });
+    const tile = page.locator('#todayTrends .tt-tile');
+    await expect(tile.locator('.tt-value')).toHaveText('100,5 cm');
+    expect(await page.evaluate(() => experimentSummary(S, today()).rows.find(r => r.id === 'waist').weeks)).toBe(4);
+  });
 });
 
 test.describe('Morning check', () => {
@@ -149,6 +178,31 @@ test.describe('Morning check', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('#morningCheck')).toBeHidden();
     await expect(page.locator('#hint_g')).toHaveText('Ungewöhnlicher Wert — Tippfehler?'); // same hint as on the form
+  });
+
+  test('a failed save keeps the step open and is never reported as saved', async ({ page }) => {
+    await gotoApp(page);
+    await seed(page, blankState());
+    await page.click('#morningCheckOpen');
+    await page.evaluate(() => {
+      window.__realSetItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); };
+    });
+    await page.fill('#mc_w', '82,4');
+    await page.click('#mcNext');
+    await expect(page.locator('#mcTitle')).toHaveText('Gewicht');
+    await expect(page.locator('#mcWarn')).toContainText('Speichern fehlgeschlagen');
+    await page.click('#mcClose');
+    await expect(page.locator('#status')).toHaveText('Speichern fehlgeschlagen – bitte Backup exportieren');
+    await page.evaluate(() => { Storage.prototype.setItem = window.__realSetItem; });
+    expect((await stored(page)).days[today()]).toBeUndefined();
+    // The value is still on screen (in memory), as with the form. The next successful save stores it.
+    await page.click('#morningCheckOpen');
+    await expect(page.locator('#mcTitle')).toHaveText('Blutzucker');
+    await page.fill('#mc_g', '95');
+    await page.click('#mcNext');
+    await expect(page.locator('#mcTitle')).toHaveText('Ketone');
+    expect((await stored(page)).days[today()]).toEqual({ w: 82.4, g: 95 });
   });
 
   test('follows the measurement plan, respects doctor-agreed limits, and is offered only for today', async ({ page }) => {

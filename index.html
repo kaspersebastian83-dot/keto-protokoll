@@ -1026,7 +1026,7 @@ function todayTrendIds(){
 }
 function todayTrendPoints(id,source){
  const last=diffDays(S.settings.start,today());
- return (source==='week'?wser(id):ser(id)).filter(p=>typeof p[1]==='number'&&Number.isFinite(p[1])&&p[0]<=last).sort((a,b)=>a[0]-b[0]);
+ return (source==='week'?wser(id):ser(id)).filter(p=>typeof p[1]==='number'&&Number.isFinite(p[1])&&(source==='week'?p[0]-3:p[0])<=last).sort((a,b)=>a[0]-b[0]);
 }
 function sparklineSVG(points){
  if(points.length<2)return '<svg class="tt-spark" viewBox="0 0 100 30" aria-hidden="true" focusable="false"></svg>';
@@ -1044,7 +1044,8 @@ function todayTrendHTML(){
   const points=todayTrendPoints(id,source),row=summary.rows.find(r=>r.id===id);
   return {id,label:TODAY_TREND_SHORT[id]||label,unit,digits,points,row};
  });
- if(!todayTrendsEditing&&!tiles.some(t=>t.points.length>=2))return '';
+ const anyHistory=SUMMARY_METRICS.some(([,id,,,source])=>todayTrendPoints(id,source).length>=2);
+ if(!todayTrendsEditing&&!anyHistory)return '';
  const tileHTML=t=>`<button type="button" class="tt-tile" data-open-trend="${t.id}" aria-label="${t.label}: ${t.points.length?`${fmt(t.points.at(-1)[1],t.digits)} ${t.unit}`:'noch kein Wert'}${t.row?`, Trend ${summaryDeltaText(t.row)}`:''}. Verlauf öffnen">
   <span class="tt-label">${t.label}</span>
   <span class="tt-value">${t.points.length?fmt(t.points.at(-1)[1],t.digits):'–'} <small>${t.unit}</small></span>
@@ -1066,7 +1067,7 @@ function toggleTodayTrend(id){
 // A guided way to enter the measurements that are due today, one per screen.
 // It writes the same day fields as the form on Heute and shows the same hints.
 const morningCheckDialog=$('#morningCheck');
-let mcSteps=[],mcIndex=0,mcDate=null,mcLauncher=null,mcConfirmed=false,mcSaved=0;
+let mcSteps=[],mcIndex=0,mcDate=null,mcLauncher=null,mcConfirmed=false,mcSaved=0,mcSaveFailed=false;
 const MC_FIELDS={w:['Gewicht','nach dem Aufstehen','kg','decimal'],g:['Blutzucker','vor Frühstück und Kaffee','mg/dl','numeric'],
  k:['Ketone','Blutmessung','mmol/l','decimal'],p:['Puls','vom Blutdruckgerät','/min','numeric']};
 function morningCheckSteps(d,date){
@@ -1079,7 +1080,7 @@ function morningCheckSteps(d,date){
 }
 function morningCheckOpen(button){
  if(morningCheckDialog.open)return;
- mcDate=curDate;mcLauncher=button;mcIndex=0;mcSaved=0;
+ mcDate=curDate;mcLauncher=button;mcIndex=0;mcSaved=0;mcSaveFailed=false;
  mcSteps=morningCheckSteps(S.days[mcDate]||{},mcDate);
  if(!mcSteps.length){status('Für heute ist alles erfasst');return}
  morningCheckRender();morningCheckDialog.showModal();
@@ -1131,7 +1132,12 @@ function morningCheckAdvance(skip){
   const d=getDay(mcDate);
   Object.assign(d,values);
   if(step.id==='bp')recomputeBP(d);
-  save();mcSaved++;
+  if(!save()){
+   mcSaveFailed=true;
+   warn.textContent='Speichern fehlgeschlagen – bitte Backup exportieren. Der Wert ist nur bis zum Neuladen vorhanden.';
+   warn.hidden=false;inputs[0].focus();return;
+  }
+  mcSaveFailed=false;mcSaved++;
  }
  mcIndex++;morningCheckRender();
  ($('#mcInputs input')||$('#mcNext')).focus();
@@ -1142,7 +1148,8 @@ $('#mcSkip').addEventListener('click',()=>morningCheckAdvance(true));
 $('#mcClose').addEventListener('click',()=>morningCheckDialog.close());
 morningCheckDialog.addEventListener('close',()=>{
  if(curTab==='day'){renderDay();renderHead()}
- if(mcSaved)status(mcSaved===1?'1 Messung gespeichert':`${mcSaved} Messungen gespeichert`);
+ if(mcSaveFailed)status('Speichern fehlgeschlagen – bitte Backup exportieren');
+ else if(mcSaved)status(mcSaved===1?'1 Messung gespeichert':`${mcSaved} Messungen gespeichert`);
  const launcher=$('#morningCheckOpen')||mcLauncher;if(launcher&&launcher.isConnected)launcher.focus();
 });
 
