@@ -281,9 +281,21 @@ details.fold[open]>summary{margin-bottom:6px}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.panel,nav{background:var(--field)}}
 @media (prefers-reduced-transparency:reduce){.panel,nav{background:var(--field);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.set-jump{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px 6px;scrollbar-width:none}
-.set-jump::-webkit-scrollbar{display:none}
-.set-jump .btn{flex:none;min-height:40px;padding:6px 14px;font-size:.9rem}
+.fold-hint{margin-left:auto;color:var(--muted);font-size:.85rem;font-weight:400}
+details.fold>summary .fold-hint+*{margin-left:0}
+details.fold>summary:has(.fold-hint)::after{margin-left:0}
+.progress-toggle{display:none}
+@media (max-width:700px){
+ .progress-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:6px 0 4px;padding:0;border:0;background:none;font:inherit;color:var(--muted);font-size:.85rem;cursor:pointer}
+ .progress-toggle[hidden]{display:none}
+ .progress-track{flex:1;height:8px;border-radius:999px;background:var(--well);overflow:hidden}
+ .progress-fill{display:block;height:100%;border-radius:999px;background:var(--keto)}
+ .progress-label{display:flex;align-items:center;gap:6px;flex:none}
+ .progress-label::after{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+ .progress-toggle[aria-expanded="true"] .progress-label::after{transform:rotate(225deg) translateY(-2px)}
+ body:not(.strip-open) .strip{display:none}
+ .strip{margin-top:4px}
+}
 #v-set .panel{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 12px)}
 @media (min-width:701px){#v-set .panel{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 84px)}}
 @media (max-width:600px){
@@ -386,6 +398,7 @@ details.fold[open]>summary{margin-bottom:6px}
   <p class="sub" id="hsub"></p>
   <p class="nudge" id="nudge" hidden></p>
  </header>
+ <button type="button" class="progress-toggle" id="stripToggle" aria-expanded="false" aria-controls="strip" aria-label="Übersicht aller Tage ein- oder ausblenden"><span class="progress-track"><span class="progress-fill" id="progressFill"></span></span><span class="progress-label">Alle Tage</span></button>
  <div class="strip" id="strip" aria-label="Übersicht aller Tage"></div>
  <nav role="tablist">
   <button role="tab" data-tab="day" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16" rx="4"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="12" cy="14.7" r="1.4" fill="currentColor"/></svg><span>Heute</span></button>
@@ -435,7 +448,7 @@ details.fold[open]>summary{margin-bottom:6px}
 <script>
 const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
-const VERSION='1.11.0'; // keep in sync with package.json, package-lock.json, and sw.js
+const VERSION='1.12.0'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
@@ -926,6 +939,16 @@ let curDate=today(), curTab='day';
 let curWeek=1;
 
 /* ---------- header + strip ---------- */
+const UI_KEY='ketoProtokoll_ui';
+function loadUi(){try{const u=JSON.parse(localStorage.getItem(UI_KEY)||'{}');return u&&typeof u==='object'&&!Array.isArray(u)?u:{}}catch(e){return {}}}
+let ui=loadUi();
+function saveUi(){try{localStorage.setItem(UI_KEY,JSON.stringify(ui))}catch(e){}}
+const foldAttr=id=>`data-fold="${id}"${ui.open&&ui.open[id]===true?' open':''}`;
+function applyStripToggle(){
+ const visible=curTab==='day'||curTab==='week',toggle=$('#stripToggle');
+ toggle.hidden=!visible;toggle.setAttribute('aria-expanded',ui.strip===true?'true':'false');
+ document.body.classList.toggle('strip-open',ui.strip===true);
+}
 function renderHead(){
  const st=S.settings,t=today(),i=diffDays(st.start,t)+1;
  $('#hsub').textContent=(st.name?st.name+', ':'')+(i<1?`Start am ${fd(st.start,{day:'numeric',month:'long'})}`:i>N()?`Zeitraum abgeschlossen (${N()} Tage)`:`Tag ${i} von ${N()}, Woche ${Math.ceil(i/7)}`);
@@ -935,6 +958,8 @@ function renderHead(){
   h+=`<button type="button" data-date="${ds}" class="${n>=4?'done':n?'part':''}${ds===t?' today':''}${ds===curDate&&curTab==='day'?' cur':''}" title="Tag ${k+1}, ${fd(ds)}" aria-label="Tag ${k+1}, ${fd(ds)}${flagged?', außerhalb vereinbarter Grenze':''}">${flagged?'<span class="alert-dot"></span>':''}</button>`}
  $('#strip').innerHTML=h;
  $('#strip').hidden=curTab!=='day'&&curTab!=='week';
+ $('#progressFill').style.width=`${Math.round(Math.max(0,Math.min(100,i/N()*100)))}%`;
+ applyStripToggle();
  const nd=$('#nudge');
  const remaining=N()-i;
  if(remaining<=7&&remaining>0){
@@ -2217,6 +2242,7 @@ function alertRow(minK,maxK,label,unit,al){
 }
 function renderSet(){
  const st=S.settings;
+ const alertCount=['sysMin','sysMax','diaMin','diaMax','gMin','gMax','pMin','pMax'].filter(k=>st.alerts[k]!=null&&st.alerts[k]!=='').length;
  const recovery=readRecovery();
  const recoveryLine=recovery?`<p class="sub">Lokale Sicherheitskopie vor dem letzten Backup-Laden: ${new Date(recovery.createdAt).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p><div class="btns"><button type="button" class="btn" id="restoreRecovery">Vorherige Daten wiederherstellen</button><button type="button" class="btn danger" id="deleteRecovery">Sicherheitskopie löschen</button></div>`:'';
  const scheduleRows=MEASUREMENT_IDS.map(id=>{
@@ -2227,8 +2253,7 @@ function renderSet(){
   const a=S.archive[idx];
   return `<div class="row"><div class="lbl"><b>${esc(a.label)}</b><small>archiviert am ${fd(a.archivedAt,{day:'numeric',month:'long',year:'numeric'})}</small></div><div class="btns" style="margin-top:0;justify-content:flex-end"><button type="button" class="btn" data-arview="${idx}">Bericht ansehen</button><button type="button" class="btn danger" data-ardel="${idx}">Löschen</button></div></div>`;
  }).join('');
- $('#v-set').innerHTML=`<div class="set-jump" role="group" aria-label="Zu einem Abschnitt springen"><button type="button" class="btn" data-jump="setPeriod">Zeitraum</button><button type="button" class="btn" data-jump="setBackup">Backup</button><button type="button" class="btn" data-jump="setMeds">Medikamente</button><button type="button" class="btn" data-jump="setSchedule">Messplan</button><button type="button" class="btn" data-jump="setAlerts">Grenzwerte</button><button type="button" class="btn" data-jump="commitmentSettings">Commitment</button><button type="button" class="btn" data-jump="setRound">Durchgang</button></div>
- <div id="setPeriod" class="panel"><h2>Zeitraum</h2>
+ $('#v-set').innerHTML=` <div id="setPeriod" class="panel"><h2>Zeitraum</h2>
  <div class="row"><label for="s_name"><b>Name</b><small>erscheint auf Blatt und Bericht</small></label><input id="s_name" data-s="name" value="${esc(st.name)}"></div>
  <div class="row"><label for="s_start"><b>Start</b></label><input id="s_start" type="date" data-s="start" value="${st.start}"></div>
  <div class="row"><label for="s_days"><b>Dauer</b><small>in Tagen</small></label><div class="inp" style="flex-wrap:wrap"><input id="s_days" data-s="days" inputmode="numeric" value="${st.days}" style="flex:1 1 60px"><span class="unit">Tage</span><button type="button" class="btn" data-extend="28" style="padding:5px 8px;font-size:.78rem;white-space:nowrap">+4 Wochen</button><button type="button" class="btn" data-extend="84" style="padding:5px 8px;font-size:.78rem;white-space:nowrap">+12 Wochen</button></div></div>
@@ -2240,31 +2265,31 @@ function renderSet(){
  <div id="setMeds" class="panel scroll med-settings"><h2>Medikamente</h2><p class="sub">Einmal definieren, im Tagesprotokoll täglich abhaken. Bei Wiederaufnahme nach einem Stopp einen neuen Eintrag hinzufügen.</p><table class="labtbl medtbl"><thead><tr><th>Name</th><th>Dosis</th><th>Kategorie</th><th></th><th></th></tr></thead><tbody>
  ${st.meds.map((m,i)=>{const locked=m.stoppedAt||medHasHistory(m.id);return `<tr><td><input data-mi="${i}" data-mk="name" value="${esc(m.name)}" aria-label="Name" placeholder="Name" ${locked?'readonly':''}>${locked?'<small class="sub">Historischer Eintrag</small>':''}${m.stoppedAt?`<small class="sub">Beendet ab ${fd(m.stoppedAt)}</small>`:''}</td><td style="width:100px"><input data-mi="${i}" data-mk="dose" value="${esc(m.dose)}" aria-label="Dosis" placeholder="Dosis" ${locked?'readonly':''}></td><td style="width:150px"><select data-mi="${i}" data-mk="category" aria-label="Kategorie" ${locked?'disabled':''}><option value="Medikament" ${m.category==='Medikament'?'selected':''}>Medikament</option><option value="Nahrungsergänzung" ${m.category==='Nahrungsergänzung'?'selected':''}>Nahrungsergänzung</option></select></td><td style="width:100px">${m.stoppedAt?'':`<button type="button" class="btn" data-mdose="${i}" style="padding:4px 8px;font-size:.85rem">Dosis geändert</button>`}</td><td style="width:36px">${m.stoppedAt?'':`<button type="button" class="btn" data-mdel="${i}" aria-label="${esc(m.name)} beenden oder entfernen" style="padding:4px 8px">✕</button>`}</td></tr>`}).join('')}
  </tbody></table><div class="btns"><button type="button" class="btn" id="medAdd">Medikament hinzufügen</button></div></div>
- <div id="setSchedule" class="panel"><h2>Messplan</h2><p class="sub">Lege fest, welche Messungen dir an welchen Tagen als vorgesehen angezeigt werden sollen. Du kannst Werte trotzdem jederzeit eintragen.</p>${scheduleRows}</div>
- <div id="setAlerts" class="panel"><h2>Mit dem Arzt vereinbarte Grenzwerte</h2><p class="sub">Nur Werte eintragen, die du mit deinem Arzt abgesprochen hast.</p>
+ <div id="setSchedule" class="panel"><details class="fold" ${foldAttr('setSchedule')}><summary><h2>Messplan</h2></summary><p class="sub">Lege fest, welche Messungen dir an welchen Tagen als vorgesehen angezeigt werden sollen. Du kannst Werte trotzdem jederzeit eintragen.</p>${scheduleRows}</details></div>
+ <div id="setAlerts" class="panel"><details class="fold" ${foldAttr('setAlerts')}><summary><h2>Mit dem Arzt vereinbarte Grenzwerte</h2><span class="fold-hint">${alertCount?`${alertCount} gesetzt`:'keine'}</span></summary><p class="sub">Nur Werte eintragen, die du mit deinem Arzt abgesprochen hast.</p>
  <div class="row"><label for="al_date"><b>Grenzwerte gelten ab</b></label><input id="al_date" type="date" value="${today()}" min="${st.start}" max="${today()}"></div>
  ${alertRow('sysMin','sysMax','Blutdruck systolisch','mmHg',st.alerts)}
  ${alertRow('diaMin','diaMax','Blutdruck diastolisch','mmHg',st.alerts)}
  ${alertRow('gMin','gMax','Blutzucker','mg/dl',st.alerts)}
  ${alertRow('pMin','pMax','Puls','/min',st.alerts)}
  <div class="row wide"><label for="al_action"><b>Vorgehen bei Überschreitung</b><small>z. B. „Praxis anrufen: 02452 …”, erscheint auf Blatt und Bericht</small></label><input id="al_action" data-al="action" value="${esc(st.alerts.action)}"></div>
- </div>
- <div class="panel" id="commitmentSettings"><h2>90-Tage-Commitment</h2><p class="sub">Optionaler Begleiter für deinen geplanten Zeitraum. Deine Angaben bleiben auf diesem Gerät und in deinen Backups.</p>
+ </details></div>
+ <div class="panel" id="commitmentSettings"><details class="fold" ${foldAttr('commitmentSettings')}><summary><h2>90-Tage-Commitment</h2><span class="fold-hint">${st.commitment.enabled?'aktiv':'aus'}</span></summary><p class="sub">Optionaler Begleiter für deinen geplanten Zeitraum. Deine Angaben bleiben auf diesem Gerät und in deinen Backups.</p>
  <label class="commitment-toggle" for="s_commit_enabled"><input id="s_commit_enabled" type="checkbox" data-commit="enabled" ${st.commitment.enabled?'checked':''}>Commitment Mode aktivieren</label>
  <div class="row wide"><label for="s_commit_statement"><b>Mein Commitment</b><small>optional · bis 240 Zeichen · bleibt in den Einstellungen</small></label><textarea id="s_commit_statement" data-commit="statement" maxlength="240" rows="3">${esc(st.commitment.statement)}</textarea></div>
  <div class="row wide"><label for="s_commit_reason"><b>Warum ich das mache</b><small>optional · bis 160 Zeichen · kann auf Heute erscheinen</small></label><textarea id="s_commit_reason" data-commit="reason" maxlength="160" rows="2">${esc(st.commitment.reason)}</textarea></div>
- <div class="row wide"><label for="s_commit_rule"><b>Mit meinem Arzt vereinbart</b><small>optional · bis 240 Zeichen · nur deine eigene Formulierung, keine automatische Auswertung</small></label><textarea id="s_commit_rule" data-commit="agreedRule" maxlength="240" rows="2">${esc(st.commitment.agreedRule)}</textarea></div></div>
- <div id="setRound" class="panel"><h2>Neuer Durchgang</h2><p class="sub">Archiviert den aktuellen Zeitraum vollständig (Tageswerte, Wochenwerte, Labor, Dosisänderungen) und beginnt heute neu. Laufende Medikamente werden unverändert übernommen.</p>
- <div class="btns"><button type="button" class="btn primary" id="newRound">Neuen Durchgang starten</button></div></div>
+ <div class="row wide"><label for="s_commit_rule"><b>Mit meinem Arzt vereinbart</b><small>optional · bis 240 Zeichen · nur deine eigene Formulierung, keine automatische Auswertung</small></label><textarea id="s_commit_rule" data-commit="agreedRule" maxlength="240" rows="2">${esc(st.commitment.agreedRule)}</textarea></div></details></div>
+ <div id="setRound" class="panel"><details class="fold" ${foldAttr('setRound')}><summary><h2>Neuer Durchgang</h2></summary><p class="sub">Archiviert den aktuellen Zeitraum vollständig (Tageswerte, Wochenwerte, Labor, Dosisänderungen) und beginnt heute neu. Laufende Medikamente werden unverändert übernommen.</p>
+ <div class="btns"><button type="button" class="btn primary" id="newRound">Neuen Durchgang starten</button></div></details></div>
  ${S.archive.length?`<div class="panel"><h2>Frühere Durchgänge</h2><p class="sub">Nur der Bericht lässt sich aus einem früheren Durchgang erneut drucken.</p>${archiveRows}</div>`:''}
- <div id="setReset" class="panel"><h2>Alles löschen</h2><p class="sub">Entfernt alle Einträge aus diesem Browser.</p><div class="btns"><button type="button" class="btn danger" id="reset">Alle Daten löschen</button></div></div>
+ <div id="setReset" class="panel"><details class="fold" ${foldAttr('setReset')}><summary><h2>Alles löschen</h2></summary><p class="sub">Entfernt alle Einträge aus diesem Browser.</p><div class="btns"><button type="button" class="btn danger" id="reset">Alle Daten löschen</button></div></details></div>
  <p class="sub" style="text-align:center">Keto-Protokoll v${VERSION}</p>`;
 }
-$('#v-set').addEventListener('click',e=>{
- const jump=e.target.closest('[data-jump]');if(!jump)return;
- const target=document.getElementById(jump.dataset.jump);
- if(target)target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
-});
+/* Device-only view preferences (which sections are open). No health data; not part of backups. */
+$('#v-set').addEventListener('toggle',e=>{
+ const fold=e.target.closest('details[data-fold]');if(!fold)return;
+ ui.open={...(ui.open||{}),[fold.dataset.fold]:fold.open};saveUi();
+},true);
 function settingsEffectiveDate(id){
  const date=$('#'+id).value;
  if(!validISODate(date)||date<S.settings.start||date>today()){
@@ -2365,7 +2390,7 @@ $('#v-set').addEventListener('click',e=>{
  if(id==='restoreRecovery'){restoreRecovery();return}
  if(id==='deleteRecovery'){deleteRecovery();return}
  if(id==='reset'&&confirm('Wirklich alle Daten löschen? Das lässt sich nicht rückgängig machen.')){
-  try{localStorage.removeItem(KEY);localStorage.removeItem(RECOVERY_KEY)}
+  try{localStorage.removeItem(KEY);localStorage.removeItem(RECOVERY_KEY);localStorage.removeItem(UI_KEY)}
   catch(e){status('Löschen fehlgeschlagen');return}
   load();curDate=today();renderAll();status('Gelöscht');return;
  }
@@ -2556,6 +2581,7 @@ $('#importFile').addEventListener('change',e=>{
 /* ---------- tabs ---------- */
 const R={day:renderDay,week:renderWeek,lab:renderLab,trend:renderTrend,print:renderPrint,set:renderSet,gi:renderGi};
 function show(tab){curTab=tab;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));Object.keys(R).forEach(k=>$('#v-'+k).hidden=k!==tab);R[tab]();renderHead()}
+$('#stripToggle').addEventListener('click',()=>{ui.strip=ui.strip!==true;saveUi();applyStripToggle()});
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const changed=b.dataset.tab!==curTab;show(b.dataset.tab);if(changed)window.scrollTo(0,0)});
 $('#strip').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;curDate=b.dataset.date;show('day')});
 $('#nudge').addEventListener('click',e=>{if(e.target.dataset.goto)show(e.target.dataset.goto)});

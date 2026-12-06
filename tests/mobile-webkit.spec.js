@@ -190,17 +190,12 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   });
 
-  test('Settings jump bar reaches a section and medication rows fit the phone as cards', async ({ page }) => {
+  test('Settings hides the day strip and medication rows fit the phone as cards', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState({ settings: { ...blankState().settings, meds: [
       { id: 'syntheticMed', name: 'Testmed A', dose: '10 mg', category: 'Medikament', startedAt: today(), stoppedAt: null }] } }));
     await page.locator('nav button[data-tab="set"]').tap();
     await expect(page.locator('#strip')).toBeHidden();
-    await expect(page.locator('.set-jump button')).toHaveCount(7);
-    await page.locator('[data-jump="setAlerts"]').tap();
-    await expect(page.locator('#setAlerts h2')).toBeInViewport();
-    await page.locator('[data-jump="setMeds"]').tap();
-    await expect(page.locator('#setMeds h2')).toBeInViewport();
     const width = page.viewportSize().width;
     for (const selector of ['[data-mk="name"]', '[data-mk="dose"]', '[data-mk="category"]', '[data-mdose]', '[data-mdel]']) {
       const box = await page.locator(`#setMeds ${selector}`).boundingBox();
@@ -211,6 +206,57 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
     await page.locator('nav button[data-tab="day"]').tap();
     await expect(page.locator('#strip')).toBeVisible();
+  });
+
+  test('default view: rarely used Settings sections start folded, open on tap, and stay open', async ({ page }) => {
+    await gotoApp(page, { defaultView: true });
+    await seed(page, blankState());
+    await page.locator('nav button[data-tab="set"]').tap();
+    for (const id of ['setPeriod', 'setBackup', 'setMeds'])
+      await expect(page.locator(`#${id} details.fold`)).toHaveCount(0);
+    await expect(page.locator('#s_name')).toBeVisible();
+    await expect(page.locator('#exp')).toBeVisible();
+    for (const id of ['setSchedule', 'setAlerts', 'commitmentSettings', 'setRound', 'setReset']) {
+      await expect(page.locator(`#${id} details.fold`)).not.toHaveAttribute('open', '');
+      expect((await page.locator(`#${id} summary`).boundingBox()).height, id).toBeGreaterThanOrEqual(44);
+    }
+    await expect(page.locator('[data-al="gMax"]')).toBeHidden();
+    await expect(page.locator('#reset')).toBeHidden();
+    await expect(page.locator('#setAlerts .fold-hint')).toHaveText('keine');
+    await page.locator('#setAlerts summary').tap();
+    await page.fill('[data-al="gMax"]', '160');
+    await page.locator('[data-al="gMax"]').blur();
+    // Saving re-renders Settings: the section the user is working in must stay open.
+    await expect(page.locator('[data-al="gMax"]')).toBeVisible();
+    await expect(page.locator('#setAlerts .fold-hint')).toHaveText('1 gesetzt');
+    await page.reload();
+    await page.locator('nav button[data-tab="set"]').tap();
+    await expect(page.locator('[data-al="gMax"]')).toHaveValue('160');
+    await expect(page.locator('[data-al="gMax"]')).toBeVisible();
+    expect(await page.evaluate(() => JSON.stringify(S).includes('setAlerts'))).toBe(false); // view state is not health data
+  });
+
+  test('default view: phone shows a progress bar and reveals the day grid on tap', async ({ page }) => {
+    await gotoApp(page, { defaultView: true });
+    const start = addDays(today(), -9);
+    await seed(page, blankState({ settings: { ...blankState().settings, start, days: 20 } }));
+    const toggle = page.locator('#stripToggle');
+    await expect(toggle).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#strip')).toBeHidden();
+    expect(await page.locator('#progressFill').evaluate(node => node.style.width)).toBe('50%');
+    expect((await toggle.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await toggle.tap();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#strip button')).toHaveCount(20);
+    const target = addDays(start, 2);
+    await page.locator(`#strip button[data-date="${target}"]`).tap();
+    await expect(page.locator('#dpick')).toHaveValue(target);
+    await page.locator('nav button[data-tab="trend"]').tap();
+    await expect(toggle).toBeHidden();
+    await expect(page.locator('#strip')).toBeHidden();
+    await page.reload();
+    await expect(page.locator('#strip')).toBeVisible(); // the choice is remembered on this device
   });
 
   test('carb dialog stacks ingredients, scrolls on a short phone viewport, and keeps actions reachable', async ({ page }) => {
