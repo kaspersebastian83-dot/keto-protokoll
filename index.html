@@ -282,7 +282,7 @@ path.avg{stroke-width:2.6}
 @media (max-width:450px){
  /* Plain number rows stay on one line (label left, field right); wider controls stack. */
  #v-day .row:not(.wide),#v-week .row:not(.wide){grid-template-columns:minmax(0,1fr) 150px;gap:10px}
- #v-day .row:not(.wide):has(>.scale,>.seg,>.carb-entry){grid-template-columns:minmax(0,1fr);gap:5px}
+ #v-day .row:not(.wide):has(>.scale,>.seg,>.carb-entry,>.feel-wrap){grid-template-columns:minmax(0,1fr);gap:5px}
  #v-day .row .inp,#v-week .row .inp{width:100%;min-width:0}
  #v-day .row .unit,#v-week .row .unit{min-width:0;flex:none}
  #v-day .scale button,#v-day .seg button{min-width:0}
@@ -320,6 +320,30 @@ path.avg{stroke-width:2.6}
 .ms-next{margin:4px 0 2px}
 .ms-hit{margin:8px 0 0;padding:6px 12px;border-radius:999px;background:var(--ketoBand);color:var(--keto);font-weight:650;display:inline-block}
 .ms-done{font-size:.8rem}
+.feel-wrap{display:flex;align-items:center;gap:6px;min-width:0}
+.feel{--feel-low:#D94B3A;--feel-mid:#EE9A2C;--feel-high:#17A37A;flex:1;min-width:0;cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;outline-offset:4px;border-radius:14px}
+.feel.better-high{--feel-grad:linear-gradient(90deg,var(--feel-low),var(--feel-mid) 50%,var(--feel-high))}
+.feel.better-low{--feel-grad:linear-gradient(90deg,var(--feel-high),var(--feel-mid) 50%,var(--feel-low))}
+.feel-track{position:relative;height:44px;border-radius:999px;background:var(--well);border:1px solid var(--soft);box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
+.feel-track::before{content:"";position:absolute;inset:6px;border-radius:999px;background:var(--feel-grad);opacity:.16}
+.feel-rail{position:absolute;inset:6px 22px}
+.feel-color{position:absolute;inset:0 -16px;border-radius:999px;background:var(--feel-grad);background-size:100% 100%;transition:clip-path .18s ease-out;box-shadow:inset 0 1px 1px rgba(255,255,255,.35)}
+.feel.dragging .feel-color,.feel.dragging .feel-thumb{transition:none}
+.feel-thumb{position:absolute;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:var(--ink);
+ background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.45) 55%,rgba(255,255,255,.65));
+ box-shadow:inset 0 1.5px 1px #fff,inset 0 -1.5px 2px rgba(255,255,255,.6),inset 0 0 0 .8px rgba(255,255,255,.9),0 4px 12px rgba(23,43,77,.22),0 1px 3px rgba(23,43,77,.18);
+ -webkit-backdrop-filter:blur(4px) saturate(180%);backdrop-filter:blur(4px) saturate(180%);transition:left .18s ease-out,transform .12s}
+.feel.dragging .feel-thumb{transform:scale(1.12)}
+.feel.empty .feel-thumb,.feel.empty .feel-color{opacity:0}
+.feel-empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:.82rem;color:var(--muted);pointer-events:none}
+.feel.empty .feel-empty{display:flex}
+.feel-ticks{display:flex;justify-content:space-between;padding:4px 22px 0;font-size:.72rem;color:var(--muted)}
+.feel-ticks span{width:0;display:flex;justify-content:center}
+.feel-clear{flex:none;width:44px;height:44px;margin-bottom:20px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:1.3rem;cursor:pointer}
+.feel-clear.off{visibility:hidden} /* keeps its space: the bar must not change width mid-drag */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .feel-thumb{color:#0E1A2B;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.45) 55%,rgba(255,255,255,.6))}:root:not([data-theme="light"]) .feel-track::before{opacity:.22}}
+:root[data-theme="dark"] .feel-thumb{color:#0E1A2B}
+@media (prefers-reduced-transparency:reduce){.feel-thumb{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 .tt-sub{font-size:.7rem;color:var(--muted);white-space:nowrap}
 .tt-spark{width:100%;height:30px;margin:3px 0;overflow:visible}
 .tt-spark polyline{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -551,7 +575,7 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
 const CORRUPT_PREFIX='ketoProtokoll_corrupt_';
-const VERSION='1.18.0'; // keep in sync with package.json, package-lock.json, and sw.js
+const VERSION='1.19.0'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
@@ -1318,8 +1342,70 @@ function updateBPUI(d){
  avgEl.hidden=!show;
  if(show)avgEl.textContent=`Ø ${d.sys}/${d.dia}`;
 }
+/* 1–5 self-rating as a draggable colour bar. Stored values stay whole numbers 1–5.
+   The colour runs from red to green toward the better end of the scale
+   (more energy, less hunger); it reflects the user's own rating, not a measurement. */
+const FEEL_BETTER={en:'high',hu:'low'};
+function feelPct(v){return (v-1)/4*100}
+function feelClip(pct){return `inset(0 calc((100% - 32px) * ${(1-pct/100).toFixed(3)} + 16px) 0 0)`}
 function scaleRow(f,label,hint,d){
- return `<div class="row"><div class="lbl"><b>${label}</b><small>${hint}</small></div><div class="scale" role="group" aria-label="${label}">${[1,2,3,4,5].map(n=>`<button type="button" data-scale="${f}" data-v="${n}" class="${d[f]===n?'on':''}" aria-pressed="${d[f]===n}">${n}</button>`).join('')}</div></div>`}
+ const v=d[f],set=Number.isInteger(v)&&v>=1&&v<=5,pct=set?feelPct(v):0;
+ return `<div class="row wide"><div class="lbl"><b>${label}</b><small>${hint}</small></div><div class="feel-wrap">
+ <div class="feel ${FEEL_BETTER[f]==='low'?'better-low':'better-high'}${set?'':' empty'}" data-feel="${f}" role="slider" tabindex="0" aria-label="${label}" aria-valuemin="1" aria-valuemax="5"${set?` aria-valuenow="${v}"`:''} aria-valuetext="${set?`${v} von 5`:'nicht erfasst'}">
+  <div class="feel-track"><div class="feel-rail"><div class="feel-color" style="clip-path:${feelClip(pct)}"></div><div class="feel-thumb" style="left:${pct.toFixed(1)}%"><span>${set?v:''}</span></div></div><span class="feel-empty">ziehen oder tippen</span></div>
+  <div class="feel-ticks" aria-hidden="true">${[1,2,3,4,5].map(n=>`<span>${n}</span>`).join('')}</div>
+ </div><button type="button" class="feel-clear${set?'':' off'}" data-feel-clear="${f}" aria-label="${label} zurücksetzen"${set?'':' disabled aria-hidden="true" tabindex="-1"'}>×</button></div></div>`}
+function feelPaint(el,v){
+ const set=v!=null,pct=set?feelPct(v):0;
+ el.classList.toggle('empty',!set);
+ el.querySelector('.feel-color').style.clipPath=feelClip(pct);
+ const thumb=el.querySelector('.feel-thumb');thumb.style.left=`${pct.toFixed(1)}%`;thumb.firstElementChild.textContent=set?v:'';
+ if(set)el.setAttribute('aria-valuenow',v);else el.removeAttribute('aria-valuenow');
+ el.setAttribute('aria-valuetext',set?`${v} von 5`:'nicht erfasst');
+ const clear=el.parentElement.querySelector('.feel-clear');
+ if(clear){clear.classList.toggle('off',!set);clear.disabled=!set;if(set){clear.removeAttribute('aria-hidden');clear.removeAttribute('tabindex')}else{clear.setAttribute('aria-hidden','true');clear.setAttribute('tabindex','-1')}}
+}
+function feelValueAt(el,clientX){
+ const r=el.querySelector('.feel-rail').getBoundingClientRect();
+ return Math.round(Math.max(0,Math.min(1,(clientX-r.left)/r.width))*4)+1;
+}
+function feelCommit(el,v){
+ const f=el.dataset.feel,d=getDay(curDate);
+ if((d[f]??null)===v){feelPaint(el,v);return}
+ if(v==null)delete d[f];else d[f]=v;
+ feelPaint(el,v);save();renderHead();
+}
+let feelDrag=null;
+$('#v-day').addEventListener('pointerdown',e=>{
+ const el=e.target.closest('.feel');if(!el||(e.pointerType==='mouse'&&e.button!==0))return;
+ const prev=getDay(curDate)[el.dataset.feel]??null,v=feelValueAt(el,e.clientX);
+ feelDrag={el,id:e.pointerId,prev,v};
+ try{el.setPointerCapture(e.pointerId)}catch(err){}
+ el.classList.add('dragging');feelPaint(el,v);
+});
+$('#v-day').addEventListener('pointermove',e=>{
+ if(!feelDrag||e.pointerId!==feelDrag.id)return;
+ const v=feelValueAt(feelDrag.el,e.clientX);
+ if(v!==feelDrag.v){feelDrag.v=v;feelPaint(feelDrag.el,v);if(navigator.vibrate)try{navigator.vibrate(5)}catch(err){}}
+});
+const feelEnd=(e,cancel)=>{
+ if(!feelDrag||e.pointerId!==feelDrag.id)return;
+ const {el,prev,v}=feelDrag;feelDrag=null;el.classList.remove('dragging');
+ // A cancelled pointer means the browser took over (e.g. the page scrolled): keep the old value.
+ if(cancel)feelPaint(el,prev);else feelCommit(el,v);
+};
+$('#v-day').addEventListener('pointerup',e=>feelEnd(e,false));
+$('#v-day').addEventListener('pointercancel',e=>feelEnd(e,true));
+$('#v-day').addEventListener('keydown',e=>{
+ const el=e.target.closest('.feel');if(!el)return;
+ const cur=getDay(curDate)[el.dataset.feel]??null;let v;
+ if(e.key==='ArrowRight'||e.key==='ArrowUp')v=Math.min(5,(cur??0)+1);
+ else if(e.key==='ArrowLeft'||e.key==='ArrowDown')v=Math.max(1,(cur??2)-1);
+ else if(e.key==='Home')v=1;else if(e.key==='End')v=5;
+ else if(e.key==='Delete'||e.key==='Backspace')v=null;
+ else return;
+ e.preventDefault();feelCommit(el,v);
+});
 function bpRowHTML(d){
  const msg1=bpReadingMsg(d.sys1,d.dia1),msg2=bpReadingMsg(d.sys2,d.dia2),diff=bpDiffMsg(d);
  const showAvg=d.sys1!=null&&d.dia1!=null&&d.sys2!=null&&d.dia2!=null;
@@ -1775,6 +1861,7 @@ $('#v-day').addEventListener('focusout',e=>{
 });
 $('#v-day').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.feelClear){const el=b.parentElement.querySelector('.feel');feelCommit(el,null);el.focus();return}
  if(b.id==='morningCheckOpen'){morningCheckOpen(b);return}
  if(b.dataset.ev!=null){
   const input=$('#f_ev');input.value=input.value===b.dataset.ev?'':b.dataset.ev;
