@@ -44,7 +44,7 @@ function blankState(overrides = {}) {
 // Device-only view preferences. Functional specs run with every Settings section
 // open so they can reach each control directly; the default (collapsed) state is
 // covered by its own tests, which pass { defaultView: true }.
-const ALL_OPEN_UI = { open: { setSchedule: true, setAlerts: true, commitmentSettings: true, setRound: true, setReset: true, weekForm: true }, strip: true, recapSeen: 9999 };
+const ALL_OPEN_UI = { open: { setSchedule: true, setAlerts: true, commitmentSettings: true, setRound: true, setReset: true, weekForm: true }, strip: true };
 async function gotoApp(page, { defaultView = false } = {}) {
   if (!defaultView) await page.addInitScript((ui) => {
     try { if (!localStorage.getItem('ketoProtokoll_ui')) localStorage.setItem('ketoProtokoll_ui', JSON.stringify(ui)); } catch (e) {}

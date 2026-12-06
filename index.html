@@ -1690,8 +1690,8 @@ $('#v-day').addEventListener('click',e=>{
  if(b.id==='carbCalcOpen'){carbCalcOpen(b);return}
  if(b.dataset.nav!=null){const n=+b.dataset.nav;curDate=n===0?today():addDays(curDate,n);renderDay();renderHead();return}
  if(b.dataset.openWeek!=null){curWeek=+b.dataset.openWeek;show('week');return}
- if(b.dataset.openRecap!=null){const n=+b.dataset.openRecap;ui.recapSeen=Math.max(ui.recapSeen||0,n);saveUi();curWeek=n;show('week');$('#weekRecap')?.scrollIntoView({block:'start'});return}
- if(b.dataset.dismissRecap!=null){ui.recapSeen=Math.max(ui.recapSeen||0,+b.dataset.dismissRecap);saveUi();renderDay();return}
+ if(b.dataset.openRecap!=null){const n=+b.dataset.openRecap;markRecapSeen(n);curWeek=n;show('week');$('#weekRecap')?.scrollIntoView({block:'start'});return}
+ if(b.dataset.dismissRecap!=null){markRecapSeen(+b.dataset.dismissRecap);renderDay();return}
  if(b.dataset.commitGoto){show(b.dataset.commitGoto);return}
  const d=getDay(curDate);
  if(b.dataset.scale){const f=b.dataset.scale,v=+b.dataset.v;if(d[f]===v)delete d[f];else d[f]=v}
@@ -1781,9 +1781,14 @@ function recapCardWeek(date){
  if(i<7||i>=N()+3)return null;
  const n=Math.min(nWeeks(),Math.floor(i/7)),dayInWeek=i-n*7;
  if(i<N()&&dayInWeek>2)return null;
- if(!weeklyCheckinComplete(n)||(ui.recapSeen||0)>=n)return null;
+ if(!weeklyCheckinComplete(n)||recapSeenWeek()>=n)return null;
  return weekRecap(n)?n:null;
 }
+function recapSeenWeek(){
+ const seen=ui.recapSeen;
+ return seen&&typeof seen==='object'&&seen.start===S.settings.start&&Number.isFinite(seen.week)?seen.week:0;
+}
+function markRecapSeen(n){ui.recapSeen={start:S.settings.start,week:Math.max(recapSeenWeek(),n)};saveUi()}
 function recapCardHTML(n){
  const r=weekRecap(n),ids=todayTrendIds();
  const picks=ids.map(id=>r.rows.find(x=>x.id===id)).filter(x=>x&&x.delta!=null).slice(0,3);
@@ -1809,7 +1814,14 @@ $('#v-week').addEventListener('change',e=>{
  if(t.dataset.wf){const n=num(t.value);if(t.value.trim()!==''&&n===null){status('Bitte eine Zahl eingeben');return}if(n===null)delete w[t.dataset.wf];else w[t.dataset.wf]=n}
  else if(t.dataset.wt){const v=t.value.trim();if(v)w.note=v;else delete w.note}
  save();
+ refreshWeekRecap();
 });
+function refreshWeekRecap(){
+ const recap=$('#weekRecap'),html=weekRecapHTML(curWeek);
+ if(recap)recap.outerHTML=html||'';else if(html)$('#weekForm').insertAdjacentHTML('afterend',html);
+ const hint=$('#weekForm .fold-hint');
+ if(hint)hint.textContent=weeklyCheckinComplete(curWeek)?'vollständig':`${weeklyCheckinProgress(curWeek).completed} von ${WF.length}`;
+}
 // Remember only a real tap: details that are inserted already open also fire "toggle".
 $('#v-week').addEventListener('click',e=>{
  const summary=e.target.closest('#weekForm summary');if(!summary)return;

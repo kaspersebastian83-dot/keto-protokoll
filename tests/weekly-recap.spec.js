@@ -73,6 +73,30 @@ test.describe('Weekly recap on Woche', () => {
   });
 });
 
+test.describe('Recap updates', () => {
+  test('changing a weekly value updates the recap and the progress hint without leaving the form', async ({ page }) => {
+    await gotoApp(page);
+    const state = twoWeeks();
+    state.weeks[2] = { waist: 103 };
+    await seed(page, state);
+    await page.click('nav button[data-tab="week"]');
+    await page.selectOption('#wsel', '2');
+    await expect(page.locator('#weekForm .fold-hint')).toHaveText('1 von 5');
+    await page.fill('#w_waist', '102,5');
+    await page.locator('#w_rhr').focus(); // leaving the field saves it
+    await expect(recapRow(page, 'waist').locator('.recap-value')).toHaveText('102,5 cm');
+    await expect(recapRow(page, 'waist').locator('.recap-delta')).toHaveText('Δ −1,5');
+    await expect(page.locator('#w_rhr')).toBeFocused();
+    await page.fill('#w_rhr', '60');
+    await page.locator('#w_sleep').focus();
+    await expect(page.locator('#weekForm .fold-hint')).toHaveText('2 von 5');
+    await expect(recapRow(page, 'rhr').locator('.recap-delta')).toHaveText('Δ −2');
+    await page.fill('#w_waist', ''); // deleting removes the row
+    await page.locator('#w_sleep').focus();
+    await expect(recapRow(page, 'waist')).toHaveCount(0);
+  });
+});
+
 test.describe('Recap card on Heute', () => {
   test('appears at the start of a new week after a complete check-in and opens the recap once', async ({ page }) => {
     await gotoApp(page, { defaultView: true });
@@ -105,6 +129,17 @@ test.describe('Recap card on Heute', () => {
     await seed(page, incomplete);
     await expect(page.locator('#recapCard')).toHaveCount(0);
     await expect(page.locator('.weekly-checkin-card')).toContainText('Woche 2');
+
+    const nextRound = twoWeeks(); // a new round starts again at week 1: an earlier "seen" does not carry over
+    nextRound.settings.start = addDays(today(), -7);
+    nextRound.days = Object.fromEntries(Object.entries(twoWeeks().days).map(([d, v]) => [addDays(d, 7), v]).filter(([d]) => d < today()));
+    nextRound.weeks = { 1: twoWeeks().weeks[2] };
+    await page.evaluate(() => localStorage.setItem('ketoProtokoll_ui', JSON.stringify({ recapSeen: { start: '2020-01-01', week: 12 } })));
+    await seed(page, nextRound);
+    await expect(page.locator('#recapCard')).toContainText('Woche 1 ist abgeschlossen');
+    await page.evaluate(() => localStorage.setItem('ketoProtokoll_ui', JSON.stringify({ recapSeen: 12 }))); // old format
+    await page.reload();
+    await expect(page.locator('#recapCard')).toContainText('Woche 1 ist abgeschlossen');
 
     const later = twoWeeks();
     later.settings.start = addDays(today(), -18); // day 5 of week 3
