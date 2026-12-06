@@ -1373,7 +1373,13 @@ function feelCommit(el,v){
  const f=el.dataset.feel,d=getDay(curDate);
  if((d[f]??null)===v){feelPaint(el,v);return}
  if(v==null)delete d[f];else d[f]=v;
- feelPaint(el,v);save();renderHead();
+ feelPaint(el,v);save();renderHead();refreshTodayTrends();
+}
+// Re-render only the "Seit Start" card: its tiles may show this rating.
+function refreshTodayTrends(){
+ const card=$('#todayTrends');if(!card)return;
+ const html=todayTrendHTML();
+ if(html)card.outerHTML=html;else card.remove();
 }
 let feelDrag=null;
 $('#v-day').addEventListener('pointerdown',e=>{
