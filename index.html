@@ -309,6 +309,20 @@ details.fold[open]>summary{margin-bottom:6px}
 .morning-check .btns .btn{min-height:48px}
 .morning-check .btns .btn.primary{flex:1 0 100%}
 .morning-check .btns .btn:not(.primary){flex:1}
+.recap-list{list-style:none;margin:8px 0 4px;padding:0}
+.recap-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(68px,auto);gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--sep)}
+.recap-row:last-child{border-bottom:0}
+.recap-label small{color:var(--muted)}
+.recap-value{text-align:right;white-space:nowrap}
+.recap-value small{color:var(--muted);font-size:.75rem}
+.recap-delta{text-align:right;white-space:nowrap;color:var(--ink);font-weight:650}
+.week-recap h3{font-size:.85rem;font-weight:600;color:var(--muted);margin:14px 0 4px}
+.week-recap p{margin:0}
+.recap-chips{display:flex;flex-wrap:wrap;gap:6px}
+.recap-chip{padding:3px 10px;border-radius:999px;background:var(--well);font-size:.85rem}
+.recap-chip.full{background:var(--ketoBand)}
+.recap-card p{margin:2px 0 0}
+.recap-delta small{font-weight:400;color:var(--muted);font-size:.75rem}
 .fold-hint{margin-left:auto;color:var(--muted);font-size:.85rem;font-weight:400}
 details.fold>summary .fold-hint+*{margin-left:0}
 details.fold>summary:has(.fold-hint)::after{margin-left:0}
@@ -487,7 +501,7 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
 const CORRUPT_PREFIX='ketoProtokoll_corrupt_';
-const VERSION='1.14.0'; // keep in sync with package.json, package-lock.json, and sw.js
+const VERSION='1.15.0'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
@@ -1374,7 +1388,8 @@ function renderDay(){
  if(quick){
   const due=dueMeasurementIds(curDate),extra=MEASUREMENT_IDS.filter(id=>!due.includes(id));
   const openDue=due.some(id=>!measurementComplete(id,d));
-  h+=`${todayTrendHTML()}<div class="panel" id="todayDue"><h2>Heute vorgesehen</h2><p class="today-progress" id="todayProgress" aria-live="polite" aria-atomic="true">${todayProgressText(d,due)}</p>
+  const recapWeek=recapCardWeek(curDate);
+  h+=`${todayTrendHTML()}${recapWeek?recapCardHTML(recapWeek):''}<div class="panel" id="todayDue"><h2>Heute vorgesehen</h2><p class="today-progress" id="todayProgress" aria-live="polite" aria-atomic="true">${todayProgressText(d,due)}</p>
   <div class="btns mc-launch" id="morningCheckLaunch"${openDue?'':' hidden'}><button type="button" class="btn primary" id="morningCheckOpen">Morgen-Check starten</button></div>
   ${due.map(id=>`<div class="today-measurement" data-today-measurement="${id}">${todayMeasurementBody(id,d)}</div>`).join('')}</div>
   ${extra.length?`<details class="panel today-extra" id="todayExtra"><summary id="todayExtraSummary">${extraSummaryText(d,extra)}</summary>${extra.map(id=>measurementInputHTML(id,d)).join('')}</details>`:''}`;
@@ -1675,6 +1690,8 @@ $('#v-day').addEventListener('click',e=>{
  if(b.id==='carbCalcOpen'){carbCalcOpen(b);return}
  if(b.dataset.nav!=null){const n=+b.dataset.nav;curDate=n===0?today():addDays(curDate,n);renderDay();renderHead();return}
  if(b.dataset.openWeek!=null){curWeek=+b.dataset.openWeek;show('week');return}
+ if(b.dataset.openRecap!=null){const n=+b.dataset.openRecap;markRecapSeen(n);curWeek=n;show('week');$('#weekRecap')?.scrollIntoView({block:'start'});return}
+ if(b.dataset.dismissRecap!=null){markRecapSeen(+b.dataset.dismissRecap);renderDay();return}
  if(b.dataset.commitGoto){show(b.dataset.commitGoto);return}
  const d=getDay(curDate);
  if(b.dataset.scale){const f=b.dataset.scale,v=+b.dataset.v;if(d[f]===v)delete d[f];else d[f]=v}
@@ -1704,17 +1721,90 @@ function weeklyCheckinDueWeek(date=today()){
  const previousWeek=currentWeek-1;
  return previousWeek>=1&&!weeklyCheckinComplete(previousWeek)?previousWeek:null;
 }
+/* ---------- weekly recap ---------- */
+// Plain observations: weekly means of stored values and the difference to the week before.
+// No judgement of direction and no trend model; Verlauf keeps the modeled trend.
+const RECAP_DAILY=[['Gewicht','w','kg',1],['Blutzucker','g','mg/dl',0],['Ketone','k','mmol/l',2],['Blutdruck sys','sys','mmHg',0],['Blutdruck dia','dia','mmHg',0],['Puls','p','/min',0],['Kohlenhydrate','c','g',0],['Energie','en','1–5',1],['Hunger','hu','1–5',1]];
+const RECAP_WEEKLY=[['Bauchumfang','waist','cm',1],['Ruhepuls','rhr','/min',0],['Schlaf','sleep','h',1],['Stress','stress','0–100',0],['Schritte','steps','/Tag',0]];
+function signedText(value,digits){
+ const rounded=Number(value.toFixed(digits));
+ return `${rounded>0?'+':rounded<0?'−':'±'}${fmt(Math.abs(rounded),digits)}`;
+}
+function weekRecap(n){
+ if(n<1||n>nWeeks())return null;
+ const [a,b]=weekRange(n),periodEnd=addDays(S.settings.start,N()-1);
+ // Values count for the whole week (entries can be made ahead); "due" only counts up to today.
+ const end=b<periodEnd?b:periodEnd,dueEnd=end<today()?end:today();
+ if(dueEnd<a)return null;
+ const prev=n>1?weekRange(n-1):null,running=dueEnd<end;
+ const rows=[];
+ RECAP_DAILY.forEach(([label,id,unit,digits])=>{
+  const mean=avg(a,end,id);if(mean==null)return;
+  const before=prev?avg(prev[0],prev[1],id):null;
+  rows.push({id,label,unit,digits,value:mean,count:countLogged(a,end,id),delta:before==null?null:mean-before,kind:'mean'});
+ });
+ RECAP_WEEKLY.forEach(([label,id,unit,digits])=>{
+  const value=(S.weeks[n]||{})[id];if(typeof value!=='number')return;
+  const before=prev?(S.weeks[n-1]||{})[id]:null;
+  rows.push({id,label,unit,digits,value,delta:typeof before==='number'?value-before:null,kind:'week'});
+ });
+ const days=[];for(let ds=a;ds<=end;ds=addDays(ds,1))days.push(ds);
+ const coverage=MEASUREMENT_IDS.map(id=>{
+  const due=days.filter(ds=>ds<=dueEnd&&isMeasurementDue(id,ds));
+  return {id,label:MEASUREMENT_LABELS[id],due:due.length,done:due.filter(ds=>measurementHasData(id,S.days[ds]||{})).length};
+ }).filter(c=>c.due);
+ const plan={y:0,t:0,n:0};days.forEach(ds=>{const v=(S.days[ds]||{}).plan;if(v in plan)plan[v]++});
+ const symptoms={};days.forEach(ds=>((S.days[ds]||{}).sym||[]).forEach(x=>{symptoms[x]=(symptoms[x]||0)+1}));
+ return {n,a,b,end,running,dayCount:diffDays(a,dueEnd)+1,rows,coverage,plan,
+  symptoms:Object.entries(symptoms).sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0],'de'))};
+}
+function weekRecapHTML(n){
+ const r=weekRecap(n);
+ if(!r)return '';
+ const meds=S.settings.meds.filter(m=>medAppliesInRange(m,r.a,r.end));
+ const anything=r.rows.length||r.coverage.some(c=>c.done)||r.plan.y+r.plan.t+r.plan.n||r.symptoms.length||meds.length;
+ const head=`<h2 id="weekRecapHeading">Rückblick Woche ${n}</h2><p class="sub">${r.running?`Bisher, Tag ${r.dayCount} von 7`:`${fd(r.a,{day:'numeric',month:'short'})} – ${fd(r.end,{day:'numeric',month:'short'})}`}${n>1?' · Δ zur Vorwoche':''}</p>`;
+ if(!anything)return `<section class="panel week-recap" id="weekRecap" aria-labelledby="weekRecapHeading">${head}<p>Für diese Woche gibt es noch keine Einträge.</p></section>`;
+ const row=x=>`<li class="recap-row" data-recap="${x.id}"><span class="recap-label">${x.label}${x.kind==='mean'?' <small>Ø</small>':''}</span><span class="recap-value">${fmt(x.value,x.digits)} <small>${x.unit}</small></span><b class="recap-delta">${x.delta==null?'':`Δ ${signedText(x.delta,x.digits)}`}</b></li>`;
+ const plans=r.plan.y+r.plan.t+r.plan.n;
+ return `<section class="panel week-recap" id="weekRecap" aria-labelledby="weekRecapHeading">${head}
+ ${r.rows.length?`<ul class="recap-list">${r.rows.map(row).join('')}</ul>`:''}
+ ${r.coverage.length?`<h3>Messungen</h3><p class="recap-chips">${r.coverage.map(c=>`<span class="recap-chip${c.done===c.due?' full':''}">${c.label} ${c.done}/${c.due}</span>`).join('')}</p>`:''}
+ ${plans?`<h3>Im Plan geblieben</h3><p>Ja ${r.plan.y} · Teils ${r.plan.t} · Nein ${r.plan.n}</p>`:''}
+ ${r.symptoms.length?`<h3>Beschwerden</h3><p>${r.symptoms.map(([x,c])=>`${esc(x)} ${c}×`).join(' · ')}</p>`:''}
+ ${meds.length?`<h3>Einnahme diese Woche</h3><table>${meds.map(m=>{const {taken,logged}=medAdherence(r.a,r.end,m);return `<tr><td>${esc(m.name)}</td><td class="num">${logged?fmt(taken/logged*100,0)+' %':'–'} <span class="unit">${logged?taken+'/'+logged+' Tage':'keine Angaben'}</span></td></tr>`}).join('')}</table>`:''}
+ </section>`;
+}
+// Heute: in the first days of a new week, offer the finished week's recap once.
+function recapCardWeek(date){
+ const i=diffDays(S.settings.start,date);
+ if(i<7||i>=N()+3)return null;
+ const n=Math.min(nWeeks(),Math.floor(i/7)),dayInWeek=i-n*7;
+ if(i<N()&&dayInWeek>2)return null;
+ if(!weeklyCheckinComplete(n)||recapSeenWeek()>=n)return null;
+ return weekRecap(n)?n:null;
+}
+function recapSeenWeek(){
+ const seen=ui.recapSeen;
+ return seen&&typeof seen==='object'&&seen.start===S.settings.start&&Number.isFinite(seen.week)?seen.week:0;
+}
+function markRecapSeen(n){ui.recapSeen={start:S.settings.start,week:Math.max(recapSeenWeek(),n)};saveUi()}
+function recapCardHTML(n){
+ const r=weekRecap(n),ids=todayTrendIds();
+ const picks=ids.map(id=>r.rows.find(x=>x.id===id)).filter(x=>x&&x.delta!=null).slice(0,3);
+ return `<div class="panel recap-card" id="recapCard"><h2>Woche ${n} ist abgeschlossen</h2>
+ ${picks.length?`<p class="sub">Wochenmittel im Vergleich zur Vorwoche</p><ul class="recap-list">${picks.map(x=>`<li class="recap-row"><span class="recap-label">${x.label} <small>Ø</small></span><span></span><b class="recap-delta">Δ ${signedText(x.delta,x.digits)} <small>${x.unit}</small></b></li>`).join('')}</ul>`:''}
+ <div class="btns"><button type="button" class="btn primary" data-open-recap="${n}">Rückblick ansehen</button><button type="button" class="btn" data-dismiss-recap="${n}">Ausblenden</button></div></div>`;
+}
 function renderWeek(){
  const w=S.weeks[curWeek]||{},[a,b]=weekRange(curWeek);
- const meds=S.settings.meds.filter(m=>medAppliesInRange(m,a,b));
- const avgs=[['Gewicht','w','kg',1],['Blutzucker','g','mg/dl',0],['Ketone','k','mmol/l',2],['Blutdruck sys','sys','mmHg',0],['Blutdruck dia','dia','mmHg',0],['Kohlenhydrate','c','g',0],['Energie','en','',1],['Hunger','hu','',1]];
+ const done=weeklyCheckinComplete(curWeek),open=!done||(ui.open&&ui.open.weekForm===true);
  let h=`<div class="datebar"><button type="button" class="btn" data-wnav="-1" aria-label="Vorherige Woche">‹</button><select id="wsel" aria-label="Woche">${Array.from({length:nWeeks()},(_,i)=>`<option value="${i+1}" ${i+1===curWeek?'selected':''}>Woche ${i+1}</option>`).join('')}</select><button type="button" class="btn" data-wnav="1" aria-label="Nächste Woche">›</button></div>
  <p class="sub" style="margin-bottom:12px">${fd(a,{day:'numeric',month:'long'})} bis ${fd(b,{day:'numeric',month:'long'})}</p>
- <div class="panel"><h2>Einmal pro Woche</h2><p class="sub">Die Garmin-Werte liest du in Garmin Connect in der Wochenansicht ab.</p>
+ <div class="panel" id="weekForm"><details class="fold" data-fold="weekForm"${open?' open':''}><summary><h2>Einmal pro Woche</h2><span class="fold-hint">${done?'vollständig':`${weeklyCheckinProgress(curWeek).completed} von ${WF.length}`}</span></summary><p class="sub">Die Garmin-Werte liest du in Garmin Connect in der Wochenansicht ab.</p>
  ${WF.map(([f,l,hint,u])=>`<div class="row"><label for="w_${f}"><b>${l}</b><small>${hint}</small></label><div class="inp"><input id="w_${f}" data-wf="${f}" type="text" inputmode="decimal" value="${vv(w[f])}"><span class="unit">${u}</span></div></div>`).join('')}
- <div class="row wide"><label for="w_note"><b>Wochennotiz</b><small>Wie lief die Woche? Was ist aufgefallen?</small></label><textarea id="w_note" data-wt="note">${esc(w.note)}</textarea></div></div>
- <div class="panel"><h2>Durchschnitt aus deinen Tageswerten</h2><table>${avgs.map(([l,f,u,dd])=>`<tr><td>${l}</td><td class="num">${fmt(avg(a,b,f),dd)} <span class="unit">${u}</span></td></tr>`).join('')}</table></div>
- ${meds.length?`<div class="panel"><h2>Einnahme diese Woche</h2><table>${meds.map(m=>{const {taken,logged}=medAdherence(a,b,m);return `<tr><td>${esc(m.name)}</td><td class="num">${logged?fmt(taken/logged*100,0)+' %':'–'} <span class="unit">${logged? taken+'/'+logged+' Tage':'keine Angaben'}</span></td></tr>`}).join('')}</table></div>`:''}`;
+ <div class="row wide"><label for="w_note"><b>Wochennotiz</b><small>Wie lief die Woche? Was ist aufgefallen?</small></label><textarea id="w_note" data-wt="note">${esc(w.note)}</textarea></div></details></div>
+ ${weekRecapHTML(curWeek)}`;
  $('#v-week').innerHTML=h;
 }
 $('#v-week').addEventListener('change',e=>{
@@ -1724,6 +1814,18 @@ $('#v-week').addEventListener('change',e=>{
  if(t.dataset.wf){const n=num(t.value);if(t.value.trim()!==''&&n===null){status('Bitte eine Zahl eingeben');return}if(n===null)delete w[t.dataset.wf];else w[t.dataset.wf]=n}
  else if(t.dataset.wt){const v=t.value.trim();if(v)w.note=v;else delete w.note}
  save();
+ refreshWeekRecap();
+});
+function refreshWeekRecap(){
+ const recap=$('#weekRecap'),html=weekRecapHTML(curWeek);
+ if(recap)recap.outerHTML=html||'';else if(html)$('#weekForm').insertAdjacentHTML('afterend',html);
+ const hint=$('#weekForm .fold-hint');
+ if(hint)hint.textContent=weeklyCheckinComplete(curWeek)?'vollständig':`${weeklyCheckinProgress(curWeek).completed} von ${WF.length}`;
+}
+// Remember only a real tap: details that are inserted already open also fire "toggle".
+$('#v-week').addEventListener('click',e=>{
+ const summary=e.target.closest('#weekForm summary');if(!summary)return;
+ ui.open={...(ui.open||{}),weekForm:!summary.parentElement.open};saveUi();
 });
 $('#v-week').addEventListener('click',e=>{const b=e.target.closest('[data-wnav]');if(!b)return;curWeek=Math.min(nWeeks(),Math.max(1,curWeek+ +b.dataset.wnav));renderWeek()});
 
