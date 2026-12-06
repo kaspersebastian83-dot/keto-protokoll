@@ -177,13 +177,13 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     expect(control.x).toBeGreaterThanOrEqual(label.x + label.width - 1);
     expect(control.x + control.width).toBeLessThanOrEqual(page.viewportSize().width);
     expect((await page.locator('#f_w').boundingBox()).width).toBeGreaterThanOrEqual(80);
-    for (const stacked of ['.row:has(> .scale)', '.row:has(> .carb-entry)']) {
+    for (const stacked of ['.row:has(> .feel-wrap)', '.row:has(> .carb-entry)']) {
       const wide = page.locator(`#v-day ${stacked}`).first();
       const lbl = await wide.locator('.lbl, label').first().boundingBox();
-      const ctl = await wide.locator('.scale, .carb-entry').first().boundingBox();
+      const ctl = await wide.locator('.feel-wrap, .carb-entry').first().boundingBox();
       expect(ctl.y, stacked).toBeGreaterThanOrEqual(lbl.y + lbl.height - 1);
     }
-    for (const selector of ['#f_w', '#dpick', '[data-scale="en"][data-v="1"]',
+    for (const selector of ['#f_w', '#dpick', '[data-feel="en"] .feel-track',
       '[data-plan="y"]', '[data-sym]', '[data-nav="-1"]']) {
       const box = await page.locator(`#v-day ${selector}`).first().boundingBox();
       expect(box.height, selector).toBeGreaterThanOrEqual(44);

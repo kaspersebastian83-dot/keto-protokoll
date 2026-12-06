@@ -381,6 +381,10 @@ Woche shows "Rückblick Woche N" for every started week: weekly means of the dai
 
 Optional goal in Einstellungen → "Persönliches Ziel": a target weight the user sets (or agreed with the doctor) and a step size (1, 2, 2,5 or 5 kg); the app never proposes a value. Stored as `settings.goal` = `{weight, step}` or `null`, additive and normalized on every load. Start = mean of the first three weights of the round; milestones sit on multiples of the step, the goal last; a milestone is reached when the 7-day mean is at or beyond it and keeps the date first reached. A goal equal to the start counts as reached at once. Shown on Heute below "Seit Start", in the morning check when one is reached that morning, and as one line in the report.
 
+#### Energy and hunger as a colour bar (1.19.0) — COMPLETE
+
+The 1–5 buttons for Energie and Hunger are replaced by a draggable bar (`role="slider"`) with a glass thumb. Dragging or tapping snaps to the nearest whole step; stored values stay integers 1–5, so existing data and all analysis are unchanged. The value is saved once on release; a cancelled pointer (the page scrolled) restores the previous value. Keyboard: arrows, Home/End, Delete. A × clears the value; its space is always reserved so the bar never changes width mid-drag. The colour runs red → orange → green toward the better end of the user's own rating (more energy, less hunger), with an empty state "ziehen oder tippen".
+
 ### Later possibilities
 
 Uncommitted possibilities include an evidence/library refresh, onboarding/help improvements, import/convenience features, continued mobile refinement, and optional deeper statistical analysis only after explicit statistical and medical design review.
