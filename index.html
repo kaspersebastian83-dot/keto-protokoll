@@ -1003,15 +1003,19 @@ function hasAlertsSet(date=today()){const al=typeof date==='string'?alertsOnDate
 // reading on BP medication matters on its own), plus glucose and pulse.
 /* How many days with a value stayed within the limits agreed with the doctor.
    Uses the same checks as the alert panel; only days whose limits were set count. */
-const LIMIT_GROUPS=[['bp','Blutdruck',['sysMin','sysMax','diaMin','diaMax'],d=>[d.sys1,d.dia1,d.sys2,d.dia2].some(v=>v!=null),'Blutdruck'],
- ['g','Blutzucker',['gMin','gMax'],d=>d.g!=null,'Blutzucker'],['p','Puls',['pMin','pMax'],d=>d.p!=null,'Puls']];
+// A day counts only if a recorded value has an agreed limit to be checked against.
+const hasLimit=(al,...keys)=>keys.some(k=>al[k]!=null);
+const LIMIT_GROUPS=[
+ ['bp','Blutdruck',(d,al)=>([d.sys1,d.sys2].some(v=>v!=null)&&hasLimit(al,'sysMin','sysMax'))||([d.dia1,d.dia2].some(v=>v!=null)&&hasLimit(al,'diaMin','diaMax')),'Blutdruck'],
+ ['g','Blutzucker',(d,al)=>d.g!=null&&hasLimit(al,'gMin','gMax'),'Blutzucker'],
+ ['p','Puls',(d,al)=>d.p!=null&&hasLimit(al,'pMin','pMax'),'Puls']];
 function withinLimits(from,to){
  const out=[];
- LIMIT_GROUPS.forEach(([id,label,keys,has,prefix])=>{
+ LIMIT_GROUPS.forEach(([id,label,checked,prefix])=>{
   let days=0,within=0;
   for(let ds=from;ds<=to;ds=addDays(ds,1)){
-   const d=S.days[ds];if(!d||!has(d))continue;
-   const al=alertsOnDate(ds);if(!keys.some(k=>al[k]!=null))continue;
+   const d=S.days[ds];if(!d)continue;
+   if(!checked(d,alertsOnDate(ds)))continue;
    days++;if(!checkAlerts(d,ds).some(h=>h.label.startsWith(prefix)))within++;
   }
   if(days)out.push({id,label,days,within});

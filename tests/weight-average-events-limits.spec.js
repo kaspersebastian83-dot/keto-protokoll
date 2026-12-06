@@ -116,6 +116,17 @@ test.describe('Within the agreed limits', () => {
     expect(await page.evaluate(() => reportHTML())).toContain('Innerhalb der vereinbarten Grenzen: Blutdruck an 2 von 4 Tagen (50 %)');
   });
 
+  test('a blood pressure day counts only when a recorded reading has an agreed limit', async ({ page }) => {
+    await gotoApp(page);
+    const base = blankState().settings, start = addDays(today(), -2);
+    const alerts = { ...base.alerts, sysMax: 140 }; // systolic limit only
+    const days = { [start]: { dia1: 85 }, [addDays(start, 1)]: { sys1: 130, dia1: 99 }, [addDays(start, 2)]: { sys2: 150 } };
+    await seed(page, blankState({ settings: { ...base, start, alerts, alertHistory: [{ date: null, value: alerts }] }, days }));
+    expect(await page.evaluate(() => withinLimits(S.settings.start, today()))).toEqual([
+      { id: 'bp', label: 'Blutdruck', days: 2, within: 1 }, // the diastolic-only day is not counted
+    ]);
+  });
+
   test('nothing is shown without agreed limits', async ({ page }) => {
     await gotoApp(page);
     const state = withLimits();
