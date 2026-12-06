@@ -295,6 +295,28 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   });
 
+  test('the glass lens sits behind the selected tab and follows it', async ({ page }) => {
+    await gotoApp(page);
+    await seed(page, blankState());
+    const lens = page.locator('#navLens');
+    const matches = async (tab) => {
+      const a = await lens.boundingBox(), b = await page.locator(`nav button[data-tab="${tab}"]`).boundingBox();
+      return Math.abs(a.x - b.x) <= 1.5 && Math.abs(a.width - b.width) <= 1.5;
+    };
+    await expect(lens).toHaveClass(/\bon\b/);
+    await expect.poll(() => matches('day')).toBe(true);
+    await page.locator('nav button[data-tab="trend"]').tap();
+    await expect.poll(() => matches('trend')).toBe(true);
+    await page.locator('nav button[data-tab="set"]').tap();
+    await expect.poll(() => matches('set')).toBe(true);
+    // Decoration only: not announced, never in the way of taps, tabs unchanged.
+    await expect(lens).toHaveAttribute('aria-hidden', 'true');
+    expect(await lens.evaluate(node => getComputedStyle(node).pointerEvents)).toBe('none');
+    await expect(page.locator('nav [role="tab"]')).toHaveCount(6);
+    await page.setViewportSize({ width: 360, height: 780 });
+    await expect.poll(() => matches('set')).toBe(true);
+  });
+
   test('carb dialog stacks ingredients, scrolls on a short phone viewport, and keeps actions reachable', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState({ days: { [today()]: { c: 18 } } }));

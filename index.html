@@ -36,7 +36,23 @@ nav{display:flex;gap:2px;overflow-x:auto;padding:5px;margin-bottom:16px;position
 nav::-webkit-scrollbar{display:none}
 nav button{flex:1 0 auto;min-width:52px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;padding:5px 7px;font:inherit;font-size:.68rem;font-weight:500;line-height:1.2;color:var(--muted);cursor:pointer;border-radius:999px;white-space:nowrap;transition:background-color .2s,color .2s}
 nav button svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-nav button[aria-selected="true"]{color:var(--ink);background:var(--pill);font-weight:600}
+nav button{position:relative;z-index:1}
+nav button[aria-selected="true"]{color:var(--ink);font-weight:600}
+nav button[aria-selected="true"] svg{transform:scale(1.08)}
+nav button svg{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+/* Liquid-glass lens behind the selected tab: clear, with a bright rim and a droplet highlight. It slides between tabs. */
+.nav-lens{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:0;border-radius:999px;pointer-events:none;opacity:0;
+ background:linear-gradient(180deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,.04) 52%,rgba(255,255,255,.16) 100%);
+ box-shadow:inset 0 1.5px 1px rgba(255,255,255,1),inset 0 -1.5px 1.5px rgba(255,255,255,.7),inset 0 0 0 .8px rgba(255,255,255,.85),inset 0 0 0 1.4px rgba(29,58,107,.07),inset 0 -10px 16px rgba(29,58,107,.08),inset 0 8px 12px rgba(255,255,255,.25),0 8px 20px rgba(23,43,77,.16),0 1px 3px rgba(23,43,77,.12);
+ -webkit-backdrop-filter:blur(1.5px) saturate(220%) brightness(1.05) contrast(1.05);backdrop-filter:blur(1.5px) saturate(220%) brightness(1.05) contrast(1.05);
+ transition:transform .5s cubic-bezier(.3,1.3,.45,1),width .5s cubic-bezier(.3,1.3,.45,1),opacity .2s}
+.nav-lens::before{content:"";position:absolute;inset:1.5px 14% auto 14%;height:38%;border-radius:999px;background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.95),rgba(255,255,255,0) 72%);opacity:.8}
+.nav-lens::after{content:"";position:absolute;left:18%;right:18%;bottom:2px;height:3px;border-radius:999px;background:rgba(255,255,255,.55);filter:blur(1.5px)}
+.nav-lens.on{opacity:1}
+.nav-lens.moving{transform-origin:center}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nav-lens{background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 50%,rgba(255,255,255,.12) 100%);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.45),inset 0 -1.5px 1.5px rgba(255,255,255,.18),inset 0 0 0 .6px rgba(255,255,255,.28),0 6px 16px rgba(0,0,0,.35)}:root:not([data-theme="light"]) .nav-lens::before{opacity:.35}:root:not([data-theme="light"]) .nav-lens::after{background:rgba(255,255,255,.2)}}
+:root[data-theme="dark"] .nav-lens{background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 50%,rgba(255,255,255,.12) 100%);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.45),inset 0 -1.5px 1.5px rgba(255,255,255,.18),inset 0 0 0 .6px rgba(255,255,255,.28),0 6px 16px rgba(0,0,0,.35)}
+@media (prefers-reduced-transparency:reduce){.nav-lens{background:var(--pill);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}.nav-lens::before,.nav-lens::after{display:none}}
 .panel{background:var(--glass);border:1px solid var(--glass-edge);border-radius:22px;padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow),inset 0 1px 0 var(--glass-hi);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
 .panel h2{font-size:1.1rem;font-weight:650;color:var(--ink);margin:0 0 4px;letter-spacing:-.01em}
 .warnpanel{border:1.5px solid var(--warn)}
@@ -456,6 +472,7 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
  <button type="button" class="progress-toggle" id="stripToggle" aria-expanded="false" aria-controls="strip" aria-label="Übersicht aller Tage ein- oder ausblenden"><span class="progress-track"><span class="progress-fill" id="progressFill"></span></span><span class="progress-label">Alle Tage</span></button>
  <div class="strip" id="strip" aria-label="Übersicht aller Tage"></div>
  <nav role="tablist">
+  <span class="nav-lens" id="navLens" aria-hidden="true"></span>
   <button role="tab" data-tab="day" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16" rx="4"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="12" cy="14.7" r="1.4" fill="currentColor"/></svg><span>Heute</span></button>
   <button role="tab" data-tab="week" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16" rx="4"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 14.7h9"/></svg><span>Woche</span></button>
   <button role="tab" data-tab="lab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6.2L4.8 18.3A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.6-2.7L14 9.2V3M7.6 15h8.8"/></svg><span>Labor</span></button>
@@ -2968,7 +2985,20 @@ $('#importFile').addEventListener('change',e=>{
 
 /* ---------- tabs ---------- */
 const R={day:renderDay,week:renderWeek,lab:renderLab,trend:renderTrend,print:renderPrint,set:renderSet,gi:renderGi};
-function show(tab){curTab=tab;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));Object.keys(R).forEach(k=>$('#v-'+k).hidden=k!==tab);R[tab]();renderHead()}
+function placeNavLens(animate=true){
+ const lens=$('#navLens'),button=document.querySelector('nav button[aria-selected="true"]');
+ if(!lens)return;
+ if(!button||!button.offsetWidth){lens.classList.remove('on');return}
+ animate=animate&&lens.classList.contains('on'); // first placement: no slide in from the left
+ if(!animate)lens.style.transition='none';
+ lens.style.width=button.offsetWidth+'px';
+ lens.style.transform=`translateX(${button.offsetLeft}px)`;
+ lens.classList.add('on');
+ if(!animate){void lens.offsetWidth;lens.style.transition=''}
+}
+function show(tab){curTab=tab;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));Object.keys(R).forEach(k=>$('#v-'+k).hidden=k!==tab);R[tab]();renderHead();placeNavLens()}
+window.addEventListener('resize',()=>placeNavLens(false));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>placeNavLens(false));
 $('#stripToggle').addEventListener('click',()=>{ui.strip=ui.strip!==true;saveUi();applyStripToggle()});
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const changed=b.dataset.tab!==curTab;show(b.dataset.tab);if(changed)window.scrollTo(0,0)});
 $('#strip').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;curDate=b.dataset.date;show('day')});
