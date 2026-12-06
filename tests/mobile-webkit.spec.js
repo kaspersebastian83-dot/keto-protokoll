@@ -73,8 +73,9 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(391);
     expect(box.height).toBeLessThanOrEqual(500);
+    // Layout height: a just-tapped button is briefly scaled to 97 % by the press effect.
     for (const selector of ['#labImportDate', '#labImportText', '#labImportCheck', '#labImportApply', '#labImportClose'])
-      expect((await page.locator(selector).boundingBox()).height, selector).toBeGreaterThanOrEqual(44);
+      expect(await page.locator(selector).evaluate(node => node.offsetHeight), selector).toBeGreaterThanOrEqual(44);
     const preview = page.locator('.lab-import-preview-scroll');
     expect(await preview.evaluate(el => el.scrollWidth)).toBeGreaterThan(await preview.evaluate(el => el.clientWidth));
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
@@ -315,6 +316,25 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     await expect(page.locator('nav [role="tab"]')).toHaveCount(6);
     await page.setViewportSize({ width: 360, height: 780 });
     await expect.poll(() => matches('set')).toBe(true);
+  });
+
+  test('goal settings and the milestone card fit the phone', async ({ page }) => {
+    await gotoApp(page);
+    const start = addDays(today(), -10), days = {};
+    for (let i = 0; i <= 10; i++) days[addDays(start, i)] = { w: 95 - i * 0.3 };
+    await seed(page, blankState({ settings: { ...blankState().settings, start, goal: { weight: 86, step: 2 } }, days }));
+    const width = page.viewportSize().width;
+    for (const selector of ['#milestones .ms-track', '#milestones .ms-next']) {
+      const box = await page.locator(selector).boundingBox();
+      expect(box.x + box.width, selector).toBeLessThanOrEqual(width);
+    }
+    await page.locator('nav button[data-tab="set"]').tap();
+    const panel = await page.locator('#setGoal').boundingBox();
+    for (const selector of ['#s_goal', '#s_goal_step', '#goalClear']) {
+      const box = await page.locator(selector).boundingBox();
+      expect(box.height, selector).toBeGreaterThanOrEqual(44);
+      expect(box.x + box.width, selector).toBeLessThanOrEqual(panel.x + panel.width);
+    }
   });
 
   test('carb dialog stacks ingredients, scrolls on a short phone viewport, and keeps actions reachable', async ({ page }) => {

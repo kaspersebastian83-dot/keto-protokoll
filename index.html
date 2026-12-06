@@ -310,6 +310,16 @@ path.avg{stroke-width:2.6}
 .tt-value{font-size:1.15rem;font-weight:650;line-height:1.25;white-space:nowrap}
 .tt-value small{font-size:.68rem;font-weight:400;color:var(--muted)}
 .event-row .chips{margin-top:8px}
+.inp select{min-width:0;width:100%}
+#setGoal input,#setGoal select,#setGoal .btn{min-height:44px}
+.milestones .ms-goal{font-size:.9rem;color:var(--muted);font-weight:500}
+.ms-track{position:relative;height:12px;margin:14px 4px 10px;border-radius:999px;background:var(--well)}
+.ms-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--keto)}
+.ms-tick{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--field);border:2px solid var(--soft)}
+.ms-tick.on{background:var(--keto);border-color:var(--field)}
+.ms-next{margin:4px 0 2px}
+.ms-hit{margin:8px 0 0;padding:6px 12px;border-radius:999px;background:var(--ketoBand);color:var(--keto);font-weight:650;display:inline-block}
+.ms-done{font-size:.8rem}
 .tt-sub{font-size:.7rem;color:var(--muted);white-space:nowrap}
 .tt-spark{width:100%;height:30px;margin:3px 0;overflow:visible}
 .tt-spark polyline{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -541,7 +551,7 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
 const CORRUPT_PREFIX='ketoProtokoll_corrupt_';
-const VERSION='1.17.0'; // keep in sync with package.json, package-lock.json, and sw.js
+const VERSION='1.18.0'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
@@ -833,6 +843,9 @@ function migrateState(data){
  if(v<7){
   v=7;
  }
+ // Personal weight goal: optional and only ever what the user entered. Additive
+ // setting, normalized on every load; anything invalid becomes "no goal".
+ if(!validWeightGoal(d.settings.goal))d.settings.goal=null;
  d.dataVersion=v;
  return d;
 }
@@ -1230,6 +1243,8 @@ function morningCheckRender(){
   const alerts=hasAlertsSet(mcDate)&&checkAlerts(d,mcDate).length>0;
   const avg=typeof d.w==='number'?weightAvgChange(mcDate):null;
   if(avg)$('#mcHint').textContent+=` Gewicht im 7-Tage-Mittel: ${fmt(avg.now,1)} kg (${signedText(avg.delta,1)} kg zur Vorwoche).`;
+  const hit=mcDate===today()?(milestonePlan()?.milestones||[]).filter(m=>m.reachedOn===today()):[];
+  if(hit.length)$('#mcTitle').textContent=`Etappe erreicht: ${hit.map(m=>`${fmt(m.value,1)} kg`).join(', ')}`;
   $('#mcInputs').innerHTML=alerts?'<p class="mc-alert">Ein Wert liegt außerhalb der mit dem Arzt vereinbarten Grenzen. Der Hinweis dazu steht oben auf Heute.</p>':'';
   return;
  }
@@ -1473,7 +1488,7 @@ function renderDay(){
   const due=dueMeasurementIds(curDate),extra=MEASUREMENT_IDS.filter(id=>!due.includes(id));
   const openDue=due.some(id=>!measurementComplete(id,d));
   const recapWeek=recapCardWeek(curDate);
-  h+=`${todayTrendHTML()}${recapWeek?recapCardHTML(recapWeek):''}<div class="panel" id="todayDue"><h2>Heute vorgesehen</h2><p class="today-progress" id="todayProgress" aria-live="polite" aria-atomic="true">${todayProgressText(d,due)}</p>
+  h+=`${todayTrendHTML()}${milestonesHTML()}${recapWeek?recapCardHTML(recapWeek):''}<div class="panel" id="todayDue"><h2>Heute vorgesehen</h2><p class="today-progress" id="todayProgress" aria-live="polite" aria-atomic="true">${todayProgressText(d,due)}</p>
   <div class="btns mc-launch" id="morningCheckLaunch"${openDue?'':' hidden'}><button type="button" class="btn primary" id="morningCheckOpen">Morgen-Check starten</button></div>
   ${due.map(id=>`<div class="today-measurement" data-today-measurement="${id}">${todayMeasurementBody(id,d)}</div>`).join('')}</div>
   ${extra.length?`<details class="panel today-extra" id="todayExtra"><summary id="todayExtraSummary">${extraSummaryText(d,extra)}</summary>${extra.map(id=>measurementInputHTML(id,d)).join('')}</details>`:''}`;
@@ -2150,6 +2165,53 @@ function weightAvgChange(date){
  const now=weightAvgAt(date),before=weightAvgAt(addDays(date,-7));
  return now==null||before==null?null:{now,before,delta:now-before};
 }
+const GOAL_STEPS=[1,2,2.5,5],GOAL_MIN=20,GOAL_MAX=400;
+function validWeightGoal(g){
+ return g===null||(!!g&&typeof g==='object'&&!Array.isArray(g)&&typeof g.weight==='number'&&Number.isFinite(g.weight)&&
+  g.weight>=GOAL_MIN&&g.weight<=GOAL_MAX&&GOAL_STEPS.includes(g.step));
+}
+/* Milestones toward the user's own goal, measured on the 7-day mean.
+   Start: mean of the first three weights of this round. Steps sit on round
+   numbers (multiples of the step); the goal itself is the last milestone.
+   A milestone keeps the date it was first reached. */
+function milestonePlan(){
+ const goal=S.settings.goal;if(!goal)return null;
+ const start=S.settings.start,periodEnd=addDays(start,N()-1),last=today()<periodEnd?today():periodEnd;
+ const first=[];
+ for(let ds=start;ds<=last&&first.length<3;ds=addDays(ds,1)){const w=(S.days[ds]||{}).w;if(typeof w==='number')first.push([ds,w])}
+ if(first.length<3)return {goal,ready:false};
+ const startW=first.reduce((a,[,w])=>a+w,0)/3,startDay=first[2][0];
+ const dir=goal.weight<startW?-1:1,step=goal.step,eps=1e-9;
+ const values=[];
+ if(Math.abs(goal.weight-startW)>eps){
+  let m=dir<0?Math.floor((startW-eps)/step)*step:Math.ceil((startW+eps)/step)*step;
+  while(dir*(goal.weight-m)>eps){values.push(Number(m.toFixed(2)));m+=dir*step}
+  values.push(goal.weight);
+ }
+ const means=[];for(let ds=startDay;ds<=last;ds=addDays(ds,1)){const a=weightAvgAt(ds);if(a!=null)means.push([ds,a])}
+ // Reached once the mean is at or beyond the milestone in the goal's direction.
+ const milestones=values.map(value=>({value,reachedOn:(means.find(([,a])=>dir*(value-a)<=eps)||[])[0]||null}));
+ const current=means.length?means.at(-1)[1]:null;
+ const total=Math.abs(goal.weight-startW),done=current==null?0:Math.max(0,Math.min(total,dir*(current-startW)));
+ const next=milestones.find(m=>!m.reachedOn)||null;
+ return {goal,ready:true,startW,startDay,dir,current,total,done,milestones,next,toNext:next&&current!=null?Math.abs(current-next.value):null};
+}
+function milestonesHTML(){
+ const plan=milestonePlan();if(!plan)return '';
+ const head=`<div class="tt-head"><h2 id="milestonesHeading">Etappenziele</h2><span class="ms-goal">Ziel ${fmt(plan.goal.weight,1)} kg</span></div>`;
+ if(!plan.ready)return `<section class="panel milestones" id="milestones" aria-labelledby="milestonesHeading">${head}<p class="sub">Sobald drei Gewichtswerte in diesem Durchgang da sind, beginnt die Etappenrechnung.</p></section>`;
+ const reached=plan.milestones.filter(m=>m.reachedOn),todayHit=reached.filter(m=>m.reachedOn===today());
+ const pct=v=>plan.total?Math.max(0,Math.min(100,v/plan.total*100)):100;
+ const ticks=plan.milestones.map(m=>`<span class="ms-tick${m.reachedOn?' on':''}" style="left:${pct(Math.abs(m.value-plan.startW)).toFixed(1)}%" title="${fmt(m.value,1)} kg"></span>`).join('');
+ const status=!plan.next?`<p class="ms-next"><b>Ziel erreicht</b> am ${fd(reached.at(-1).reachedOn,{day:'numeric',month:'numeric'})}</p>`:
+  `<p class="ms-next">Nächste Etappe: <b>${fmt(plan.next.value,1)} kg</b>${plan.toNext!=null?` · noch ${fmt(plan.toNext,1)} kg`:''}</p>`;
+ return `<section class="panel milestones" id="milestones" aria-labelledby="milestonesHeading">${head}
+ ${todayHit.length?`<p class="ms-hit" role="status">Etappe erreicht: ${todayHit.map(m=>`${fmt(m.value,1)} kg`).join(', ')}</p>`:''}
+ <div class="ms-track" role="img" aria-label="${reached.length} von ${plan.milestones.length} Etappen erreicht"><span class="ms-fill" style="width:${pct(plan.done).toFixed(1)}%"></span>${ticks}</div>
+ ${status}
+ <p class="sub">${reached.length} von ${plan.milestones.length} Etappen · Start ${fmt(plan.startW,1)} kg${plan.current!=null?` · 7-Tage-Mittel ${fmt(plan.current,1)} kg`:''}</p>
+ ${reached.length?`<p class="sub ms-done">Erreicht: ${reached.slice(-3).map(m=>`${fmt(m.value,1)} kg am ${fd(m.reachedOn,{day:'numeric',month:'numeric'})}`).join(' · ')}</p>`:''}</section>`;
+}
 function eventMarkers(){
  return Object.entries(S.days).filter(([,d])=>typeof d.ev==='string'&&d.ev).map(([ds,d])=>({x:diffDays(S.settings.start,ds),label:d.ev,kind:'event'}));
 }
@@ -2655,6 +2717,9 @@ function reportHTML(){
  <p>Kohlenhydrate: ${cd.length?`Ø ${fmt(cd.reduce((s,[,d])=>s+d.c,0)/cd.length,0)} g/Tag, an ${cOver} von ${cd.length} Tagen über dem jeweils gültigen Limit`:'keine Angaben'}.</p>
  ${goalHistory.length>1?`<p class="small">Kohlenhydrat-Limit: ${goalHistory.map(e=>`${e.date?`ab ${fd(e.date,{day:'2-digit',month:'2-digit',year:'numeric'})}`:'Beginn des Zeitraums'}: ${fmt(e.value,0)} g/Tag`).join(' · ')}</p>`:''}
  <p>Blutdruck an ${bpTwo} Tagen mit zwei Messungen erfasst, an ${bpOne} Tagen mit einer.</p>
+ ${(()=>{const plan=milestonePlan();if(!plan)return '';if(!plan.ready)return `<p>Persönliches Ziel: ${fmt(plan.goal.weight,1)} kg (noch zu wenige Gewichtswerte für die Etappen).</p>`;
+  const reached=plan.milestones.filter(m=>m.reachedOn).length;
+  return `<p>Persönliches Ziel: ${fmt(plan.goal.weight,1)} kg, Etappen à ${fmt(plan.goal.step,1)} kg: ${reached} von ${plan.milestones.length} erreicht (Start ${fmt(plan.startW,1)} kg${plan.current!=null?`, 7-Tage-Mittel zuletzt ${fmt(plan.current,1)} kg`:''}).</p>`})()}
  <h2>Kurven</h2><div class="cg">${charts.join('')}</div>
  ${meds.length?`<h2>Medikation</h2>
  <table class="data"><thead><tr><th>Name</th><th>Letzte Dosis</th><th>Kategorie</th><th class="num">Einnahme (gesamter Zeitraum)</th></tr></thead><tbody>${meds.map(m=>{const {taken,logged}=medAdherence(st.start,end,m),period=medPeriodText(m),lastDate=m.stoppedAt&&m.stoppedAt<=end?addDays(m.stoppedAt,-1):end;return `<tr><td>${esc(m.name)}${period?`<br><span class="small">${esc(period)}</span>`:''}</td><td>${esc(medDoseOnDate(m,lastDate))}</td><td>${esc(m.category)}</td><td class="num">${logged?fmt(taken/logged*100,0)+' %':'–'} <span class="small">(${logged} Tage erfasst)</span></td></tr>`}).join('')}</tbody></table>
@@ -2748,6 +2813,11 @@ function renderSet(){
  <div id="setMeds" class="panel scroll med-settings"><h2>Medikamente</h2><p class="sub">Einmal definieren, im Tagesprotokoll täglich abhaken. Bei Wiederaufnahme nach einem Stopp einen neuen Eintrag hinzufügen.</p><table class="labtbl medtbl"><thead><tr><th>Name</th><th>Dosis</th><th>Kategorie</th><th></th><th></th></tr></thead><tbody>
  ${st.meds.map((m,i)=>{const locked=m.stoppedAt||medHasHistory(m.id);return `<tr><td><input data-mi="${i}" data-mk="name" value="${esc(m.name)}" aria-label="Name" placeholder="Name" ${locked?'readonly':''}>${locked?'<small class="sub">Historischer Eintrag</small>':''}${m.stoppedAt?`<small class="sub">Beendet ab ${fd(m.stoppedAt)}</small>`:''}</td><td style="width:100px"><input data-mi="${i}" data-mk="dose" value="${esc(m.dose)}" aria-label="Dosis" placeholder="Dosis" ${locked?'readonly':''}></td><td style="width:150px"><select data-mi="${i}" data-mk="category" aria-label="Kategorie" ${locked?'disabled':''}><option value="Medikament" ${m.category==='Medikament'?'selected':''}>Medikament</option><option value="Nahrungsergänzung" ${m.category==='Nahrungsergänzung'?'selected':''}>Nahrungsergänzung</option></select></td><td style="width:100px">${m.stoppedAt?'':`<button type="button" class="btn" data-mdose="${i}" style="padding:4px 8px;font-size:.85rem">Dosis geändert</button>`}</td><td style="width:36px">${m.stoppedAt?'':`<button type="button" class="btn" data-mdel="${i}" aria-label="${esc(m.name)} beenden oder entfernen" style="padding:4px 8px">✕</button>`}</td></tr>`}).join('')}
  </tbody></table><div class="btns"><button type="button" class="btn" id="medAdd">Medikament hinzufügen</button></div></div>
+ <div id="setGoal" class="panel"><details class="fold" ${foldAttr('setGoal')}><summary><h2>Persönliches Ziel</h2><span class="fold-hint">${st.goal?`${fmt(st.goal.weight,1)} kg`:'keins'}</span></summary>
+ <p class="sub">Optional. Ein Zielgewicht, das du selbst festlegst oder mit dem Arzt besprochen hast. Heute zeigt dann Etappen auf dem Weg dorthin, gemessen am 7-Tage-Mittel.</p>
+ <div class="row"><label for="s_goal"><b>Zielgewicht</b></label><div class="inp"><input id="s_goal" inputmode="decimal" autocomplete="off" value="${st.goal?vv(st.goal.weight):''}"><span class="unit">kg</span></div></div>
+ <div class="row"><label for="s_goal_step"><b>Etappen</b><small>Abstand der Zwischenziele</small></label><div class="inp"><select id="s_goal_step">${GOAL_STEPS.map(x=>`<option value="${x}" ${(st.goal?st.goal.step:2)===x?'selected':''}>${fmt(x,1)} kg</option>`).join('')}</select><span class="unit" aria-hidden="true"></span></div></div>
+ ${st.goal?'<div class="btns"><button type="button" class="btn" id="goalClear">Ziel entfernen</button></div>':''}</details></div>
  <div id="setSchedule" class="panel"><details class="fold" ${foldAttr('setSchedule')}><summary><h2>Messplan</h2></summary><p class="sub">Lege fest, welche Messungen dir an welchen Tagen als vorgesehen angezeigt werden sollen. Du kannst Werte trotzdem jederzeit eintragen.</p>${scheduleRows}</details></div>
  <div id="setAlerts" class="panel"><details class="fold" ${foldAttr('setAlerts')}><summary><h2>Mit dem Arzt vereinbarte Grenzwerte</h2><span class="fold-hint">${alertCount?`${alertCount} gesetzt`:'keine'}</span></summary><p class="sub">Nur Werte eintragen, die du mit deinem Arzt abgesprochen hast.</p>
  <div class="row"><label for="al_date"><b>Grenzwerte gelten ab</b></label><input id="al_date" type="date" value="${today()}" min="${st.start}" max="${today()}"></div>
@@ -2804,6 +2874,12 @@ function editableMeasurementSchedule(){
 }
 $('#v-set').addEventListener('change',e=>{
  const t=e.target,k=t.dataset.s;
+ if(t.id==='s_goal'||t.id==='s_goal_step'){
+  const raw=$('#s_goal').value.trim(),weight=raw===''?null:num(raw),step=+$('#s_goal_step').value;
+  if(raw===''){if(t.id==='s_goal'){S.settings.goal=null;save('Ziel entfernt');renderSet()}return}
+  if(weight==null||weight<GOAL_MIN||weight>GOAL_MAX){status(`Bitte ein Gewicht zwischen ${GOAL_MIN} und ${GOAL_MAX} kg`);return}
+  S.settings.goal={weight,step:GOAL_STEPS.includes(step)?step:2};save();renderSet();return;
+ }
  if(t.dataset.commit){
   const field=t.dataset.commit;
   if(field==='enabled')S.settings.commitment.enabled=t.checked;
@@ -2875,6 +2951,7 @@ $('#v-set').addEventListener('click',e=>{
   if(confirm('Diese unlesbare Kopie endgültig löschen?')){try{localStorage.removeItem(b.dataset.corruptDelete)}catch(e){}renderSet();status('Kopie gelöscht')}
   return;
  }
+ if(id==='goalClear'){S.settings.goal=null;save('Ziel entfernt');renderSet();return}
  if(id==='restoreRecovery'){restoreRecovery();return}
  if(id==='deleteRecovery'){deleteRecovery();return}
  if(id==='reset'&&confirm('Wirklich alle Daten löschen? Das lässt sich nicht rückgängig machen.')){
