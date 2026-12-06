@@ -110,6 +110,50 @@ test.describe('Two open tabs', () => {
     expect(JSON.parse(await stored(first)).days[today()]).toEqual({ g: 95, w: 82.4 });
   });
 
+  test('typing in a field without an id (medication name) is kept as well', async ({ context }) => {
+    const first = await context.newPage();
+    await gotoApp(first);
+    await seed(first, blankState({ settings: { ...blankState().settings, meds: [
+      { id: 'syntheticMed', name: 'Testmed', dose: '1 mg', category: 'Medikament', startedAt: today(), stoppedAt: null }] } }));
+    await first.click('nav button[data-tab="set"]');
+    const second = await context.newPage();
+    await gotoApp(second);
+
+    const name = first.locator('#v-set [data-mi="0"][data-mk="name"]');
+    await name.fill('Testmed A'); // typing, not yet saved
+    await second.fill('#f_g', '95');
+    await second.locator('#f_g').blur();
+
+    await expect(first.locator('#status')).toHaveText('In einem anderen Tab geändert – Daten neu geladen');
+    await expect(name).toHaveValue('Testmed A');
+    await name.blur();
+    const saved = JSON.parse(await stored(first));
+    expect(saved.settings.meds[0].name).toBe('Testmed A');
+    expect(saved.days[today()]).toEqual({ g: 95 });
+  });
+
+  test('a save lock from unreadable data ends when another tab restores readable data', async ({ context }) => {
+    await context.addInitScript((prefix) => {
+      const real = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (String(key).startsWith(prefix)) throw new DOMException('full', 'QuotaExceededError');
+        return real.call(this, key, value);
+      };
+    }, PREFIX);
+    const first = await context.newPage();
+    await gotoApp(first);
+    await first.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, BROKEN]);
+    await first.reload();
+    await expect(first.locator('#corruptWarn')).toContainText('Es war kein Platz für eine Kopie');
+    // Another tab replaces the unreadable data with a readable state.
+    const second = await context.newPage();
+    await second.goto('/index.html');
+    await second.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(blankState({ days: { [today()]: { g: 95 } } }))]);
+    await expect(first.locator('#corruptWarn')).toHaveCount(0);
+    await enterWeight(first, '82,4');
+    expect(JSON.parse(await stored(first)).days[today()]).toEqual({ g: 95, w: 82.4 });
+  });
+
   test('a missed change is never overwritten: the save is refused and the newer data loaded', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState());

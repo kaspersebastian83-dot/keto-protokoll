@@ -825,7 +825,7 @@ function load(){
   if(readable&&(!raw||typeof raw!=='object'||Array.isArray(raw)))readable=false;
  }
  if(readable){
-  try{S=migrate(raw)}catch(e){readable=false}
+  try{S=migrate(raw);unsavedCorruptText=null}catch(e){readable=false}
  }
  if(!readable){
   // Keep the unreadable original instead of letting the next save replace it.
@@ -2837,15 +2837,25 @@ document.querySelector('nav').addEventListener('click',e=>{const b=e.target.clos
 $('#strip').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;curDate=b.dataset.date;show('day')});
 $('#nudge').addEventListener('click',e=>{if(e.target.dataset.goto)show(e.target.dataset.goto)});
 function renderAll(){curWeek=Math.min(nWeeks(),Math.max(1,weekOf(today())));show(curTab)}
+function fieldSelector(el){
+ if(el.id)return '#'+CSS.escape(el.id);
+ const attrs=[...el.attributes].filter(a=>a.name.startsWith('data-'));
+ return attrs.length?attrs.map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join(''):null;
+}
 function adoptExternalChange(){
  let current;try{current=localStorage.getItem(KEY)}catch(e){return}
  if(current===lastPersistedRaw)return;
  // Carry over what is being typed right now; its change event then saves it onto the newer data.
  const active=document.activeElement;
- const keep=active&&active.id&&pendingEdits.has(active)?{id:active.id,value:active.value}:null;
+ const keep=active&&pendingEdits.has(active)?{selector:fieldSelector(active),value:active.value}:null;
  const y=window.scrollY,week=curWeek;
  load();show(curTab);curWeek=week;window.scrollTo(0,y);
- if(keep){const el=document.getElementById(keep.id);if(el){el.value=keep.value;pendingEdits.add(el);el.focus()}}
+ const el=keep&&keep.selector?document.querySelector(`#v-${curTab} ${keep.selector}`):null;
+ if(el&&autosaveField(el)){
+  el.value=keep.value;pendingEdits.add(el);el.focus();
+  // Some browsers (WebKit) fire no change event for a value set by script, so save it on leaving the field.
+  el.addEventListener('blur',()=>{if(pendingEdits.has(el)){pendingEdits.delete(el);el.dispatchEvent(new Event('change',{bubbles:true}))}},{once:true});
+ }
  status('In einem anderen Tab geändert – Daten neu geladen');
 }
 window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)adoptExternalChange()});
