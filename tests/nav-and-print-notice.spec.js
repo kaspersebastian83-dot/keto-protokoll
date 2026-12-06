@@ -61,7 +61,11 @@ test.describe('iOS standalone print notice (Part B)', () => {
     await page.click('nav button[data-tab="print"]');
 
     await expect(page.locator('#standaloneNote')).toBeVisible();
-    await expect(page.locator('#standaloneNote')).toContainText('Safari öffnen');
+    await expect(page.locator('#standaloneNote')).toContainText('eigenen Datenspeicher');
+    await expect(page.locator('#standaloneNote')).toContainText('Backup laden');
+    const download = page.waitForEvent('download');
+    await page.click('#printBackup');
+    expect((await download).suggestedFilename()).toMatch(/^keto-protokoll-backup-.*\.json$/);
     // Advisory only — the print buttons must still be present and enabled.
     await expect(page.locator('#doSheet')).toBeEnabled();
     await expect(page.locator('#doReport')).toBeEnabled();

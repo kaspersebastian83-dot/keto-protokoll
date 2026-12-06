@@ -486,7 +486,8 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 <script>
 const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
-const VERSION='1.13.0'; // keep in sync with package.json, package-lock.json, and sw.js
+const CORRUPT_PREFIX='ketoProtokoll_corrupt_';
+const VERSION='1.14.0'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
@@ -799,15 +800,47 @@ function migrate(data){
  return d;
 }
 let lastPersistedRaw=null;
+// Set when the stored state could not be read and no copy of it could be kept.
+// While set, nothing is written over the unreadable original.
+let unsavedCorruptText=null;
+let persistConflict=false;
+function corruptCopies(){
+ const keys=[];
+ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(CORRUPT_PREFIX))keys.push(k)}}catch(e){}
+ return keys.sort();
+}
+function quarantineCorrupt(text){
+ try{
+  if(corruptCopies().some(k=>localStorage.getItem(k)===text))return true;
+  localStorage.setItem(CORRUPT_PREFIX+new Date().toISOString(),text);
+  return true;
+ }catch(e){return false}
+}
 function load(){
- let raw=null;
- try{lastPersistedRaw=localStorage.getItem(KEY);raw=JSON.parse(lastPersistedRaw)}catch(e){raw=null}
- S=migrate(raw);
+ let stored=null,raw=null,readable=true;
+ try{stored=localStorage.getItem(KEY)}catch(e){stored=null}
+ lastPersistedRaw=stored;
+ if(stored!=null){
+  try{raw=JSON.parse(stored)}catch(e){readable=false}
+  if(readable&&(!raw||typeof raw!=='object'||Array.isArray(raw)))readable=false;
+ }
+ if(readable){
+  try{S=migrate(raw)}catch(e){readable=false}
+ }
+ if(!readable){
+  // Keep the unreadable original instead of letting the next save replace it.
+  unsavedCorruptText=quarantineCorrupt(stored)?null:stored;
+  S=migrate(null);
+ }
  syncCurrentSettings();
 }
 let stT;
 function persistState(state=S){
+ persistConflict=false;
+ if(unsavedCorruptText!=null)return false;
  try{
+  // Another tab may have saved since this one last read or wrote: never overwrite that.
+  if(localStorage.getItem(KEY)!==lastPersistedRaw){persistConflict=true;queueMicrotask(adoptExternalChange);return false}
   const serialized=JSON.stringify(state);
   localStorage.setItem(KEY,serialized);
   lastPersistedRaw=serialized;
@@ -816,7 +849,8 @@ function persistState(state=S){
 }
 function save(msg){
  const saved=persistState();
- status(saved?msg||'Gespeichert':'Speichern fehlgeschlagen – bitte Backup exportieren');
+ status(saved?msg||'Gespeichert':persistConflict?'In einem anderen Tab geändert – Daten neu geladen, bitte Eingabe prüfen':
+  unsavedCorruptText!=null?'Speichern gesperrt – erst die unlesbaren Daten herunterladen':'Speichern fehlgeschlagen – bitte Backup exportieren');
  return saved;
 }
 function status(t){const el=$('#status');el.textContent=t;el.classList.add('show');clearTimeout(stT);stT=setTimeout(()=>el.classList.remove('show'),1400)}
@@ -1185,6 +1219,25 @@ function bpRowHTML(d){
  <small class="bp-avg" id="bpAvg"${showAvg?'':' hidden'}>Ø ${d.sys}/${d.dia}</small>
  </div>`;
 }
+function corruptWarnHTML(){
+ const copies=corruptCopies(),latest=copies.at(-1);
+ if(unsavedCorruptText==null&&(!latest||ui.corruptSeen===latest))return '';
+ const blocked=unsavedCorruptText!=null;
+ return `<div class="panel warnpanel" id="corruptWarn" role="alert"><h2>Gespeicherte Daten nicht lesbar</h2>
+ <p>Die App konnte die gespeicherten Daten nicht lesen und zeigt deshalb einen leeren Stand. ${blocked?'Es war kein Platz für eine Kopie: Bis du die Daten heruntergeladen hast, wird nichts gespeichert, damit der alte Stand erhalten bleibt.':'Der unlesbare Stand ist als Kopie auf diesem Gerät aufbewahrt und wird nicht überschrieben.'}</p>
+ <p class="sub">Am sichersten: dein letztes Backup laden. Die Kopie kannst du herunterladen und aufheben, damit nichts verloren geht.</p>
+ <div class="btns"><button type="button" class="btn primary" id="corruptDownload">Unlesbare Daten herunterladen</button>${blocked?'':'<button type="button" class="btn" id="corruptImport">Backup laden</button><button type="button" class="btn" id="corruptSeen">Verstanden</button>'}</div></div>`;
+}
+function downloadCorrupt(key){
+ let text=unsavedCorruptText;
+ if(text==null){try{text=localStorage.getItem(key||corruptCopies().at(-1))}catch(e){text=null}}
+ if(text==null){status('Keine Kopie gefunden');return}
+ download(`keto-protokoll-unlesbar-${today()}.json`,text,'application/json');
+ if(unsavedCorruptText!=null){
+  // The user now holds the original. Keep a copy if space allows, then allow saving again.
+  quarantineCorrupt(unsavedCorruptText);unsavedCorruptText=null;
+ }
+}
 function backupWarnHTML(){
  const lb=daysSinceBackup();
  return `<div class="panel warnpanel" id="backupWarn"><p>${lb===null?'Noch kein Backup gemacht':`Letztes Backup vor ${lb} Tagen`} — die Daten liegen nur in diesem Browser.</p><div class="btns"><button type="button" class="btn primary" id="backupWarnExp">Jetzt sichern</button><button type="button" class="btn" id="backupWarnDismiss">Für heute ausblenden</button></div></div>`;
@@ -1316,7 +1369,7 @@ function renderDay(){
  const meds=S.settings.meds.filter(m=>medAppliesOnDate(m,curDate));
  const showBackupWarn=backupUrgency()==='critical'&&S.settings.backupWarnDismissed!==today();
  const alertHits=checkAlerts(d,curDate);
- let h=`${alertHits.length?alertPanelHTML(alertHits,curDate):''}${showBackupWarn?backupWarnHTML():''}<div class="datebar"><button type="button" class="btn" data-nav="-1" aria-label="Vorheriger Tag">‹</button><input type="date" id="dpick" value="${curDate}" aria-label="Datum"><button type="button" class="btn" data-nav="1" aria-label="Nächster Tag">›</button>${curDate!==today()?'<button type="button" class="btn" data-nav="0">Heute</button>':''}</div>
+ let h=`${corruptWarnHTML()}${alertHits.length?alertPanelHTML(alertHits,curDate):''}${showBackupWarn?backupWarnHTML():''}<div class="datebar"><button type="button" class="btn" data-nav="-1" aria-label="Vorheriger Tag">‹</button><input type="date" id="dpick" value="${curDate}" aria-label="Datum"><button type="button" class="btn" data-nav="1" aria-label="Nächster Tag">›</button>${curDate!==today()?'<button type="button" class="btn" data-nav="0">Heute</button>':''}</div>
  <p class="sub" style="margin-bottom:12px">${fd(curDate,{weekday:'long',day:'numeric',month:'long'})}${inR?`, Tag ${i+1}`:', außerhalb des Zeitraums'}</p>${curDate===today()?commitmentTodayHTML():''}`;
  if(quick){
   const due=dueMeasurementIds(curDate),extra=MEASUREMENT_IDS.filter(id=>!due.includes(id));
@@ -1614,6 +1667,9 @@ $('#v-day').addEventListener('click',e=>{
   (b.dataset.trendPick?$(`[data-trend-pick="${b.dataset.trendPick}"]`):$('#todayTrendsEdit'))?.focus();return;
  }
  if(b.dataset.openTrend){show('trend');window.scrollTo(0,0);return}
+ if(b.id==='corruptDownload'){downloadCorrupt();renderDay();return}
+ if(b.id==='corruptImport'){$('#importFile').click();return}
+ if(b.id==='corruptSeen'){ui.corruptSeen=corruptCopies().at(-1);saveUi();renderDay();return}
  if(b.id==='backupWarnExp'){doExportBackup();renderDay();renderHead();return}
  if(b.id==='backupWarnDismiss'){S.settings.backupWarnDismissed=today();save();renderDay();return}
  if(b.id==='carbCalcOpen'){carbCalcOpen(b);return}
@@ -2409,7 +2465,7 @@ function reportHTML(){
 const isStandalone=()=>(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
 function renderPrint(){
  const def=Math.min(nWeeks(),Math.max(1,weekOf(today())));
- $('#v-print').innerHTML=`${isStandalone()?'<p class="nudge" id="standaloneNote">Drucken funktioniert im installierten Modus auf dem iPhone oft nicht zuverlässig — bitte diese Seite stattdessen in Safari öffnen (nicht über das App-Symbol).</p>':''}<div class="panel"><h2>Kühlschrank-Blatt</h2><p class="sub">Eine Woche auf A4 quer. Leer drucken zum Ausfüllen, oder mit den schon erfassten Werten.</p>
+ $('#v-print').innerHTML=`${isStandalone()?'<div class="panel" id="standaloneNote"><p>Falls sich beim Drucken nichts öffnet: Die App vom Home-Bildschirm hat auf dem iPhone einen eigenen Datenspeicher, getrennt von Safari. In Safari wären deine Daten deshalb nicht da.</p><p class="sub">So geht es trotzdem: hier „Backup speichern“, die Seite in Safari öffnen, dort „Backup laden“ und drucken. Danach weiter nur in der App eintragen, sonst entstehen zwei getrennte Stände.</p><div class="btns"><button type="button" class="btn" id="printBackup">Backup speichern</button></div></div>':''}<div class="panel"><h2>Kühlschrank-Blatt</h2><p class="sub">Eine Woche auf A4 quer. Leer drucken zum Ausfüllen, oder mit den schon erfassten Werten.</p>
  <div class="row"><label for="pw"><b>Woche</b></label><select id="pw">${Array.from({length:nWeeks()},(_,i)=>{const [a]=weekRange(i+1);return `<option value="${i+1}" ${i+1===def?'selected':''}>Woche ${i+1} (ab ${fd(a)})</option>`}).join('')}</select></div>
  <div class="row"><label for="pfill"><b>Erfasste Werte eintragen</b><small>aus: leeres Blatt</small></label><input id="pfill" type="checkbox" style="width:22px;height:22px;justify-self:end"></div>
  <div class="btns"><button type="button" class="btn primary" id="doSheet">Blatt drucken</button></div></div>
@@ -2419,6 +2475,7 @@ function renderPrint(){
 }
 $('#v-print').addEventListener('change',e=>{if(e.target.id==='pq'){S.settings.questions=e.target.value;save()}});
 $('#v-print').addEventListener('click',e=>{
+ if(e.target.id==='printBackup'){doExportBackup();return}
  if(e.target.id==='doSheet')doPrint(sheetHTML(+$('#pw').value,$('#pfill').checked),true);
  if(e.target.id==='doReport'){S.settings.questions=$('#pq').value;save();doPrint(reportHTML(),false)}
 });
@@ -2432,6 +2489,7 @@ function renderSet(){
  const st=S.settings;
  const alertCount=['sysMin','sysMax','diaMin','diaMax','gMin','gMax','pMin','pMax'].filter(k=>st.alerts[k]!=null&&st.alerts[k]!=='').length;
  const recovery=readRecovery();
+ const corruptLine=corruptCopies().map(k=>{const at=new Date(k.slice(CORRUPT_PREFIX.length));return `<p class="sub">Unlesbarer Datenstand, aufbewahrt am ${isNaN(at)?'–':at.toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p><div class="btns"><button type="button" class="btn" data-corrupt-download="${esc(k)}">Herunterladen</button><button type="button" class="btn danger" data-corrupt-delete="${esc(k)}">Kopie löschen</button></div>`}).join('');
  const recoveryLine=recovery?`<p class="sub">Lokale Sicherheitskopie vor dem letzten Backup-Laden: ${new Date(recovery.createdAt).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p><div class="btns"><button type="button" class="btn" id="restoreRecovery">Vorherige Daten wiederherstellen</button><button type="button" class="btn danger" id="deleteRecovery">Sicherheitskopie löschen</button></div>`:'';
  const scheduleRows=MEASUREMENT_IDS.map(id=>{
   const entry=measurementScheduleEntry(id),label=MEASUREMENT_LABELS[id];
@@ -2449,7 +2507,7 @@ function renderSet(){
  <div class="row"><label for="s_carb_date"><b>Limit gilt ab</b></label><input id="s_carb_date" type="date" value="${today()}" min="${st.start}" max="${today()}"></div></div>
  <div id="setBackup" class="panel"><h2>Backup</h2><p class="sub">Die Daten liegen nur in diesem Browser. Sichere sie regelmäßig, und übertrage sie so auch zwischen Handy und Rechner.${st.lastBackup?` Letztes Backup: ${fd(st.lastBackup,{day:'numeric',month:'long'})}.`:''}</p>
  <p class="sub" id="storageLine">${storageStatusLine()}</p>
- <div class="btns"><button type="button" class="btn primary" id="exp">Backup speichern</button><button type="button" class="btn" id="imp">Backup laden</button><button type="button" class="btn" id="csv">Tageswerte als CSV</button></div>${recoveryLine}</div>
+ <div class="btns"><button type="button" class="btn primary" id="exp">Backup speichern</button><button type="button" class="btn" id="imp">Backup laden</button><button type="button" class="btn" id="csv">Tageswerte als CSV</button></div>${recoveryLine}${corruptLine}</div>
  <div id="setMeds" class="panel scroll med-settings"><h2>Medikamente</h2><p class="sub">Einmal definieren, im Tagesprotokoll täglich abhaken. Bei Wiederaufnahme nach einem Stopp einen neuen Eintrag hinzufügen.</p><table class="labtbl medtbl"><thead><tr><th>Name</th><th>Dosis</th><th>Kategorie</th><th></th><th></th></tr></thead><tbody>
  ${st.meds.map((m,i)=>{const locked=m.stoppedAt||medHasHistory(m.id);return `<tr><td><input data-mi="${i}" data-mk="name" value="${esc(m.name)}" aria-label="Name" placeholder="Name" ${locked?'readonly':''}>${locked?'<small class="sub">Historischer Eintrag</small>':''}${m.stoppedAt?`<small class="sub">Beendet ab ${fd(m.stoppedAt)}</small>`:''}</td><td style="width:100px"><input data-mi="${i}" data-mk="dose" value="${esc(m.dose)}" aria-label="Dosis" placeholder="Dosis" ${locked?'readonly':''}></td><td style="width:150px"><select data-mi="${i}" data-mk="category" aria-label="Kategorie" ${locked?'disabled':''}><option value="Medikament" ${m.category==='Medikament'?'selected':''}>Medikament</option><option value="Nahrungsergänzung" ${m.category==='Nahrungsergänzung'?'selected':''}>Nahrungsergänzung</option></select></td><td style="width:100px">${m.stoppedAt?'':`<button type="button" class="btn" data-mdose="${i}" style="padding:4px 8px;font-size:.85rem">Dosis geändert</button>`}</td><td style="width:36px">${m.stoppedAt?'':`<button type="button" class="btn" data-mdel="${i}" aria-label="${esc(m.name)} beenden oder entfernen" style="padding:4px 8px">✕</button>`}</td></tr>`}).join('')}
  </tbody></table><div class="btns"><button type="button" class="btn" id="medAdd">Medikament hinzufügen</button></div></div>
@@ -2575,12 +2633,17 @@ $('#v-set').addEventListener('click',e=>{
  if(id==='csv'){const f=['w','g','k','sys','dia','p','c','en','hu','plan'];const hd=['Datum','Tag','Gewicht_kg','Blutzucker_mgdl','Ketone_mmolL','RR_sys','RR_dia','Puls','KH_g','Energie','Hunger','Im_Plan','Beschwerden','Notiz'];
   const rows=Object.keys(S.days).sort().map(ds=>{const d=S.days[ds];return [ds,diffDays(S.settings.start,ds)+1,...f.map(k=>d[k]==null?'':String(d[k]).replace('.',',')),(d.sym||[]).join(', '),(d.note||'').replace(/[\r\n;]+/g,' ')].map(x=>`"${String(x).replace(/"/g,'""')}"`).join(';')});
   download(`keto-protokoll-${today()}.csv`,'\ufeff'+[hd.join(';'),...rows].join('\r\n'),'text/csv')}
+ if(b.dataset.corruptDownload){downloadCorrupt(b.dataset.corruptDownload);return}
+ if(b.dataset.corruptDelete){
+  if(confirm('Diese unlesbare Kopie endgültig löschen?')){try{localStorage.removeItem(b.dataset.corruptDelete)}catch(e){}renderSet();status('Kopie gelöscht')}
+  return;
+ }
  if(id==='restoreRecovery'){restoreRecovery();return}
  if(id==='deleteRecovery'){deleteRecovery();return}
  if(id==='reset'&&confirm('Wirklich alle Daten löschen? Das lässt sich nicht rückgängig machen.')){
-  try{localStorage.removeItem(KEY);localStorage.removeItem(RECOVERY_KEY);localStorage.removeItem(UI_KEY)}
+  try{localStorage.removeItem(KEY);localStorage.removeItem(RECOVERY_KEY);localStorage.removeItem(UI_KEY);corruptCopies().forEach(k=>localStorage.removeItem(k))}
   catch(e){status('Löschen fehlgeschlagen');return}
-  load();curDate=today();renderAll();status('Gelöscht');return;
+  unsavedCorruptText=null;ui=loadUi();load();curDate=today();renderAll();status('Gelöscht');return;
  }
  if(id==='medAdd'){S.settings.meds.push({id:uid(),name:'',dose:'',category:'Medikament',startedAt:today(),stoppedAt:null});save();renderSet();const ins=document.querySelectorAll('#v-set input[data-mk="name"]');ins[ins.length-1].focus()}
  else if(b.dataset.mdel!=null){
@@ -2774,6 +2837,18 @@ document.querySelector('nav').addEventListener('click',e=>{const b=e.target.clos
 $('#strip').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;curDate=b.dataset.date;show('day')});
 $('#nudge').addEventListener('click',e=>{if(e.target.dataset.goto)show(e.target.dataset.goto)});
 function renderAll(){curWeek=Math.min(nWeeks(),Math.max(1,weekOf(today())));show(curTab)}
+function adoptExternalChange(){
+ let current;try{current=localStorage.getItem(KEY)}catch(e){return}
+ if(current===lastPersistedRaw)return;
+ // Carry over what is being typed right now; its change event then saves it onto the newer data.
+ const active=document.activeElement;
+ const keep=active&&active.id&&pendingEdits.has(active)?{id:active.id,value:active.value}:null;
+ const y=window.scrollY,week=curWeek;
+ load();show(curTab);curWeek=week;window.scrollTo(0,y);
+ if(keep){const el=document.getElementById(keep.id);if(el){el.value=keep.value;pendingEdits.add(el);el.focus()}}
+ status('In einem anderen Tab geändert – Daten neu geladen');
+}
+window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)adoptExternalChange()});
 
 const pendingEdits=new WeakSet();
 const autosaveField=el=>el&&(el instanceof HTMLInputElement||el instanceof HTMLTextAreaElement)&&el.isConnected&&!el.disabled&&!el.readOnly&&el.type!=='file'&&el.closest('#v-day,#v-week,#v-lab,#v-print,#v-set');
