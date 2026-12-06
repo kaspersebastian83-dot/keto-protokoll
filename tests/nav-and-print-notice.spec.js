@@ -63,6 +63,7 @@ test.describe('iOS standalone print notice (Part B)', () => {
     await expect(page.locator('#standaloneNote')).toBeVisible();
     await expect(page.locator('#standaloneNote')).toContainText('eigenen Datenspeicher');
     await expect(page.locator('#standaloneNote')).toContainText('Backup laden');
+    await expect(page.locator('#standaloneNote')).toContainText('Bericht ansehen');
     const download = page.waitForEvent('download');
     await page.click('#printBackup');
     expect((await download).suggestedFilename()).toMatch(/^keto-protokoll-backup-.*\.json$/);
