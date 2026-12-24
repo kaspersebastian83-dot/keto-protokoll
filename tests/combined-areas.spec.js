@@ -71,6 +71,14 @@ test.describe('Heute auf dem Plan', () => {
     await expect(card).toHaveCount(0);
   });
 
+  test('a damaged gym date does not break the diary', async ({ page }) => {
+    await gotoApp(page);
+    await put(page, 'gymlog.v1', { sessions: [{ date: { toString: null } }, ...GYM.sessions] });
+    await page.reload();
+    await expect(page.locator('#dayPlan')).toContainText('1 von 2 diese Woche');
+    await expect(page.locator('#f_c')).toBeVisible();
+  });
+
   test('unreadable data of another area does not break the diary', async ({ page }) => {
     await gotoApp(page);
     await page.evaluate(() => { localStorage.setItem('gymlog.v1', '{'); localStorage.setItem('mahlzeit.v1', '[]'); localStorage.setItem('ketoEssen_v1', '7'); });
@@ -181,6 +189,21 @@ test.describe('Backup with all areas', () => {
     await expect.poll(async () => (await stored(page, 'ketoProtokoll_v1')).settings.name).toBe('Zweite');
     expect(await stored(page, 'gymlog.v1')).toEqual(GYM);
     expect((await stored(page, 'mahlzeit.v1')).saves).toBe(2);
+  });
+
+  test('undoing an import removes areas that were empty before and leaves areas the backup did not contain', async ({ page }) => {
+    await gotoApp(page);
+    const damaged = { sessions: [{ id: 'x' }] };
+    await put(page, 'gymlog.v1', damaged);
+    await importFile(page, { ...blankState(), bereiche: { gym: GYM, mahlzeit: MAHLZEIT } });
+    await expect.poll(async () => (await stored(page, 'mahlzeit.v1'))?.saves).toBe(2);
+    await put(page, 'ketoEssen_v1', ESSEN);
+    await page.locator('nav [data-tab="set"]').click();
+    page.once('dialog', d => d.accept());
+    await page.locator('#restoreRecovery').click();
+    await expect.poll(() => stored(page, 'mahlzeit.v1')).toBeNull();
+    expect(await stored(page, 'gymlog.v1')).toEqual(damaged);
+    expect(await stored(page, 'ketoEssen_v1')).toEqual(ESSEN);
   });
 
   test('deleting all protocol data keeps the other areas', async ({ page }) => {

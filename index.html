@@ -1174,6 +1174,16 @@ function writeAreas(areas){
   return true;
  }catch(e){return false}
 }
+// Puts the stored text back unchanged and removes areas that did not exist before the import.
+function restoreAreas(before){
+ try{
+  for(const [id,area] of Object.entries(AREAS)){
+   if(typeof before[id]==='string')localStorage.setItem(area.key,before[id]);
+   else if(before[id]===null)localStorage.removeItem(area.key);
+  }
+  return true;
+ }catch(e){return false}
+}
 const areaLabels=areas=>Object.keys(areas).map(id=>AREAS[id].label).join(', ');
 const getDay=ds=>S.days[ds]||(S.days[ds]={});
 const getWeek=n=>S.weeks[n]||(S.weeks[n]={});
@@ -1674,7 +1684,7 @@ function renderDay(){
 // Ticking a meal never changes a day value; only the button writes S.days[today].c.
 function readArea(key){try{const v=JSON.parse(localStorage.getItem(key));return plainObject(v)?v:null}catch(e){return null}}
 function gymStatusText(){
- const gym=readArea(GYM_KEY),sessions=Array.isArray(gym?.sessions)?gym.sessions.filter(s=>plainObject(s)&&!isNaN(new Date(s.date))):[];
+ const gym=readArea(GYM_KEY),sessions=Array.isArray(gym?.sessions)?gym.sessions.filter(s=>plainObject(s)&&typeof s.date==='string'&&!isNaN(new Date(s.date))):[];
  if(plainObject(gym?.draft))return 'Einheit läuft';
  const monday=addDays(today(),1-isoWeekday(today())),n=sessions.filter(s=>iso(new Date(s.date))>=monday).length;
  return `${n} von 2 diese Woche, weiter mit ${sessions.at(-1)?.type==='A'?'B':'A'}`;
@@ -3279,11 +3289,15 @@ function readRecovery(){
   const wrapper=JSON.parse(raw);
   if(!plainObject(wrapper)||typeof wrapper.createdAt!=='string'||!Number.isFinite(Date.parse(wrapper.createdAt)))return null;
   const result=prepareBackup(wrapper.data);
-  return result.prepared?{createdAt:wrapper.createdAt,prepared:result.prepared,areas:backupAreas(wrapper.bereiche).areas}:null;
+  return result.prepared?{createdAt:wrapper.createdAt,prepared:result.prepared,areas:plainObject(wrapper.bereiche)?wrapper.bereiche:{}}:null;
  }catch(e){return null}
 }
-function createRecovery(){
- try{localStorage.setItem(RECOVERY_KEY,JSON.stringify({createdAt:new Date().toISOString(),data:S,bereiche:areaSnapshot()}));return true}
+// `bereiche` holds the stored text of each area the backup will replace, or null where there was none.
+function createRecovery(areas={}){
+ try{
+  const before=Object.fromEntries(Object.keys(areas).map(id=>[id,localStorage.getItem(AREAS[id].key)]));
+  localStorage.setItem(RECOVERY_KEY,JSON.stringify({createdAt:new Date().toISOString(),data:S,bereiche:before}));return true;
+ }
  catch(e){return false}
 }
 function replaceLiveState(prepared,failureMessage){
@@ -3302,7 +3316,7 @@ function restoreRecovery(){
  if(!recovery){status('Keine gültige Sicherheitskopie gefunden');renderSet();return}
  if(!confirm('Vorherige Daten wiederherstellen? Die aktuellen Browserdaten werden ersetzt.'))return;
  if(!replaceLiveState(recovery.prepared,'Wiederherstellen fehlgeschlagen – aktuelle Daten bleiben erhalten'))return;
- if(!writeAreas(recovery.areas)){renderAll();status('Protokoll wiederhergestellt, Essen, Gym oder Mahlzeit nicht vollständig');return}
+ if(!restoreAreas(recovery.areas)){renderAll();status('Protokoll wiederhergestellt, Essen, Gym oder Mahlzeit nicht vollständig');return}
  let removed=true;
  try{localStorage.removeItem(RECOVERY_KEY)}catch(e){removed=false}
  renderAll();
@@ -3335,7 +3349,7 @@ $('#importFile').addEventListener('change',e=>{
   if(result.error){status('Backup hat ein ungültiges Datenformat');return}
   const version=data.dataVersion??'nicht angegeben';
   if(!confirm(importSummary(result.prepared,version,other)))return;
-  if(!createRecovery()){status('Sicherheitskopie konnte nicht erstellt werden – Backup nicht geladen');return}
+  if(!createRecovery(other.areas)){status('Sicherheitskopie konnte nicht erstellt werden – Backup nicht geladen');return}
   if(!replaceLiveState(result.prepared,'Backup konnte nicht gespeichert werden – aktuelle Daten bleiben erhalten'))return;
   const areasWritten=writeAreas(other.areas);
   renderAll();status(areasWritten?'Backup geladen':'Protokoll geladen, Essen, Gym oder Mahlzeit nicht vollständig');
