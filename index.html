@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#0A0F16" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="bereiche.css">
 <style id="pagestyle">@page{size:A4 portrait;margin:12mm}</style>
 <style>
 :root{--paper:#EEF2F8;--grid:#E6EDF5;--ink:#1D3A6B;--text:#1B2430;--muted:#5A6676;--line:#C9D4E0;--field:#FFFFFF;--keto:#0F7F73;--ketoBand:rgba(15,127,115,.13);--s2:#B4541F;--warn:#B42318;--glass:rgba(255,255,255,.56);--glass-strong:rgba(250,252,255,.86);--glass-edge:rgba(255,255,255,.75);--glass-hi:rgba(255,255,255,.9);--inset:rgba(255,255,255,.66);--well:rgba(29,58,107,.07);--pill:rgba(29,58,107,.11);--sep:rgba(29,58,107,.12);--soft:rgba(29,58,107,.16);--shadow:0 10px 34px rgba(23,43,77,.10),0 1px 2px rgba(23,43,77,.06);--blob1:rgba(104,156,255,.38);--blob2:rgba(72,204,184,.30);--blob3:rgba(255,176,128,.24);color-scheme:light dark}
@@ -420,6 +421,19 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
  .medtbl input,.medtbl select,.medtbl .btn{min-height:44px}
  .medtbl td:nth-child(5) .btn{min-width:44px}
 }
+.day-plan ul{list-style:none;margin:6px 0 0;padding:0}
+.day-plan li{border-bottom:1px solid var(--sep)}
+.day-plan li:last-child{border-bottom:0}
+.day-plan label{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 0;cursor:pointer}
+.day-plan label input{width:24px;height:24px;flex:none;margin:0;padding:0;accent-color:var(--keto)}
+.day-plan label span{flex:1;min-width:0;overflow-wrap:anywhere}
+.day-plan label small{display:block;color:var(--muted);font-size:.82rem;line-height:1.35}
+.day-plan label em{font-style:normal;color:var(--muted);font-size:.9rem;white-space:nowrap}
+.day-plan .btn{min-height:44px;display:inline-flex;align-items:center;color:var(--text);text-decoration:none}
+.day-plan .plan-note{margin:10px 0 0;font-size:.92rem}
+.day-plan .plan-areas{margin:12px 0 0;padding-top:4px;border-top:1px solid var(--sep)}
+.day-plan .plan-areas a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;color:var(--ink);text-decoration:none}
+.day-plan .plan-areas span{color:var(--muted);font-size:.9rem;text-align:right}
 #print{display:none}
 
 /* ---------- print ---------- */
@@ -504,6 +518,7 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 </head>
 <body>
 <div class="wrap">
+ <div class="areas" role="navigation" aria-label="Bereiche"><a href="index.html" aria-current="page">Protokoll</a><a href="essen/index.html">Essen</a><a href="gym/index.html">Gym</a><a href="mahlzeit/index.html">Mahlzeit</a></div>
  <header>
   <h1>Keto-Protokoll</h1>
   <p class="sub" id="hsub"></p>
@@ -571,11 +586,13 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 <div id="print"></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
+<script src="essen-daten.js"></script>
 <script>
 const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
+const GYM_KEY='gymlog.v1',MAHLZEIT_KEY='mahlzeit.v1'; // owned by gym/ and mahlzeit/
 const CORRUPT_PREFIX='ketoProtokoll_corrupt_';
-const VERSION='1.19.0'; // keep in sync with package.json, package-lock.json, and sw.js
+const VERSION='1.20.0'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
@@ -1118,8 +1135,46 @@ function backupUrgency(){
 function doExportBackup(){
  S.settings.lastBackup=today();
  save('Backup erstellt');
- download(`keto-protokoll-backup-${today()}.json`,JSON.stringify(S,null,1),'application/json');
+ const areas=areaSnapshot();
+ download(`keto-protokoll-backup-${today()}.json`,JSON.stringify(Object.keys(areas).length?{...S,bereiche:areas}:S,null,1),'application/json');
 }
+/* ---------- Essen, Gym and Mahlzeit in the backup file ---------- */
+// Additive: the field `bereiche` is absent when no other area has data, and it is
+// taken off before the protocol data is checked and stored. Older backups have none.
+const finite=v=>typeof v==='number'&&Number.isFinite(v);
+const each=(v,keys,ok)=>keys.every(k=>v[k]===undefined||ok(v[k]));
+const AREAS={
+ essen:{label:'Essen',key:'ketoEssen_v1',valid:v=>v.version===1}, // essen-daten.js cleans the rest on every load
+ gym:{label:'Gym',key:GYM_KEY,valid:v=>Array.isArray(v.sessions)&&v.sessions.every(s=>plainObject(s)&&finite(s.id)&&finite(s.mins)&&typeof s.date==='string'&&!isNaN(new Date(s.date))&&['A','B'].includes(s.type)&&plainObject(s.entries)&&
+  Object.values(s.entries).every(sets=>Array.isArray(sets)&&sets.every(x=>plainObject(x)&&finite(x.w)&&finite(x.r))))},
+ mahlzeit:{label:'Mahlzeit',key:MAHLZEIT_KEY,valid:v=>each(v,['log','relapses','msDone'],Array.isArray)&&(v.log||[]).every(plainObject)&&
+  each(v,['saves','kcalAvoided','euroSaved','record'],finite)&&each(v,['why','letter','reward'],x=>typeof x==='string')}
+};
+function areaSnapshot(){
+ const out={};
+ for(const [id,area] of Object.entries(AREAS)){const data=readArea(area.key);if(data)out[id]=data}
+ return out;
+}
+// A damaged area is left out and named; it never blocks loading the protocol data.
+function backupAreas(value){
+ const areas={},skipped=[];
+ for(const [id,area] of Object.entries(AREAS)){
+  if(!plainObject(value)||!(id in value))continue;
+  if(plainObject(value[id])&&area.valid(value[id]))areas[id]=value[id];else skipped.push(area.label);
+ }
+ return {areas,skipped};
+}
+function writeAreas(areas){
+ try{
+  for(const id of Object.keys(areas)){
+   // A gym session in progress belongs to this device, not to the backup.
+   const data=id==='gym'?{...areas[id],draft:readArea(GYM_KEY)?.draft??null}:areas[id];
+   localStorage.setItem(AREAS[id].key,JSON.stringify(data));
+  }
+  return true;
+ }catch(e){return false}
+}
+const areaLabels=areas=>Object.keys(areas).map(id=>AREAS[id].label).join(', ');
 const getDay=ds=>S.days[ds]||(S.days[ds]={});
 const getWeek=n=>S.weeks[n]||(S.weeks[n]={});
 
@@ -1587,6 +1642,7 @@ function renderDay(){
  }else{
   h+=`<div class="panel"><h2>Morgens, nüchtern</h2>${MEASUREMENT_IDS.map(id=>measurementInputHTML(id,d)).join('')}</div>`;
  }
+ if(curDate===today())h+=`<div id="dayPlanSlot">${dayPlanHTML()}</div>`;
  const medHTML=meds.length?`<div class="panel"><h2>Medikamente</h2>${meds.map(m=>{const v=(d.meds||{})[m.id];return `<div class="row"><div class="lbl"><b>${esc(m.name)}</b><small>${esc(medDoseOnDate(m,curDate))}${m.category?' · '+esc(m.category):''}</small></div><div class="seg" role="group" aria-label="${esc(m.name)}">${[['1','Genommen'],['0','Nicht genommen']].map(([k,l])=>{const on=(k==='1'&&v===true)||(k==='0'&&v===false);return `<button type="button" data-med="${m.id}" data-mv="${k}" class="${on?'on':''}" aria-pressed="${on}">${l}</button>`}).join('')}</div></div>`}).join('')}</div>`:'';
  h+=`${quick?medHTML:''}<div class="panel"><h2>Über den Tag</h2>
  ${numRow('c','Kohlenhydrate',`grob geschätzt, Limit ${carbGoalOnDate(curDate)} g`,'g',d,'numeric',plausMsg('c',d))}
@@ -1613,6 +1669,44 @@ function renderDay(){
  $('#v-day').innerHTML=h;
 }
 // Only a completed transfer changes S.days[date].c. Ingredient drafts stay in memory.
+/* ---------- today: meal plan, training and Mahlzeit from the other areas ---------- */
+// Meals and prices belong to essen-daten.js (key ketoEssen_v1). Gym and Mahlzeit are only read here.
+// Ticking a meal never changes a day value; only the button writes S.days[today].c.
+function readArea(key){try{const v=JSON.parse(localStorage.getItem(key));return plainObject(v)?v:null}catch(e){return null}}
+function gymStatusText(){
+ const gym=readArea(GYM_KEY),sessions=Array.isArray(gym?.sessions)?gym.sessions.filter(s=>plainObject(s)&&!isNaN(new Date(s.date))):[];
+ if(plainObject(gym?.draft))return 'Einheit läuft';
+ const monday=addDays(today(),1-isoWeekday(today())),n=sessions.filter(s=>iso(new Date(s.date))>=monday).length;
+ return `${n} von 2 diese Woche, weiter mit ${sessions.at(-1)?.type==='A'?'B':'A'}`;
+}
+function mahlzeitStatusText(){
+ const m=readArea(MAHLZEIT_KEY);if(!m)return 'Lust auf Fast Food?';
+ const dates=[m.start,...(Array.isArray(m.relapses)?m.relapses:[])].filter(d=>typeof d==='string'&&validISODate(d)&&d<=today()).sort();
+ const n=dates.length?diffDays(dates.at(-1),today()):0;
+ return n===1?'1 Tag ohne':`${n} Tage ohne`;
+}
+function dayPlanHTML(){
+ if(!window.KetoPlan)return ''; // essen-daten.js missing: the diary keeps working on its own
+ const plan=KetoPlan.dayPlan(today()),eaten=KetoPlan.eatenOn(today()),current=S.days[today()]?.c;
+ const carbs=!plan.total||!eaten.slots.length?'':current===eaten.kh?`<p class="plan-note" id="planCarbs">${eaten.kh} g sind als Tageswert eingetragen.</p>`
+  :`<div class="btns"><button type="button" class="btn" id="planCarbs" data-plan-carbs="${eaten.kh}">${current==null?`${eaten.kh} g als Kohlenhydrate eintragen`:`Tageswert ${fmt(current)} g durch ${eaten.kh} g ersetzen`}</button></div>`;
+ return `<section class="panel day-plan" id="dayPlan" aria-labelledby="dayPlanHeading"><h2 id="dayPlanHeading">Heute auf dem Plan</h2>
+ <p class="sub">${plan.total?`Zusammen etwa ${plan.total} g Kohlenhydrate`:`Etwa ${plan.about} g Kohlenhydrate`}. Abhaken, was gegessen ist.</p>
+ <ul>${plan.meals.map(m=>`<li><label><input type="checkbox" data-meal="${m.slot}"${eaten.slots.includes(m.slot)?' checked':''}><span><small>${m.label}</small>${esc(m.name)}</span>${m.kh==null?'':`<em>${m.kh} g</em>`}</label></li>`).join('')}</ul>
+ ${carbs}
+ ${plan.evening.length?`<p class="plan-note"><b>Heute Abend für morgen:</b> ${plan.evening.map(esc).join('. ')}.</p>`:''}
+ ${plan.prep?'<div class="btns"><a class="btn" href="essen/index.html#vorkochen">Vorkochen für die Woche</a></div>':''}
+ <div class="plan-areas"><a href="essen/index.html#einkauf">Einkaufsliste<span>${(t=>`${t.doneCount} von ${t.count} im Wagen`)(KetoPlan.shopTotals(KetoPlan.load()))}</span></a><a href="gym/index.html">Gym<span>${gymStatusText()}</span></a><a href="mahlzeit/index.html">Mahlzeit<span>${mahlzeitStatusText()}</span></a></div></section>`;
+}
+function refreshDayPlan(){
+ const slot=$('#dayPlanSlot');if(!slot)return;
+ const focused=slot.contains(document.activeElement)?document.activeElement.dataset.meal:null;
+ slot.innerHTML=dayPlanHTML();
+ if(focused)slot.querySelector(`[data-meal="${focused}"]`)?.focus();
+}
+window.addEventListener('storage',e=>{if(Object.values(AREAS).some(a=>a.key===e.key))refreshDayPlan()});
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshDayPlan()}); // back from another area
+
 let carbCalcRows=[],carbCalcNextId=0,carbCalcDate=null,carbCalcLauncher=null;
 let carbCalcPreviewCurrent=null,carbCalcTransferLock=false;
 const carbCalcDialog=$('#carbCalc');
@@ -1839,6 +1933,7 @@ const BP_READING_FIELDS=['sys1','dia1','sys2','dia2'];
 $('#v-day').addEventListener('change',e=>{
  const t=e.target;
  if(t.id==='dpick'){if(t.value){curDate=t.value;renderDay();renderHead()}return}
+ if(t.dataset.meal){if(!KetoPlan.toggleMeal(today(),t.dataset.meal))status('Speichern nicht möglich');refreshDayPlan();return}
  let n;
  if(t.dataset.f){
   n=num(t.value);if(t.value.trim()!==''&&n===null){
@@ -1859,6 +1954,7 @@ $('#v-day').addEventListener('change',e=>{
   else updateHint(t.dataset.f,d);
   updateAlertPanel(d);
   updateTodayProgress(d);
+  if(t.dataset.f==='c')refreshDayPlan();
  }
 });
 $('#v-day').addEventListener('focusout',e=>{
@@ -1887,6 +1983,10 @@ $('#v-day').addEventListener('click',e=>{
  if(b.id==='backupWarnExp'){doExportBackup();renderDay();renderHead();return}
  if(b.id==='backupWarnDismiss'){S.settings.backupWarnDismissed=today();save();renderDay();return}
  if(b.id==='carbCalcOpen'){carbCalcOpen(b);return}
+ if(b.dataset.planCarbs!=null){
+  const input=$('#f_c');input.value=b.dataset.planCarbs;
+  input.dispatchEvent(new Event('change',{bubbles:true}));return;
+ }
  if(b.dataset.nav!=null){const n=+b.dataset.nav;curDate=n===0?today():addDays(curDate,n);renderDay();renderHead();return}
  if(b.dataset.openWeek!=null){curWeek=+b.dataset.openWeek;show('week');return}
  if(b.dataset.openRecap!=null){const n=+b.dataset.openRecap;markRecapSeen(n);curWeek=n;show('week');$('#weekRecap')?.scrollIntoView({block:'start'});return}
@@ -2905,7 +3005,7 @@ function renderSet(){
  <div class="row"><label for="s_days"><b>Dauer</b><small>in Tagen</small></label><div class="inp" style="flex-wrap:wrap"><input id="s_days" data-s="days" inputmode="numeric" value="${st.days}" style="flex:1 1 60px"><span class="unit">Tage</span><button type="button" class="btn" data-extend="28" style="padding:5px 8px;font-size:.78rem;white-space:nowrap">+4 Wochen</button><button type="button" class="btn" data-extend="84" style="padding:5px 8px;font-size:.78rem;white-space:nowrap">+12 Wochen</button></div></div>
  <div class="row"><label for="s_carb"><b>Kohlenhydrat-Limit</b><small>wie mit dem Arzt abgesprochen</small></label><div class="inp"><input id="s_carb" data-s="carbGoal" inputmode="numeric" value="${st.carbGoal}"><span class="unit">g/Tag</span></div></div>
  <div class="row"><label for="s_carb_date"><b>Limit gilt ab</b></label><input id="s_carb_date" type="date" value="${today()}" min="${st.start}" max="${today()}"></div></div>
- <div id="setBackup" class="panel"><h2>Backup</h2><p class="sub">Die Daten liegen nur in diesem Browser. Sichere sie regelmäßig, und übertrage sie so auch zwischen Handy und Rechner.${st.lastBackup?` Letztes Backup: ${fd(st.lastBackup,{day:'numeric',month:'long'})}.`:''}</p>
+ <div id="setBackup" class="panel"><h2>Backup</h2><p class="sub">Die Daten liegen nur in diesem Browser. Sichere sie regelmäßig, und übertrage sie so auch zwischen Handy und Rechner. Das Backup enthält auch Essen, Gym und Mahlzeit.${st.lastBackup?` Letztes Backup: ${fd(st.lastBackup,{day:'numeric',month:'long'})}.`:''}</p>
  <p class="sub" id="storageLine">${storageStatusLine()}</p>
  <div class="btns"><button type="button" class="btn primary" id="exp">Backup speichern</button><button type="button" class="btn" id="imp">Backup laden</button><button type="button" class="btn" id="csv">Tageswerte als CSV</button></div>${recoveryLine}${corruptLine}</div>
  <div id="setMeds" class="panel scroll med-settings"><h2>Medikamente</h2><p class="sub">Einmal definieren, im Tagesprotokoll täglich abhaken. Bei Wiederaufnahme nach einem Stopp einen neuen Eintrag hinzufügen.</p><table class="labtbl medtbl"><thead><tr><th>Name</th><th>Dosis</th><th>Kategorie</th><th></th><th></th></tr></thead><tbody>
@@ -2933,7 +3033,7 @@ function renderSet(){
  <div id="setRound" class="panel"><details class="fold" ${foldAttr('setRound')}><summary><h2>Neuer Durchgang</h2></summary><p class="sub">Archiviert den aktuellen Zeitraum vollständig (Tageswerte, Wochenwerte, Labor, Dosisänderungen) und beginnt heute neu. Laufende Medikamente werden unverändert übernommen.</p>
  <div class="btns"><button type="button" class="btn primary" id="newRound">Neuen Durchgang starten</button></div></details></div>
  ${S.archive.length?`<div class="panel"><h2>Frühere Durchgänge</h2><p class="sub">Nur der Bericht lässt sich aus einem früheren Durchgang erneut drucken.</p>${archiveRows}</div>`:''}
- <div id="setReset" class="panel"><details class="fold" ${foldAttr('setReset')}><summary><h2>Alles löschen</h2></summary><p class="sub">Entfernt alle Einträge aus diesem Browser.</p><div class="btns"><button type="button" class="btn danger" id="reset">Alle Daten löschen</button></div></details></div>
+ <div id="setReset" class="panel"><details class="fold" ${foldAttr('setReset')}><summary><h2>Alles löschen</h2></summary><p class="sub">Entfernt alle Einträge des Protokolls aus diesem Browser. Essen, Gym und Mahlzeit bleiben erhalten.</p><div class="btns"><button type="button" class="btn danger" id="reset">Alle Daten löschen</button></div></details></div>
  <p class="sub" style="text-align:center">Keto-Protokoll v${VERSION}</p>`;
 }
 /* Device-only view preferences (which sections are open). No health data; not part of backups. */
@@ -3179,11 +3279,11 @@ function readRecovery(){
   const wrapper=JSON.parse(raw);
   if(!plainObject(wrapper)||typeof wrapper.createdAt!=='string'||!Number.isFinite(Date.parse(wrapper.createdAt)))return null;
   const result=prepareBackup(wrapper.data);
-  return result.prepared?{createdAt:wrapper.createdAt,prepared:result.prepared}:null;
+  return result.prepared?{createdAt:wrapper.createdAt,prepared:result.prepared,areas:backupAreas(wrapper.bereiche).areas}:null;
  }catch(e){return null}
 }
 function createRecovery(){
- try{localStorage.setItem(RECOVERY_KEY,JSON.stringify({createdAt:new Date().toISOString(),data:S}));return true}
+ try{localStorage.setItem(RECOVERY_KEY,JSON.stringify({createdAt:new Date().toISOString(),data:S,bereiche:areaSnapshot()}));return true}
  catch(e){return false}
 }
 function replaceLiveState(prepared,failureMessage){
@@ -3202,6 +3302,7 @@ function restoreRecovery(){
  if(!recovery){status('Keine gültige Sicherheitskopie gefunden');renderSet();return}
  if(!confirm('Vorherige Daten wiederherstellen? Die aktuellen Browserdaten werden ersetzt.'))return;
  if(!replaceLiveState(recovery.prepared,'Wiederherstellen fehlgeschlagen – aktuelle Daten bleiben erhalten'))return;
+ if(!writeAreas(recovery.areas)){renderAll();status('Protokoll wiederhergestellt, Essen, Gym oder Mahlzeit nicht vollständig');return}
  let removed=true;
  try{localStorage.removeItem(RECOVERY_KEY)}catch(e){removed=false}
  renderAll();
@@ -3212,12 +3313,12 @@ function deleteRecovery(){
  try{localStorage.removeItem(RECOVERY_KEY);renderSet();status('Sicherheitskopie gelöscht')}
  catch(e){status('Sicherheitskopie konnte nicht gelöscht werden')}
 }
-function importSummary(data,version){
+function importSummary(data,version,{areas,skipped}={areas:{},skipped:[]}){
  const name=typeof data.settings.name==='string'&&data.settings.name.trim()?data.settings.name.trim():'ohne Name';
  const start=validISODate(data.settings.start)?data.settings.start:'nicht angegeben';
  const logged=Object.values(data.days).filter(day=>plainObject(day)&&Object.keys(day).length).length;
  const archived=Array.isArray(data.archive)?data.archive.length:0;
- return `Backup laden?\nName: ${name}\nStart: ${start}\nErfasste Tage: ${logged}\nArchivierte Durchgänge: ${archived}\nDatenversion: ${version}\n\nDie aktuellen Browserdaten werden ersetzt. Zuvor wird eine lokale Sicherheitskopie erstellt.`;
+ return `Backup laden?\nName: ${name}\nStart: ${start}\nErfasste Tage: ${logged}\nArchivierte Durchgänge: ${archived}\nDatenversion: ${version}${Object.keys(areas).length?`\nWeitere Bereiche: ${areaLabels(areas)}`:''}${skipped.length?`\nNicht lesbar, wird ausgelassen: ${skipped.join(', ')}`:''}\n\nDie aktuellen Browserdaten werden ersetzt. Zuvor wird eine lokale Sicherheitskopie erstellt.`;
 }
 $('#importFile').addEventListener('change',e=>{
  const input=e.target,file=input.files[0];
@@ -3226,15 +3327,18 @@ $('#importFile').addEventListener('change',e=>{
  reader.onload=()=>{try{
   let data;
   try{data=JSON.parse(reader.result)}catch(err){status('Datei ist kein gültiges JSON-Backup');return}
+  const other=backupAreas(plainObject(data)?data.bereiche:null);
+  if(plainObject(data))delete data.bereiche;
   const result=prepareBackup(data);
   if(result.error==='future'){status('Backup stammt aus einer neueren App-Version — bitte zuerst die App aktualisieren.');return}
   if(result.error==='migration'){status('Backup konnte nicht verarbeitet werden');return}
   if(result.error){status('Backup hat ein ungültiges Datenformat');return}
   const version=data.dataVersion??'nicht angegeben';
-  if(!confirm(importSummary(result.prepared,version)))return;
+  if(!confirm(importSummary(result.prepared,version,other)))return;
   if(!createRecovery()){status('Sicherheitskopie konnte nicht erstellt werden – Backup nicht geladen');return}
   if(!replaceLiveState(result.prepared,'Backup konnte nicht gespeichert werden – aktuelle Daten bleiben erhalten'))return;
-  renderAll();status('Backup geladen');
+  const areasWritten=writeAreas(other.areas);
+  renderAll();status(areasWritten?'Backup geladen':'Protokoll geladen, Essen, Gym oder Mahlzeit nicht vollständig');
  }finally{input.value=''}};
  reader.onerror=()=>{status('Backup-Datei konnte nicht gelesen werden');input.value=''};
  reader.onabort=()=>{status('Backup-Laden abgebrochen');input.value=''};

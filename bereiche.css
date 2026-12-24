@@ -1,0 +1,9 @@
+/* Umschalter zwischen den Bereichen der App. Auf allen Seiten gleich, Farben je Bereich. */
+.areas{--area-bg:rgba(29,58,107,.08);--area-text:#4A5666;--area-on:#FFFFFF;--area-on-text:#1D3A6B;display:flex;gap:2px;box-sizing:border-box;width:100%;padding:3px;margin:0 0 12px;border-radius:14px;background:var(--area-bg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.areas a{flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:11px;color:var(--area-text);font-size:15px;font-weight:500;line-height:1.2;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.areas a[aria-current="page"]{background:var(--area-on);color:var(--area-on-text);font-weight:650}
+.areas a:focus-visible{outline:2px solid var(--area-on-text);outline-offset:1px}
+@media (prefers-color-scheme:dark){.areas{--area-bg:rgba(255,255,255,.08);--area-text:#A9B3C1;--area-on:#26313F;--area-on-text:#C5D6F5}}
+.areas.area-gym{--area-bg:#26332F;--area-text:#B4BEB8;--area-on:#ECE9DF;--area-on-text:#1E2926}
+.areas.area-mahlzeit{--area-bg:rgba(0,0,0,.2);--area-text:#FFFFFF;--area-on:#FFFFFF;--area-on-text:#B0210F}
+@media print{.areas{display:none}}

@@ -4,6 +4,24 @@ Single-file offline-capable web app for documenting a ketogenic diet trial:
 daily and weekly measurements, laboratory values, medication adherence and trends,
 with a printable weekly fridge sheet and a report for discussion with a doctor.
 
+## Areas
+
+The app has four areas that share one switcher, one installation, one offline cache and one backup file:
+
+| Area | Page | Storage key |
+|---|---|---|
+| Protokoll | `index.html` | `ketoProtokoll_v1` |
+| Essen: week plan, Sunday prep, recipes, shopping list with prices and budget | `essen/index.html`, data in `essen-daten.js` | `ketoEssen_v1` |
+| Gym: copy of [gym-log](https://github.com/kaspersebastian83-dot/gym-log) 1.4.2 | `gym/index.html` | `gymlog.v1` |
+| Mahlzeit: copy of [mahlzeit](https://github.com/kaspersebastian83-dot/mahlzeit) | `mahlzeit/index.html` | `mahlzeit.v1` |
+
+Gym and Mahlzeit keep their original storage keys. In the same browser on the same GitHub Pages address they
+therefore continue with the data of the standalone apps. Apps on an iPhone home screen each have their own storage,
+so there the data has to be moved by export and import. The copies differ from the originals only in the
+switcher, the icon and manifest paths, the service worker registration and, for Mahlzeit, the removed Google Fonts request.
+
+To change the meal plan, edit `WEEK`, `RECIPES`, `PREP` and `SHOP` in `essen-daten.js`.
+
 ## Usage
 
 Open `index.html` in a browser – no build step or runtime dependencies.
@@ -31,7 +49,8 @@ it silently, no PWA install prompt and no offline support in that case.
 
 ## Structure
 
-- `index.html` – the whole app (HTML, CSS, vanilla JS)
+- `bereiche.css` – the area switcher shown on every page
+- `index.html` – the protocol (HTML, CSS, vanilla JS)
 - `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` – PWA install + offline support
 - Storage key: `ketoProtokoll_v1`
 
