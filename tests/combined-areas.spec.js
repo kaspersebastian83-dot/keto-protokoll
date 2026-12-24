@@ -63,19 +63,20 @@ test.describe('Heute auf dem Plan', () => {
     await put(page, 'mahlzeit.v1', MAHLZEIT);
     await seed(page, blankState({ settings: { start: '2026-01-01' } }));
     const card = page.locator('#dayPlan');
-    await expect(card).toContainText('1 von 2 diese Woche, weiter mit B');
-    await expect(card).toContainText('5 Tage ohne');
+    await expect(page.getByRole('link', { name: 'Training: 1 von 2 diese Woche, weiter mit B', exact: true })).toContainText('1 von 2');
+    await expect(page.getByRole('link', { name: 'Ohne Fast Food: 5 Tage ohne', exact: true })).toContainText('5 Tage');
     await expect(card).toContainText('0 von 27 im Wagen');
     await expect(card).toContainText('Hähnchen und 2 Eimuffins vom Gefrierfach');
     await page.locator('[data-nav="-1"]').click();
     await expect(card).toHaveCount(0);
+    await expect(page.locator('#overview')).toBeHidden();
   });
 
   test('a damaged gym date does not break the diary', async ({ page }) => {
     await gotoApp(page);
     await put(page, 'gymlog.v1', { sessions: [{ date: { toString: null } }, ...GYM.sessions] });
     await page.reload();
-    await expect(page.locator('#dayPlan')).toContainText('1 von 2 diese Woche');
+    await expect(page.locator('[data-row="gym"]')).toContainText('1 von 2');
     await expect(page.locator('#f_c')).toBeVisible();
   });
 
@@ -83,9 +84,55 @@ test.describe('Heute auf dem Plan', () => {
     await gotoApp(page);
     await page.evaluate(() => { localStorage.setItem('gymlog.v1', '{'); localStorage.setItem('mahlzeit.v1', '[]'); localStorage.setItem('ketoEssen_v1', '7'); });
     await page.reload();
-    await expect(page.locator('#dayPlan')).toContainText('0 von 2 diese Woche');
+    await expect(page.locator('[data-row="gym"]')).toContainText('0 von 2');
     await expect(page.locator('#f_c')).toBeVisible();
   });
+});
+
+test('the overview counts measurements and meals and follows every change', async ({ page }) => {
+  await page.clock.setFixedTime(THURSDAY);
+  await gotoApp(page);
+  await seed(page, blankState({ settings: { start: '2026-01-01' } }));
+  const orb = page.locator('#overview .orb'), lit = orb.locator('path.on');
+  const total = Number((await page.locator('[data-row="due"] b').textContent()).split(' von ')[1]) + 4;
+  await expect(orb).toHaveAttribute('aria-label', new RegExp(`^Heute 0 von ${total} erledigt`));
+  await expect(lit).toHaveCount(0);
+  await page.locator('#dayPlan input').first().check();
+  await expect(page.locator('[data-row="plan"]')).toContainText('1 von 4');
+  await page.locator('#f_w').fill('88');
+  await page.locator('#f_w').blur();
+  await expect(page.locator('[data-row="due"]')).toContainText('1 von');
+  await expect(orb).toHaveAttribute('aria-label', new RegExp(`^Heute 2 von ${total} erledigt`));
+  expect(await lit.count()).toBeGreaterThan(0);
+  await page.locator('[data-row="plan"]').click();
+  await expect(page.locator('#dayPlan')).toBeInViewport();
+  expect(new URL(page.url()).hash).toBe('');
+});
+
+test('the orb in the other areas follows prep steps, shopping and gym sets', async ({ page }) => {
+  const orb = page.locator('.orb');
+  await page.goto('/essen/index.html#vorkochen');
+  await page.locator('[data-prep="0"]').check();
+  await expect(orb).toHaveAttribute('aria-label', '1 von 10 Schritten erledigt');
+  await page.goto('/essen/index.html#einkauf');
+  await page.locator('[data-item="eier"]').check();
+  await expect(orb).toHaveAttribute('aria-label', '1 von 27 Artikeln im Wagen');
+  await page.goto('/essen/index.html#rezepte');
+  await expect(orb).toBeHidden();
+  await page.goto('/gym/index.html');
+  await expect(orb).toHaveAttribute('aria-label', 'This week: 0 of 2');
+  await page.getByRole('button', { name: /Start Session A/ }).click();
+  await page.locator('[data-act="tick"]').first().click();
+  await expect(orb).toHaveAttribute('aria-label', 'Sets done: 1 of 17');
+  await page.goto('/mahlzeit/index.html');
+  await expect(orb).toHaveAttribute('aria-label', '0 Tage ohne Fast Food');
+});
+
+test('the diary works without the orb script', async ({ page }) => {
+  await page.context().route('**/orb.js', r => r.abort());
+  await gotoApp(page);
+  await expect(page.locator('[data-row="gym"]')).toBeVisible();
+  await expect(page.locator('#f_c')).toBeVisible();
 });
 
 test('Sunday links to the prep steps and has no carbohydrate button', async ({ page }) => {
@@ -249,6 +296,7 @@ test('all areas open offline after one visit to the protocol', async ({ page, co
     await page.goto(url);
     await expect(page.locator('h1').first()).toHaveText(heading);
   }
+  expect(await page.evaluate(async () => (await document.fonts.load('16px Inter')).length)).toBe(1);
   expect(await page.evaluate(async () => (await fetch('assets/redroom/redroom-liver.jpeg')).ok)).toBe(true);
   await context.setOffline(false);
 });
@@ -258,12 +306,12 @@ test('a gym session and a Mahlzeit decision logged in the combined app show up o
   await page.getByRole('button', { name: /Start Session A/ }).click();
   await page.locator('[data-act="tick"]').first().click();
   await page.goto('/index.html');
-  await expect(page.locator('#dayPlan')).toContainText('Einheit läuft');
+  await expect(page.getByRole('link', { name: 'Training: Einheit läuft', exact: true })).toBeVisible();
   await page.goto('/gym/index.html');
   await page.getByRole('button', { name: 'Finish session' }).click();
   await page.goto('/index.html');
-  await expect(page.locator('#dayPlan')).toContainText('1 von 2 diese Woche, weiter mit B');
+  await expect(page.getByRole('link', { name: 'Training: 1 von 2 diese Woche, weiter mit B', exact: true })).toBeVisible();
   await put(page, 'mahlzeit.v1', { ...MAHLZEIT, start: addDays(today(), -3), relapses: [today()] });
   await page.reload();
-  await expect(page.locator('#dayPlan')).toContainText('0 Tage ohne');
+  await expect(page.getByRole('link', { name: 'Ohne Fast Food: 0 Tage ohne', exact: true })).toBeVisible();
 });

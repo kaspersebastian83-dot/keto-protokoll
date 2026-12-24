@@ -392,6 +392,13 @@ The 1–5 buttons for Energie and Hunger are replaced by a draggable bar (`role=
 - Heute shows the meals of the day, what to thaw in the evening, and the state of the shopping list, Gym and Mahlzeit. Ticking a meal never changes a day value; an explicit button enters or replaces the carbohydrates.
 - Backups carry the other areas in an additive field `bereiche`, which is removed before the protocol data is checked, so `dataVersion` is unchanged. A damaged area is named and left out. A running gym session stays on its device. "Alles löschen" covers the protocol only.
 
+#### Shared visual redesign (1.21.0) — COMPLETE
+
+- All four areas share one look, defined in `bereiche.css`: a white sheet at the top, soft pill rows, blue and green tones, the Inter font (served locally) and a dark version. Pages only add their own layout. Change colours there, not in the pages.
+- A ribbed orb (`orb.js`) at the top of each area shows progress: today's measurements and meals, prep steps, shopping, gym sessions or sets, and days without fast food. It only counts what is already stored and makes no health assessment.
+- On Heute, four rows next to the orb replace the Gym and Mahlzeit links in the plan card.
+- The dark confirmation and red "Befund" screens in Mahlzeit keep their own look on purpose. Both print outputs keep their old fonts and colours.
+
 ### Later possibilities
 
 Uncommitted possibilities include an evidence/library refresh, onboarding/help improvements, import/convenience features, continued mobile refinement, and optional deeper statistical analysis only after explicit statistical and medical design review.
