@@ -41,15 +41,22 @@ function blankState(overrides = {}) {
   };
 }
 
-// Device-only view preferences. Functional specs run with every Settings section
-// open so they can reach each control directly; the default (collapsed) state is
-// covered by its own tests, which pass { defaultView: true }.
-const ALL_OPEN_UI = { open: { setSchedule: true, setAlerts: true, commitmentSettings: true, setRound: true, setReset: true, weekForm: true, setGoal: true, setSync: true }, strip: true };
+// Device-only view preferences. Functional specs run with every section open
+// so they can reach each control directly; the default (collapsed) state is covered
+// by its own tests, which pass { defaultView: true }.
+const CHARTS = ['w', 'g', 'k', 'sys', 'c', 'rhr', 'waist'].map(id => 'chart-' + id);
+const ALL_OPEN_UI = { dayAll: true, open: { ...Object.fromEntries([...CHARTS, 'setPeriod', 'setBackup', 'setSync', 'setMeds', 'trendSummary', 'trendLimits', 'trendRound', 'trendCompare'].map(id => [id, true])), setSchedule: true, setAlerts: true, commitmentSettings: true, setRound: true, setReset: true, weekForm: true, setGoal: true }, strip: true };
 async function gotoApp(page, { defaultView = false } = {}) {
   if (!defaultView) await page.addInitScript((ui) => {
     try { if (!localStorage.getItem('ketoProtokoll_ui')) localStorage.setItem('ketoProtokoll_ui', JSON.stringify(ui)); } catch (e) {}
   }, ALL_OPEN_UI);
   await page.goto('/index.html');
+}
+
+// Labor, Drucken and Einstellungen sit behind "Mehr" in the tab bar.
+async function openTab(page, tab, action = 'click') {
+  if (['lab', 'print', 'set'].includes(tab)) await page.locator('#moreBtn')[action]();
+  await page.locator(`nav button[data-tab="${tab}"]`)[action]();
 }
 
 // Seeds localStorage with `state` and reloads so the app's in-memory S picks
@@ -59,4 +66,4 @@ async function seed(page, state) {
   await page.reload();
 }
 
-module.exports = { isoDate, addDays, today, blankState, gotoApp, seed };
+module.exports = { isoDate, addDays, today, blankState, gotoApp, openTab, seed };

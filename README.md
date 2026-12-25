@@ -60,8 +60,8 @@ In the [Dropbox App Console](https://www.dropbox.com/developers/apps) that app n
 
 ## Structure
 
-- `bereiche.css` – the shared look of every page: font, colours for light and dark, area switcher, orb and pill rows
-- `orb.js` – draws the ribbed orb that shows progress at the top of each area
+- `bereiche.css` – the shared look of every page: font, colours for light and dark, area switcher, orb and link rows
+- `orb.js` – draws the ribbed orb that shows progress on Heute, in the week plan, in Gym and in Mahlzeit
 - `sync.js`, `sync-merge.js` – the optional Dropbox sync: sign-in and transfer, and combining two copies of the data
 - `fonts/` – Inter, served locally (SIL Open Font License, `fonts/OFL.txt`)
 - `index.html` – the protocol (HTML, CSS, vanilla JS)

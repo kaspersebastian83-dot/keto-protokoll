@@ -1,12 +1,12 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs/promises');
-const { gotoApp, seed, blankState, today, addDays } = require('./helpers');
+const { gotoApp, seed, blankState, today, addDays, openTab } = require('./helpers');
 
 test.describe('Medication log', () => {
   test('add and delete a medication in Einstellungen', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState());
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
 
     await page.click('#medAdd');
     await page.fill('#v-set input[data-mk="name"] >> nth=0', 'Testmed A');
@@ -23,7 +23,7 @@ test.describe('Medication log', () => {
     await page.click('nav button[data-tab="day"]');
     await page.fill('#dpick', addDays(today(), -1));
     expect(await page.locator('#v-day button[data-med]').count()).toBe(0);
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
 
     page.once('dialog', (d) => d.accept());
     await page.click('#v-set button[data-mdel="0"]');
@@ -67,7 +67,7 @@ test.describe('Medication log', () => {
       },
       doseChanges: [{ date: addDays(start, 1), medId: 'medA', oldDose: '5 mg', newDose: '10 mg' }],
     }));
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
 
     page.once('dialog', (d) => d.accept('2026-02-30'));
     await page.click('#v-set button[data-mdel="0"]');
@@ -101,7 +101,7 @@ test.describe('Medication log', () => {
     await page.selectOption('#wsel', '2');
     expect(await page.locator('#v-week').textContent()).not.toContain('Testmed A');
 
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     await page.click('#medAdd');
     const episodes = await page.evaluate(() => S.settings.meds);
     expect(episodes).toHaveLength(2);
@@ -116,7 +116,7 @@ test.describe('Medication log', () => {
       settings: { ...blankState().settings, meds: [{ id: 'medA', name: 'Testmed A', dose: '10 mg', category: 'Medikament', startedAt: null, stoppedAt: null }] },
       doseChanges: [{ date: today(), medId: 'medA', oldDose: '5 mg', newDose: '10 mg' }],
     }));
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     page.on('dialog', (d) => d.accept(d.type() === 'prompt' ? today() : undefined));
     await page.click('#v-set button[data-mdel="0"]');
     const state = await page.evaluate(() => ({ meds: S.settings.meds, changes: S.doseChanges }));
@@ -158,7 +158,7 @@ test.describe('Medication log', () => {
       settings: { name: '', start: today(), days: 90, carbGoal: 50, questions: '', lastBackup: null,
         meds: [{ id: 'medA', name: 'Testmed A', dose: '10 mg', category: 'Medikament' }] },
     }));
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
 
     const dialogs = ['20 mg', today()];
     page.on('dialog', async (d) => { await d.accept(dialogs.shift()); });
@@ -232,7 +232,7 @@ test.describe('Medication log', () => {
       settings: { ...blankState().settings, start, meds: [{ id: 'medA', name: 'Testmed A', dose: '5 mg', category: 'Medikament', startedAt: start, stoppedAt: null }] },
       days: { [start]: { meds: { medA: true } } },
     }));
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     await expect(page.locator('[data-mi="0"][data-mk="name"]')).toHaveAttribute('readonly', '');
     await expect(page.locator('[data-mi="0"][data-mk="dose"]')).toHaveAttribute('readonly', '');
     await expect(page.locator('[data-mi="0"][data-mk="category"]')).toBeDisabled();
@@ -309,7 +309,7 @@ test.describe('Medication log', () => {
       settings: { ...blankState().settings, start, meds: [{ id: 'medA', name: 'Testmed A', dose: '5 mg', category: 'Medikament', startedAt: start, stoppedAt: null }] },
       days: { [start]: { meds: { medA: true } } },
     }));
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     const answers = ['2026-02-31', '2026-08-31', start, '2026-09-03'];
     const types = [];
     page.on('dialog', async (d) => { types.push(d.type()); await d.accept(answers.shift()); });
@@ -331,7 +331,7 @@ test.describe('Medication log', () => {
       days: { [start]: { meds: { medA: true } }, [stopAt]: { meds: { medA: false } }, [laterLog]: { meds: { medA: true } } },
       doseChanges: [{ date: laterLog, medId: 'medA', oldDose: '5 mg', newDose: '10 mg' }],
     }));
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     const seen = [];
     let acceptStop = false;
     page.on('dialog', async (d) => {
@@ -363,7 +363,7 @@ test.describe('Medication log', () => {
     await page.selectOption('#wsel', '1');
     await expect(page.locator('#v-week')).toContainText('1/1 Tage');
 
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     const downloadPromise = page.waitForEvent('download');
     await page.click('#exp');
     const backup = JSON.parse(await fs.readFile(await (await downloadPromise).path(), 'utf8'));
@@ -375,7 +375,7 @@ test.describe('Medication log', () => {
     await gotoApp(page);
     const start = '2026-09-01';
     await seed(page, blankState({ settings: { ...blankState().settings, start, meds: [{ id: 'medA', name: 'Testmed A', dose: '5 mg', category: 'Medikament', startedAt: start, stoppedAt: null }] } }));
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     const dates = ['2026-02-31', '2026-08-31', start];
     const types = [];
     page.on('dialog', async (d) => { types.push(d.type()); await d.accept(d.message().startsWith('Neue Dosis') ? '10 mg' : dates.shift()); });

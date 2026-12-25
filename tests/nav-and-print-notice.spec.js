@@ -1,34 +1,41 @@
 const { test, expect } = require('@playwright/test');
-const { gotoApp, seed, blankState } = require('./helpers');
+const { gotoApp, seed, blankState, openTab } = require('./helpers');
 
 test.describe('Nav bar fixed height (Part A)', () => {
-  test('nav bounding-box height is identical whether or not the tabs overflow horizontally', async ({ page }) => {
+  test('the tab bar has the same height on wide and narrow screens and never overflows', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState());
-
+    const nav = () => page.locator('nav').evaluate(el => ({ height: el.getBoundingClientRect().height, overflow: el.scrollWidth > el.clientWidth }));
     await page.setViewportSize({ width: 1200, height: 800 });
-    const wideHeight = await page.locator('nav').evaluate((el) => el.getBoundingClientRect().height);
-
-    await page.setViewportSize({ width: 320, height: 800 }); // narrow enough that all 6 tabs overflow
-    const overflows = await page.locator('nav').evaluate((el) => el.scrollWidth > el.clientWidth);
-    expect(overflows).toBe(true); // confirms this actually exercises the overflow case, not a no-op
-
-    const narrowHeight = await page.locator('nav').evaluate((el) => el.getBoundingClientRect().height);
-    expect(narrowHeight).toBe(wideHeight);
+    const wide = await nav();
+    await page.setViewportSize({ width: 320, height: 800 });
+    expect(await nav()).toEqual({ height: wide.height, overflow: false });
   });
 
-  test('the tab row is still horizontally scrollable at the narrow width', async ({ page }) => {
+  test('"Mehr" holds Labor, Drucken and Einstellungen, marks them as current and closes again', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState());
     await page.setViewportSize({ width: 320, height: 800 });
-
-    await page.locator('nav').evaluate((el) => { el.scrollLeft = 60; });
-    const scrollLeft = await page.locator('nav').evaluate((el) => el.scrollLeft);
-    expect(scrollLeft).toBeGreaterThan(0);
-
-    // The last tab (Einstellungen) is reachable by scrolling.
-    await page.locator('nav').evaluate((el) => { el.scrollLeft = el.scrollWidth; });
-    await expect(page.locator('nav button[data-tab="set"]')).toBeInViewport();
+    const more = page.locator('#moreBtn'), menu = page.locator('#moreMenu');
+    await expect(menu).toBeHidden();
+    for (const [name, view] of [['Labor', '#v-lab'], ['Drucken', '#v-print'], ['Einstellungen', '#v-set']]) {
+      await more.click();
+      await expect(more).toHaveAttribute('aria-expanded', 'true');
+      await expect(menu.getByRole('tab', { name })).toBeInViewport({ ratio: 1 });
+      await menu.getByRole('tab', { name }).click();
+      await expect(page.locator(view)).toBeVisible();
+      await expect(menu).toBeHidden();
+      await expect(more).toHaveClass(/\bon\b/);
+    }
+    await more.click();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await expect(more).toBeFocused();
+    await more.click();
+    await page.locator('h1').click();
+    await expect(menu).toBeHidden();
+    await openTab(page, 'day');
+    await expect(more).not.toHaveClass(/\bon\b/);
   });
 });
 
@@ -58,7 +65,7 @@ test.describe('iOS standalone print notice (Part B)', () => {
     });
     await gotoApp(page);
     await seed(page, blankState());
-    await page.click('nav button[data-tab="print"]');
+    await openTab(page, 'print');
 
     await expect(page.locator('#standaloneNote')).toBeVisible();
     await expect(page.locator('#standaloneNote')).toContainText('eigenen Datenspeicher');
@@ -75,7 +82,7 @@ test.describe('iOS standalone print notice (Part B)', () => {
   test('is absent in a normal browser tab', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState());
-    await page.click('nav button[data-tab="print"]');
+    await openTab(page, 'print');
 
     await expect(page.locator('#standaloneNote')).toHaveCount(0);
   });

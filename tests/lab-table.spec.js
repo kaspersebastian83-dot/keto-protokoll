@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { gotoApp, seed, blankState } = require('./helpers');
+const { gotoApp, seed, blankState, openTab } = require('./helpers');
 
 test.describe('Lab table', () => {
   test('parseRange handles all four forms plus unparseable input', async ({ page }) => {
@@ -46,7 +46,7 @@ test.describe('Lab table', () => {
         { name: 'Inclusive synthetic', unit: 'U/l', range: '<= 20', base: '20', end: '' },
       ],
     }));
-    await page.click('nav button[data-tab="lab"]');
+    await openTab(page, 'lab');
     await expect(page.locator('.labtbl input.oor')).toHaveCount(1);
     const report = await page.evaluate(() => reportHTML());
     const doc = await page.evaluate(html => {
@@ -62,7 +62,7 @@ test.describe('Lab table', () => {
     await seed(page, blankState({
       labs: [{ name: 'Testwert', unit: 'mg/dl', range: '70-99', base: '', end: '' }],
     }));
-    await page.click('nav button[data-tab="lab"]');
+    await openTab(page, 'lab');
 
     await page.fill('.labtbl input[data-lk="base"] >> nth=0', '150');
     await page.locator('.labtbl input[data-lk="base"] >> nth=0').blur();

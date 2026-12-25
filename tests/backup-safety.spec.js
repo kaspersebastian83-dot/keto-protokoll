@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs/promises');
-const { gotoApp, seed, blankState, today, addDays } = require('./helpers');
+const { gotoApp, seed, blankState, today, addDays, openTab } = require('./helpers');
 
 const liveState = () => blankState({
   settings: { ...blankState().settings, name: 'Live synthetic profile', lastBackup: '2026-09-01' },
@@ -24,7 +24,7 @@ const syntheticMed = () => ({
 async function setup(page) {
   await gotoApp(page);
   await seed(page, liveState());
-  await page.click('nav button[data-tab="set"]');
+  await openTab(page, 'set');
   return snapshot(page);
 }
 async function snapshot(page) {

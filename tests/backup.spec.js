@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { gotoApp, seed, blankState, today } = require('./helpers');
+const { gotoApp, seed, blankState, today, openTab } = require('./helpers');
 
 test.describe('Backup export/import', () => {
   test('exported JSON round-trips back into an equivalent live state via the real import handler', async ({ page }) => {
@@ -17,7 +17,7 @@ test.describe('Backup export/import', () => {
     // Reset to a blank state, then import that JSON through the actual UI file
     // input and its migrate()-based handler — not a re-implementation of it.
     await seed(page, blankState());
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     page.once('dialog', (d) => d.accept());
     await page.setInputFiles('#importFile', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(exported) });
 
@@ -30,7 +30,7 @@ test.describe('Backup export/import', () => {
   test('an old backup missing newer fields migrates cleanly through the real import handler', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState());
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
 
@@ -72,7 +72,7 @@ test.describe('Backup export/import', () => {
     } });
     delete backup.settings.measurementSchedule;
     await seed(page, blankState());
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     page.once('dialog', (d) => d.accept());
     await page.setInputFiles('#importFile', {
       name: 'stale-v5-backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)),

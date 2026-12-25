@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { gotoApp, seed, blankState, today, addDays } = require('./helpers');
+const { gotoApp, seed, blankState, today, addDays, openTab } = require('./helpers');
 
 const commitment = (fields = {}) => ({ enabled: true, statement: '', reason: '', agreedRule: '', ...fields });
 const state = (start, days = 90, fields = {}, entries = {}) => blankState({
@@ -7,7 +7,7 @@ const state = (start, days = 90, fields = {}, entries = {}) => blankState({
 });
 async function open(page, data) { await gotoApp(page); await seed(page, data); }
 async function importBackup(page, data) {
-  await page.locator('nav button[data-tab="set"]').click();
+  await openTab(page, 'set');
   await page.setInputFiles('#importFile', {
     name: 'synthetic-commitment.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)),
   });
@@ -25,14 +25,14 @@ test.describe('90-day Commitment Mode', () => {
 
   test('Settings toggle enables and disables Today without erasing optional text', async ({ page }) => {
     await open(page, blankState());
-    await page.locator('nav button[data-tab="set"]').click();
+    await openTab(page, 'set');
     await page.locator('#s_commit_reason').fill('Synthetic reason');
     await page.locator('#s_commit_reason').blur();
     await page.locator('#s_commit_enabled').check();
     await expect(page.locator('#s_commit_enabled')).toBeChecked();
     await page.locator('nav button[data-tab="day"]').click();
     await expect(page.locator('#commitmentToday')).toContainText('Synthetic reason');
-    await page.locator('nav button[data-tab="set"]').click();
+    await openTab(page, 'set');
     await page.locator('#s_commit_enabled').uncheck();
     await page.reload();
     await expect(page.locator('#commitmentToday')).toHaveCount(0);
@@ -67,7 +67,7 @@ test.describe('90-day Commitment Mode', () => {
     expect(before.progress.range.length).toBe(7);
     expect(before.milestones.at(-1)).toEqual({ day: 7, label: 'Abschluss' });
     expect(new Set(before.milestones.map(m => m.day)).size).toBe(before.milestones.length);
-    await page.locator('nav button[data-tab="set"]').click();
+    await openTab(page, 'set');
     await page.locator('#s_days').fill('20');
     await page.locator('#s_days').blur();
     await page.locator('nav button[data-tab="day"]').click();
@@ -78,7 +78,7 @@ test.describe('90-day Commitment Mode', () => {
   test('non-finite duration cannot reach rendering or be saved from Settings', async ({ page }) => {
     await open(page, state(today(), 20));
     for (const bad of ['1e309', 'Infinity', '-1', '0', 'NaN', '']) {
-      await page.locator('nav button[data-tab="set"]').click();
+      await openTab(page, 'set');
       await page.locator('#s_days').fill(bad);
       await page.locator('#s_days').blur();
       expect(await page.evaluate(() => S.settings.days)).toBe(20);
@@ -102,7 +102,7 @@ test.describe('90-day Commitment Mode', () => {
 
   test('the 3650-day boundary accepts the maximum and rejects larger Settings edits', async ({ page }) => {
     await open(page, state(today(), 20));
-    await page.locator('nav button[data-tab="set"]').click();
+    await openTab(page, 'set');
     await page.locator('#s_days').fill('3650');
     await page.locator('#s_days').blur();
     expect(await page.evaluate(() => ({ stored: S.settings.days, effective: N() }))).toEqual({ stored: 3650, effective: 3650 });
@@ -144,7 +144,7 @@ test.describe('90-day Commitment Mode', () => {
 
   test('extension buttons refuse to pass the maximum', async ({ page }) => {
     await open(page, state(today(), 3622));
-    await page.locator('nav button[data-tab="set"]').click();
+    await openTab(page, 'set');
     await page.locator('[data-extend="28"]').click();
     expect(await page.evaluate(() => S.settings.days)).toBe(3650);
     await page.locator('[data-extend="84"]').click();
@@ -180,7 +180,7 @@ test.describe('90-day Commitment Mode', () => {
 
   test('settings save bounded user text, preserve Teils, and recalculate after a start edit', async ({ page }) => {
     await open(page, state(today()));
-    await page.locator('nav button[data-tab="set"]').click();
+    await openTab(page, 'set');
     await page.locator('#s_commit_statement').fill('  Synthetic commitment  ');
     await page.locator('#s_commit_reason').fill('  Synthetic reason  ');
     await page.locator('#s_commit_rule').fill('  Synthetic agreed rule  ');
@@ -316,13 +316,13 @@ test.describe('90-day Commitment Mode', () => {
     await open(page, state(start, 90, { statement: 'Synthetic statement', reason: 'Synthetic reason', agreedRule: 'Synthetic rule' },
       { [start]: { plan: 'y' } }));
     await page.evaluate(() => startNewRound());
-    await page.locator('nav button[data-tab="set"]').click();
+    await openTab(page, 'set');
     await page.locator('#s_commit_enabled').check();
     await page.locator('#s_commit_statement').fill('Synthetic new statement');
     await page.locator('#s_commit_statement').blur();
     await page.locator('nav button[data-tab="day"]').click();
     await page.locator('[data-plan="t"]').click();
-    await page.locator('nav button[data-tab="set"]').click();
+    await openTab(page, 'set');
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#exp').click()]);
     const chunks = [];
     for await (const chunk of await download.createReadStream())chunks.push(chunk);
@@ -406,7 +406,7 @@ test.describe('90-day Commitment Mode', () => {
     expect(outputs.sheet).not.toContain(secret);
     expect(outputs.report).toContain('Selbsteinschätzung');
     expect(outputs.sheet).toContain('Im Plan?');
-    await page.locator('nav button[data-tab="set"]').click();
+    await openTab(page, 'set');
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#csv').click()]);
     const stream = await download.createReadStream();
     const chunks = [];
@@ -421,7 +421,7 @@ test.describe('90-day Commitment Mode', () => {
     await open(page, state(today(), 90, { reason: 'Langer synthetischer Grund '.repeat(5), agreedRule: 'Synthetische Vereinbarung '.repeat(7) }));
     await expect(page.locator('#commitmentBar')).toHaveAttribute('aria-label', /Experimentfortschritt/);
     await expect(page.locator('#commitmentToday')).toContainText('Tag 1 von 90');
-    await page.locator('nav button[data-tab="set"]').click();
+    await openTab(page, 'set');
     await expect(page.locator('label[for="s_commit_enabled"]')).toBeVisible();
     for (const id of ['s_commit_statement', 's_commit_reason', 's_commit_rule'])
       await expect(page.locator(`label[for="${id}"]`)).toBeVisible();

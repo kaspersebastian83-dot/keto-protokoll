@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16191E" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#111418" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="bereiche.css">
@@ -19,11 +19,19 @@ html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
 body{margin:0;background-color:var(--paper);color:var(--text);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
 /* Inter widens hyphens with tabular figures, so only number columns use them. */
 table,input,.recap-value,.recap-delta,.summary-delta,.summary-range,.tt-value{font-variant-numeric:tabular-nums}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px 64px}
-.top{margin:0 -16px 16px}
+.wrap{max-width:680px;margin:0 auto;padding:0 20px 64px}
+.top{margin:0 -20px 12px}
 header h1{font-weight:650;font-size:1.9rem;line-height:1.15;color:var(--text);margin:6px 0 2px;letter-spacing:-.025em}
-.overview{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,13fr);align-items:center;gap:10px;margin:16px 0 4px}
-.overview-rows{display:grid;gap:7px;min-width:0}
+.overview{margin:12px 0 4px}
+.overview.empty{margin:0}
+.overview .orb{max-width:178px}
+.daytoggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:-6px 0 0;padding:0;border:0;background:none;font:inherit;font-size:.95rem;color:var(--muted);text-align:left;cursor:pointer}
+.daytoggle::after{content:"";width:7px;height:7px;flex:none;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.daytoggle[aria-expanded="true"]::after{transform:rotate(225deg)}
+body:not(.strip-open) .strip,body:not(.strip-open) .daynav.quiet{display:none}
+.daynav{margin-bottom:8px}
+.quiet-btn{display:block;min-height:44px;margin:10px auto 0;padding:8px 16px;border:0;background:none;font:inherit;font-size:.9rem;color:var(--muted);cursor:pointer}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sub{color:var(--muted);font-size:.9rem;margin:0}
 .nudge{font-size:.85rem;color:var(--s2);margin:4px 0 0}
 .nudge button{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
@@ -34,18 +42,28 @@ header h1{font-weight:650;font-size:1.9rem;line-height:1.15;color:var(--text);ma
 .strip .today{outline:2px solid var(--ink);outline-offset:1.5px}
 .strip .cur{border:2px solid var(--s2)}
 .strip .alert-dot{position:absolute;top:-2px;right:-2px;width:6px;height:6px;border-radius:50%;background:var(--warn)}
-nav{display:flex;gap:2px;overflow-x:auto;padding:5px;margin-bottom:16px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;scrollbar-width:none;-ms-overflow-style:none;border-radius:999px;background:var(--field);box-shadow:var(--float)}
-nav::-webkit-scrollbar{display:none}
-nav button{flex:1 0 auto;min-width:52px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;padding:5px 7px;font:inherit;font-size:.68rem;font-weight:500;line-height:1.2;color:var(--muted);cursor:pointer;border-radius:999px;white-space:nowrap;transition:background-color .2s,color .2s}
+nav{display:flex;gap:2px;padding:5px;margin-bottom:16px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;border-radius:999px;background:var(--field);box-shadow:var(--float)}
+.dock{display:contents}
+nav #moreBtn.on{color:var(--ink);font-weight:600}
+.more-menu{position:absolute;z-index:6;right:0;top:calc(100% + 8px);min-width:200px;padding:6px;border-radius:24px;background:var(--field);box-shadow:var(--float)}
+.more-menu button{flex-direction:row;justify-content:flex-start;gap:12px;width:100%;padding:8px 14px;border-radius:18px;font-size:1rem}
+.more-menu button[aria-selected="true"]{background:var(--pill)}
+nav button{flex:1 1 0;min-width:52px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;padding:5px 7px;font:inherit;font-size:.68rem;font-weight:500;line-height:1.2;color:var(--muted);cursor:pointer;border-radius:999px;white-space:nowrap;transition:background-color .2s,color .2s}
 nav button svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button{position:relative;z-index:1}
 nav button[aria-selected="true"]{color:var(--ink);font-weight:600}
 /* Soft pill behind the selected tab. It slides between tabs. */
 .nav-lens{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:0;border-radius:999px;pointer-events:none;opacity:0;background:var(--pill);transition:transform .4s cubic-bezier(.3,1.1,.45,1),width .4s cubic-bezier(.3,1.1,.45,1),opacity .2s}
 .nav-lens.on{opacity:1}
-.panel{background:var(--field);border:1px solid transparent;border-radius:28px;padding:18px;margin-bottom:12px}
+/* No boxes: sections sit on the page and are only divided by a hairline. */
+.panel{padding:20px 0;border-bottom:1px solid var(--sep)}
+.panel .panel{padding:0 0 18px;border:0}
+.daylist>.panel:last-child,main>section>.panel:last-of-type{border-bottom:0}
 .panel h2{font-size:1.15rem;font-weight:650;color:var(--text);margin:0 0 4px;letter-spacing:-.015em}
+.warnpanel,.notepanel{padding:16px;margin-bottom:12px;border:0;border-radius:20px;background:var(--inset)}
 .warnpanel{border:1.5px solid var(--warn)}
+.notepanel p{margin:0;font-size:.95rem}
+.notepanel .btn:not(.primary){border-color:transparent;background:none;padding:8px 10px;color:var(--muted)}
 .warnpanel p{color:var(--warn);font-weight:600;margin:0 0 10px}
 .warnpanel ul{margin:0 0 10px;padding-left:20px;color:var(--text);font-weight:400}
 .warnpanel li{margin:2px 0}
@@ -67,7 +85,7 @@ textarea{min-height:64px;resize:vertical}
 .bp-line .inp{flex:1 1 170px}
 .bp-avg{display:block;color:var(--muted);font-size:.85rem;margin-top:4px}
 .today-progress{color:var(--muted);font-size:.9rem;margin:6px 0 12px}
-.commitment-today{padding:10px 14px;margin-bottom:12px;overflow-wrap:anywhere}
+.commitment-today{overflow-wrap:anywhere}
 .commitment-today p{margin:3px 0;font-size:.9rem}
 .commitment-today progress{display:block;width:100%;height:8px;margin:6px 0;accent-color:var(--keto)}
 .commitment-today details{font-size:.9rem;margin-top:4px}
@@ -87,7 +105,7 @@ textarea{min-height:64px;resize:vertical}
 .today-value{font-weight:600}
 .today-action{color:var(--muted);font-size:.85rem}
 .today-warning{display:block;color:var(--s2);font-size:.78rem;margin-top:4px}
-.today-extra>summary{font-size:1.05rem;font-weight:600;color:var(--text)}
+.today-extra>summary{font-size:.95rem;color:var(--muted)}
 .today-extra-count{font-size:.85rem;font-weight:400;color:var(--muted)}
 .carb-entry{flex-wrap:wrap}
 .carb-entry input{flex:1 1 100px}
@@ -150,7 +168,7 @@ textarea{min-height:64px;resize:vertical}
  .gi-item .gi-number{grid-column:2;text-align:right}
  .gi-item .gi-category,.gi-item .gi-note,.gi-item details{grid-column:1/-1}
 }
-.weekly-checkin-card p:not(.sub){margin:10px 0 12px}
+.weekly-checkin-card p:not(.sub){margin:2px 0 12px;font-size:.9rem;color:var(--muted)}
 .weekly-checkin-card .btn{min-height:44px}
 #v-day input,#v-day .scale button,#v-day .seg button,#v-day .chips button,#v-day .datebar .btn,#v-week input,#v-week select,#v-week .datebar .btn{min-height:44px}
 #v-week #wsel{height:44px}
@@ -185,8 +203,7 @@ td.num,th.num{text-align:right}
 .chart{margin:0 0 18px}
 .chart figcaption{font-weight:500;margin-bottom:2px}
 .chart svg{width:100%;height:auto;display:block}
-.fixed-charts .chart-fixed{margin:0;padding:14px 0 12px;border-top:1px solid var(--sep)}
-.fixed-charts>.sub+.chart-fixed{margin-top:10px}
+.fixed-charts .chart-fixed{margin:0;padding:0 0 12px}
 .fixed-charts figcaption{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;margin-bottom:6px}
 .fixed-charts .chart-title{font-size:1rem;font-weight:650;color:var(--text)}
 .fixed-charts .chart-delta{margin-left:auto;font-size:.85rem;font-weight:650;color:var(--ink);background:var(--pill);padding:2px 10px;border-radius:999px;white-space:nowrap}
@@ -210,9 +227,15 @@ details.more[open]>summary::after,details.fold[open]>summary::after{transform:ro
 details.more>summary::after{margin-left:6px}
 details.fold>summary h2{margin:0}
 details.fold[open]>summary{margin-bottom:6px}
-.panel:has(>details.fold:not([open])){padding-top:6px;padding-bottom:6px}
+.panel:has(>details.fold){padding-top:4px;padding-bottom:4px}
+.panel:has(>details.fold[open]){padding-bottom:20px}
+details.fold>summary{min-height:56px}
+.fold-hint.full{color:var(--keto)}
+.panel .fold+.fold{border-top:1px solid var(--sep)}
+.chart-fold>summary h3{margin:0;font-size:1rem;font-weight:550}
+.chart-fold .chart-title,.chart-fold .chart-delta{display:none}
 .overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-.overview-stat{min-width:0;border-radius:20px;padding:10px 14px;overflow-wrap:anywhere;background:var(--inset);font-size:.9rem}
+.overview-stat{min-width:0;padding:6px 0;overflow-wrap:anywhere;font-size:.9rem}
 .overview-stat h3{font-size:.78rem;font-weight:500;color:var(--muted);margin:0 0 2px}
 .overview-stat p{margin:0}
 .overview-stat .sub{margin-top:3px}
@@ -285,15 +308,16 @@ path.avg{stroke-width:2.6}
 @media (max-width:700px){
  html{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
  .wrap{padding-bottom:112px}
- nav{position:fixed;top:auto;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));margin:0}
+ .more-menu{top:auto;bottom:calc(100% + 8px)}
+ nav{position:fixed;top:auto;left:20px;right:20px;bottom:calc(8px + env(safe-area-inset-bottom,0px));margin:0}
  #status{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .tt-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tt-head h2{margin:0}
 .tt-head .btn{min-height:44px;padding:4px 14px;font-size:.85rem}
-.tt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
-.tt-tile{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding:12px 10px;border:0;border-radius:20px;background:var(--inset);font:inherit;color:var(--text);text-align:left;cursor:pointer}
+.tt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:6px}
+.tt-tile{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding:6px 0;border:0;background:none;font:inherit;color:var(--text);text-align:left;cursor:pointer}
 .tt-label{max-width:100%;font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tt-value{font-size:1.15rem;font-weight:650;line-height:1.25;white-space:nowrap}
 .tt-value small{font-size:.68rem;font-weight:400;color:var(--muted)}
@@ -336,7 +360,7 @@ path.avg{stroke-width:2.6}
 .tt-picker{margin-top:10px}
 .tt-picker button{min-height:44px}
 .tt-note{font-size:.75rem;margin-top:8px}
-.mc-launch{margin:8px 0 6px}
+.mc-launch{margin:4px 0 12px}
 .mc-launch .btn{flex:1;min-height:48px}
 .morning-check h2{font-size:1.5rem;margin:2px 0 2px;color:var(--text)}
 .morning-check .mc-inputs{display:flex;align-items:center;justify-content:center;gap:10px;margin:22px 0 10px;min-height:64px}
@@ -378,18 +402,6 @@ path.avg{stroke-width:2.6}
 .fold-hint{margin-left:auto;color:var(--muted);font-size:.85rem;font-weight:400}
 details.fold>summary .fold-hint+*{margin-left:0}
 details.fold>summary:has(.fold-hint)::after{margin-left:0}
-.progress-toggle{display:none}
-@media (max-width:700px){
- .progress-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:6px 0 4px;padding:0;border:0;background:none;font:inherit;color:var(--muted);font-size:.85rem;cursor:pointer}
- .progress-toggle[hidden]{display:none}
- .progress-track{flex:1;height:8px;border-radius:999px;background:var(--well);overflow:hidden}
- .progress-fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3498E6,#1FC4A6)}
- .progress-label{display:flex;align-items:center;gap:6px;flex:none}
- .progress-label::after{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px);transition:transform .2s}
- .progress-toggle[aria-expanded="true"] .progress-label::after{transform:rotate(225deg) translateY(-2px)}
- body:not(.strip-open) .strip{display:none}
- .strip{margin-top:4px}
-}
 #v-set .panel{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 12px)}
 @media (min-width:701px){#v-set .panel{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 84px)}}
 @media (max-width:600px){
@@ -407,16 +419,16 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 .day-plan li{border-bottom:1px solid var(--sep)}
 .day-plan li:last-child{border-bottom:0}
 .day-plan label{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 0;cursor:pointer}
-.day-plan label input{appearance:none;-webkit-appearance:none;width:28px;height:28px;flex:none;margin:0;padding:0;border:1.5px solid var(--muted);border-radius:50%;background:var(--field);display:grid;place-items:center}
+#v-day .day-plan label input{appearance:none;-webkit-appearance:none;width:28px;height:28px;min-height:0;flex:none;margin:0;padding:0;border:1.5px solid var(--muted);border-radius:50%;background:var(--field);display:grid;place-items:center}
 .day-plan label input::after{content:"";width:12px;height:6px;border-left:2.5px solid var(--field);border-bottom:2.5px solid var(--field);transform:translateY(-1.5px) rotate(-45deg);opacity:0}
-.day-plan label input:checked{background:var(--keto);border-color:var(--keto)}
+#v-day .day-plan label input:checked{background:var(--keto);border-color:var(--keto)}
 .day-plan label input:checked::after{opacity:1}
 .day-plan label span{flex:1;min-width:0;overflow-wrap:anywhere}
 .day-plan label small{display:block;color:var(--muted);font-size:.82rem;line-height:1.35}
 .day-plan label em{font-style:normal;color:var(--muted);font-size:.9rem;white-space:nowrap}
 .day-plan .btn{min-height:44px;display:inline-flex;align-items:center;color:var(--text);text-decoration:none}
 .day-plan .plan-note{margin:10px 0 0;font-size:.92rem}
-.day-plan .plan-evening{margin:14px 0 0;padding:14px 16px;border-radius:22px;background:var(--note);color:var(--muted);font-size:.95rem}
+.day-plan .plan-evening{margin:16px 0 0;color:var(--muted);font-size:.95rem}
 .day-plan .plan-evening b{color:var(--text);font-weight:600}
 .day-plan .pr{margin-top:12px}
 #print{display:none}
@@ -506,21 +518,25 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
  <div class="areas" role="navigation" aria-label="Bereiche"><a href="index.html" aria-current="page">Protokoll</a><a href="essen/index.html">Essen</a><a href="gym/index.html">Gym</a><a href="mahlzeit/index.html">Mahlzeit</a></div>
  <header>
   <h1>Keto-Protokoll</h1>
-  <p class="sub" id="hsub"></p>
+  <button type="button" class="daytoggle" id="stripToggle" aria-expanded="false" aria-controls="strip"><span id="hsub"></span><span class="vh">, andere Tage zeigen</span></button>
   <p class="nudge" id="nudge" hidden></p>
  </header>
- <section class="overview" id="overview" aria-label="Heute im Überblick" hidden></section>
- <button type="button" class="progress-toggle" id="stripToggle" aria-expanded="false" aria-controls="strip" aria-label="Übersicht aller Tage ein- oder ausblenden"><span class="progress-track"><span class="progress-fill" id="progressFill"></span></span><span class="progress-label">Alle Tage</span></button>
  <div class="strip" id="strip" aria-label="Übersicht aller Tage"></div>
+ <section class="overview" id="overview" aria-label="Heute im Überblick" hidden><div class="orb"></div></section>
  </div>
- <nav role="tablist">
+ <nav>
   <span class="nav-lens" id="navLens" aria-hidden="true"></span>
-  <button role="tab" data-tab="day" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16" rx="4"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="12" cy="14.7" r="1.4" fill="currentColor"/></svg><span>Heute</span></button>
-  <button role="tab" data-tab="week" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16" rx="4"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 14.7h9"/></svg><span>Woche</span></button>
-  <button role="tab" data-tab="lab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6.2L4.8 18.3A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.6-2.7L14 9.2V3M7.6 15h8.8"/></svg><span>Labor</span></button>
-  <button role="tab" data-tab="trend" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17l5.5-5.5 4 4L21 7M15.5 7H21v5.5"/></svg><span>Verlauf</span></button>
-  <button role="tab" data-tab="print" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8V3.5h10V8M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v6.5H7z"/></svg><span>Drucken</span></button>
-  <button role="tab" data-tab="set" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Einstellungen</span></button>
+  <div class="dock" role="tablist" aria-label="Protokoll">
+   <button role="tab" data-tab="day" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16" rx="4"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="12" cy="14.7" r="1.4" fill="currentColor"/></svg><span>Heute</span></button>
+   <button role="tab" data-tab="week" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16" rx="4"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 14.7h9"/></svg><span>Woche</span></button>
+   <button role="tab" data-tab="trend" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17l5.5-5.5 4 4L21 7M15.5 7H21v5.5"/></svg><span>Verlauf</span></button>
+  </div>
+  <button type="button" id="moreBtn" aria-expanded="false" aria-controls="moreMenu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><span>Mehr</span></button>
+  <div class="more-menu" id="moreMenu" role="tablist" aria-label="Mehr" hidden>
+   <button role="tab" data-tab="lab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6.2L4.8 18.3A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.6-2.7L14 9.2V3M7.6 15h8.8"/></svg><span>Labor</span></button>
+   <button role="tab" data-tab="print" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8V3.5h10V8M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v6.5H7z"/></svg><span>Drucken</span></button>
+   <button role="tab" data-tab="set" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Einstellungen</span></button>
+  </div>
  </nav>
  <main>
   <section id="v-day"></section>
@@ -1192,6 +1208,10 @@ const UI_KEY='ketoProtokoll_ui';
 function loadUi(){try{const u=JSON.parse(localStorage.getItem(UI_KEY)||'{}');return u&&typeof u==='object'&&!Array.isArray(u)?u:{}}catch(e){return {}}}
 let ui=loadUi();
 function saveUi(){try{localStorage.setItem(UI_KEY,JSON.stringify(ui))}catch(e){}}
+/* Heute shows one line per section. Opening one closes the others, unless "Alles aufklappen" (ui.dayAll) is on. */
+const DAY_SECTIONS=['due','plan','meds','diary','more'];
+const dayOpen=new Set(ui.dayAll===true?DAY_SECTIONS:[]);
+const dayFold=(id,title,body,attrs='')=>`<div class="panel" ${attrs}><details class="fold" data-day="${id}"${dayOpen.has(id)?' open':''}><summary><h2>${title}</h2><span class="fold-hint" data-hint="${id}"></span></summary>${body}</details></div>`;
 const foldAttr=id=>`data-fold="${id}"${ui.open&&ui.open[id]===true?' open':''}`;
 function applyStripToggle(){
  const visible=curTab==='day'||curTab==='week',toggle=$('#stripToggle');
@@ -1207,21 +1227,20 @@ function renderHead(){
   h+=`<button type="button" data-date="${ds}" class="${n>=4?'done':n?'part':''}${ds===t?' today':''}${ds===curDate&&curTab==='day'?' cur':''}" title="Tag ${k+1}, ${fd(ds)}" aria-label="Tag ${k+1}, ${fd(ds)}${flagged?', außerhalb vereinbarter Grenze':''}">${flagged?'<span class="alert-dot"></span>':''}</button>`}
  $('#strip').innerHTML=h;
  $('#strip').hidden=curTab!=='day'&&curTab!=='week';
- $('#progressFill').style.width=`${Math.round(Math.max(0,Math.min(100,i/N()*100)))}%`;
  applyStripToggle();
  renderOverview();
  const nd=$('#nudge');
  const remaining=N()-i;
  const sync=window.KetoSync?.status();
  if(sync?.urgent){
-  nd.hidden=false;nd.innerHTML=`Der Abgleich mit Dropbox braucht dich. <button type="button" data-goto="set">Ansehen</button>`;
+  nd.hidden=false;nd.innerHTML=`Der Abgleich mit Dropbox braucht dich. <button type="button" data-section="setSync">Ansehen</button>`;
  }else if(remaining<=7&&remaining>0){
-  nd.hidden=false;nd.innerHTML=`Der aktuelle Zeitraum endet in ${remaining} ${remaining===1?'Tag':'Tagen'} — Zeitraum verlängern oder neuen Durchgang starten? <button type="button" data-goto="set">Zu den Einstellungen</button>`;
+  nd.hidden=false;nd.innerHTML=`Der aktuelle Zeitraum endet in ${remaining} ${remaining===1?'Tag':'Tagen'} — Zeitraum verlängern oder neuen Durchgang starten? <button type="button" data-section="setPeriod">Zu den Einstellungen</button>`;
  }else if(i>N()){
-  nd.hidden=false;nd.innerHTML=`Der aktuelle Zeitraum ist abgeschlossen — Zeitraum verlängern oder neuen Durchgang starten? <button type="button" data-goto="set">Zu den Einstellungen</button>`;
+  nd.hidden=false;nd.innerHTML=`Der aktuelle Zeitraum ist abgeschlossen — Zeitraum verlängern oder neuen Durchgang starten? <button type="button" data-section="setPeriod">Zu den Einstellungen</button>`;
  }else if(backupUrgency()==='warn'){
   const lb=daysSinceBackup();
-  nd.hidden=false;nd.innerHTML=`Letztes Backup vor ${lb} Tagen. <button type="button" data-goto="set">Jetzt sichern</button>`;
+  nd.hidden=false;nd.innerHTML=`Letztes Backup vor ${lb} Tagen. <button type="button" data-section="setBackup">Jetzt sichern</button>`;
  }else{
   // 'critical' escalates to the warning panel on the Heute tab instead of the header nudge; 'none' shows nothing.
   nd.hidden=true;
@@ -1274,9 +1293,9 @@ function todayTrendHTML(){
 function limitsPanelHTML(overview){
  const rows=withinLimits(overview.range.start,overview.range.analysisEnd<overview.range.start?overview.range.start:overview.range.analysisEnd);
  if(!rows.length)return '';
- return `<section class="panel limits-panel" id="limitsPanel" aria-labelledby="limitsHeading"><h2 id="limitsHeading">Vereinbarte Grenzen</h2>
+ return `<section class="panel limits-panel" id="limitsPanel" aria-labelledby="limitsHeading"><details class="fold" ${foldAttr('trendLimits')}><summary><h2 id="limitsHeading">Vereinbarte Grenzen</h2></summary>
  <ul class="recap-list">${rows.map(r=>`<li class="recap-row" data-limit="${r.id}"><span class="recap-label">${r.label}</span><span class="recap-value">${r.within} von ${r.days} <small>Tagen</small></span><b class="recap-delta">${fmt(r.within/r.days*100,0)} %</b></li>`).join('')}</ul>
- <p class="sub">Tage mit Messwert, an denen alle Werte innerhalb der mit dem Arzt vereinbarten Grenzen lagen.</p></section>`;
+ <p class="sub">Tage mit Messwert, an denen alle Werte innerhalb der mit dem Arzt vereinbarten Grenzen lagen.</p></details></section>`;
 }
 function syncEventChips(){
  const value=($('#f_ev')||{}).value?.trim()||'';
@@ -1510,7 +1529,7 @@ function downloadCorrupt(key){
 }
 function backupWarnHTML(){
  const lb=daysSinceBackup();
- return `<div class="panel warnpanel" id="backupWarn"><p>${lb===null?'Noch kein Backup gemacht':`Letztes Backup vor ${lb} Tagen`} — die Daten liegen nur in diesem Browser.</p><div class="btns"><button type="button" class="btn primary" id="backupWarnExp">Jetzt sichern</button><button type="button" class="btn" id="backupWarnDismiss">Für heute ausblenden</button></div></div>`;
+ return `<div class="panel notepanel" id="backupWarn"><p>${lb===null?'Noch kein Backup gemacht':`Letztes Backup vor ${lb} Tagen`} — die Daten liegen nur in diesem Browser.</p><div class="btns"><button type="button" class="btn primary" id="backupWarnExp">Jetzt sichern</button><button type="button" class="btn" id="backupWarnDismiss">Morgen erinnern</button></div></div>`;
 }
 function alertPanelHTML(hits,date){
  const action=alertsOnDate(date).action;
@@ -1640,23 +1659,26 @@ function renderDay(){
  const meds=S.settings.meds.filter(m=>medAppliesOnDate(m,curDate));
  const showBackupWarn=backupUrgency()==='critical'&&S.settings.backupWarnDismissed!==today();
  const alertHits=checkAlerts(d,curDate);
- let h=`${corruptWarnHTML()}${alertHits.length?alertPanelHTML(alertHits,curDate):''}${showBackupWarn?backupWarnHTML():''}<div class="datebar"><button type="button" class="btn" data-nav="-1" aria-label="Vorheriger Tag">‹</button><input type="date" id="dpick" value="${curDate}" aria-label="Datum"><button type="button" class="btn" data-nav="1" aria-label="Nächster Tag">›</button>${curDate!==today()?'<button type="button" class="btn" data-nav="0">Heute</button>':''}</div>
- <p class="sub" style="margin-bottom:12px">${fd(curDate,{weekday:'long',day:'numeric',month:'long'})}${inR?`, Tag ${i+1}`:', außerhalb des Zeitraums'}</p>${curDate===today()?commitmentTodayHTML():''}`;
+ let h=`${corruptWarnHTML()}${alertHits.length?alertPanelHTML(alertHits,curDate):''}${showBackupWarn?backupWarnHTML():''}<div class="daynav${curDate===today()?' quiet':''}"><div class="datebar"><button type="button" class="btn" data-nav="-1" aria-label="Vorheriger Tag">‹</button><input type="date" id="dpick" value="${curDate}" aria-label="Datum"><button type="button" class="btn" data-nav="1" aria-label="Nächster Tag">›</button>${curDate!==today()?'<button type="button" class="btn" data-nav="0">Heute</button>':''}</div>
+ <p class="sub" style="margin-bottom:12px">${fd(curDate,{weekday:'long',day:'numeric',month:'long'})}${inR?`, Tag ${i+1}`:', außerhalb des Zeitraums'}</p></div>`;
+ const isToday=curDate===today();
+ // On today every section is a fold; other days keep the plain form.
+ const section=(id,title,body,attrs)=>isToday?dayFold(id,title,body,attrs):`<div class="panel" ${attrs||''}><h2>${title}</h2>${body}</div>`;
+ if(isToday)h+='<div class="daylist">';
  if(quick){
   const due=dueMeasurementIds(curDate),extra=MEASUREMENT_IDS.filter(id=>!due.includes(id));
   const openDue=due.some(id=>!measurementComplete(id,d));
-  const recapWeek=recapCardWeek(curDate);
-  h+=`${todayTrendHTML()}${milestonesHTML()}${recapWeek?recapCardHTML(recapWeek):''}<div class="panel" id="todayDue"><h2>Heute vorgesehen</h2><p class="today-progress" id="todayProgress" aria-live="polite" aria-atomic="true">${todayProgressText(d,due)}</p>
-  <div class="btns mc-launch" id="morningCheckLaunch"${openDue?'':' hidden'}><button type="button" class="btn primary" id="morningCheckOpen">Morgen-Check starten</button></div>
-  ${due.map(id=>`<div class="today-measurement" data-today-measurement="${id}">${todayMeasurementBody(id,d)}</div>`).join('')}</div>
-  ${extra.length?`<details class="panel today-extra" id="todayExtra"><summary id="todayExtraSummary">${extraSummaryText(d,extra)}</summary>${extra.map(id=>measurementInputHTML(id,d)).join('')}</details>`:''}`;
+  h=h.replace(/<div class="daylist">$/,`<div class="btns mc-launch" id="morningCheckLaunch"${openDue?'':' hidden'}><button type="button" class="btn primary" id="morningCheckOpen">Morgen-Check starten</button></div>$&`);
+  h+=dayFold('due','Messungen',`<p class="vh" id="todayProgress" aria-live="polite" aria-atomic="true">${todayProgressText(d,due)}</p>
+  ${due.map(id=>`<div class="today-measurement" data-today-measurement="${id}">${todayMeasurementBody(id,d)}</div>`).join('')}
+  ${extra.length?`<details class="today-extra" id="todayExtra"><summary id="todayExtraSummary">${extraSummaryText(d,extra)}</summary>${extra.map(id=>measurementInputHTML(id,d)).join('')}</details>`:''}`,'id="todayDue"');
  }else{
   h+=`<div class="panel"><h2>Morgens, nüchtern</h2>${MEASUREMENT_IDS.map(id=>measurementInputHTML(id,d)).join('')}</div>`;
  }
- if(curDate===today())h+=`<div id="dayPlanSlot">${dayPlanHTML()}</div>`;
- const medHTML=meds.length?`<div class="panel"><h2>Medikamente</h2>${meds.map(m=>{const v=(d.meds||{})[m.id];return `<div class="row"><div class="lbl"><b>${esc(m.name)}</b><small>${esc(medDoseOnDate(m,curDate))}${m.category?' · '+esc(m.category):''}</small></div><div class="seg" role="group" aria-label="${esc(m.name)}">${[['1','Genommen'],['0','Nicht genommen']].map(([k,l])=>{const on=(k==='1'&&v===true)||(k==='0'&&v===false);return `<button type="button" data-med="${m.id}" data-mv="${k}" class="${on?'on':''}" aria-pressed="${on}">${l}</button>`}).join('')}</div></div>`}).join('')}</div>`:'';
- h+=`${quick?medHTML:''}<div class="panel"><h2>Über den Tag</h2>
- ${numRow('c','Kohlenhydrate',`grob geschätzt, Limit ${carbGoalOnDate(curDate)} g`,'g',d,'numeric',plausMsg('c',d))}
+ if(isToday)h+=`<div id="dayPlanSlot">${dayPlanHTML()}</div>`;
+ const medHTML=meds.length?section('meds','Medikamente',`${meds.map(m=>{const v=(d.meds||{})[m.id];return `<div class="row"><div class="lbl"><b>${esc(m.name)}</b><small>${esc(medDoseOnDate(m,curDate))}${m.category?' · '+esc(m.category):''}</small></div><div class="seg" role="group" aria-label="${esc(m.name)}">${[['1','Genommen'],['0','Nicht genommen']].map(([k,l])=>{const on=(k==='1'&&v===true)||(k==='0'&&v===false);return `<button type="button" data-med="${m.id}" data-mv="${k}" class="${on?'on':''}" aria-pressed="${on}">${l}</button>`}).join('')}</div></div>`}).join('')}`):'';
+ h+=`${quick?medHTML:''}${section('diary','Über den Tag',`
+  ${numRow('c','Kohlenhydrate',`grob geschätzt, Limit ${carbGoalOnDate(curDate)} g`,'g',d,'numeric',plausMsg('c',d))}
  ${scaleRow('en','Energie','1 schlapp, 5 topfit',d)}
  ${scaleRow('hu','Hunger','1 kaum, 5 stark',d)}
  <div class="row"><div class="lbl"><b>Im Plan geblieben?</b>${S.settings.commitment.enabled?'<small>Deine Selbsteinschätzung zum Experiment</small>':''}</div><div class="seg" role="group" aria-label="Im Plan geblieben">${[['y','Ja'],['t','Teils'],['n','Nein']].map(([k,l])=>`<button type="button" data-plan="${k}" class="${d.plan===k?'on':''}" aria-pressed="${d.plan===k}">${l}</button>`).join('')}</div></div>
@@ -1664,9 +1686,13 @@ function renderDay(){
  ${commitmentSummaryHTML()}
  <div class="row wide"><div class="lbl"><b>Beschwerden</b><small>antippen, was heute auffiel</small></div><div class="chips">${SYMS.map(s=>{const on=(d.sym||[]).includes(s);return `<button type="button" data-sym="${esc(s)}" class="${on?'on':''}" aria-pressed="${on}">${s}</button>`}).join('')}</div></div>
  <div class="row wide event-row"><label for="f_ev"><b>Ereignis</b><small>erscheint als Markierung in den Diagrammen</small></label><input id="f_ev" type="text" data-t="ev" maxlength="40" autocomplete="off" placeholder="z. B. Urlaub" value="${esc(d.ev)}"><div class="chips" role="group" aria-label="Ereignis vorschlagen">${EVENT_CHIPS.map(e=>`<button type="button" data-ev="${esc(e)}" class="${d.ev===e?'on':''}" aria-pressed="${d.ev===e}">${esc(e)}</button>`).join('')}</div></div>
- <div class="row wide"><label for="f_note"><b>Notiz</b><small>optional</small></label><textarea id="f_note" data-t="note">${esc(d.note)}</textarea></div>
- </div>
+ <div class="row wide"><label for="f_note"><b>Notiz</b><small>optional</small></label><textarea id="f_note" data-t="note">${esc(d.note)}</textarea></div>`)}
  ${quick?'':medHTML}`;
+ if(isToday){
+  const recapWeek=quick?recapCardWeek(curDate):null;
+  h+=dayFold('more','Fortschritt',`${recapWeek?recapCardHTML(recapWeek):''}${quick?todayTrendHTML()+milestonesHTML():''}${commitmentTodayHTML()}<div class="area-links" id="areaLinks"></div>`,'id="dayMore"')+
+   `</div><button type="button" class="quiet-btn" id="dayAll" aria-pressed="${ui.dayAll===true}">${ui.dayAll===true?'Alles zuklappen':'Alles aufklappen'}</button>`;
+ }
  if(quick){
   const dueWeek=weeklyCheckinDueWeek(curDate);
   if(dueWeek!==null){
@@ -1678,6 +1704,7 @@ function renderDay(){
   }
  }
  $('#v-day').innerHTML=h;
+ renderOverview(); // fills the status of each section
 }
 // Only a completed transfer changes S.days[date].c. Ingredient drafts stay in memory.
 /* ---------- today: meal plan, training and Mahlzeit from the other areas ---------- */
@@ -1698,63 +1725,49 @@ function mahlzeitStatus(){
  const n=dates.length?diffDays(dates.at(-1),today()):0;
  return {value:n===1?'1 Tag':`${n} Tage`,share:n/(MAHLZEIT_GOALS.find(goal=>goal>n)||n),text:n===1?'1 Tag ohne':`${n} Tage ohne`};
 }
-const OVERVIEW_ICONS={
- due:'<path d="M12 20.500C5 16 3 12.500 3 9a4.700 4.700 0 0 1 9-2 4.700 4.700 0 0 1 9 2c0 3.500-2 7-9 11.500z"/><path d="M6.500 11.500h3l1.500-2.500 2.200 4.500 1.300-2h3"/>',
- plan:'<path d="M12 21v-9M12 12c0-4.500-3-7-8-7 0 5 3 7 8 7zM12 14c0-3.500 2.500-6 8-6 0 4.500-3 6-8 6z"/>',
- gym:'<path d="M3 9.500v5M6.500 6.500v11M17.500 6.500v11M21 9.500v5M6.500 12h11"/>',
- mahlzeit:'<path d="M4 10.500C4 7 7.500 5 12 5s8 2 8 5.500zM3.500 14h17M5 17.500h14a3 3 0 0 1-3 2.500H8a3 3 0 0 1-3-2.500z"/>'};
-// Orb and four rows at the top of today. Only counts what is already stored or ticked.
+// One orb at the top of today, and one short status per section. Only counts what is already stored or ticked.
 function renderOverview(){
  const box=$('#overview');if(!box)return;
  box.hidden=curTab!=='day'||curDate!==today();if(box.hidden)return;
  const d=S.days[today()]||{},i=diffDays(S.settings.start,today()),due=i>=0&&i<N()?dueMeasurementIds(today()):[];
  const done=due.filter(id=>measurementComplete(id,d)).length;
  const meals=window.KetoPlan?KetoPlan.dayPlan(today()).meals.length:0,eaten=window.KetoPlan?KetoPlan.eatenOn(today()).slots.length:0;
- const gym=gymStatus(),mahlzeit=mahlzeitStatus(),rows=[];
- if(due.length)rows.push({id:'due',href:'#todayDue',label:'Messungen',value:`${done} von ${due.length}`,share:done/due.length});
- if(meals)rows.push({id:'plan',href:'#dayPlan',tone:'t-green',label:'Mahlzeiten',value:`${eaten} von ${meals}`,share:eaten/meals});
- rows.push({id:'gym',href:'gym/index.html',tone:'t-peach',label:'Training',...gym},{id:'mahlzeit',href:'mahlzeit/index.html',tone:'t-rose',label:'Ohne Fast Food',...mahlzeit});
- if(box.dataset.rows!==rows.map(r=>r.id).join()){
-  box.innerHTML=`<div class="orb"></div><div class="overview-rows">${rows.map(r=>`<a class="pr ${r.tone||''}" data-row="${r.id}" href="${r.href}"><i><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${OVERVIEW_ICONS[r.id]}</svg></i><span><small>${r.label}</small><b></b><em></em></span></a>`).join('')}</div>`;
-  box.dataset.rows=rows.map(r=>r.id).join();
- }
- rows.forEach(r=>{
-  const row=box.querySelector(`[data-row="${r.id}"]`);
-  row.style.setProperty('--p',`${Math.round(Math.min(1,r.share)*100)}%`);
-  row.setAttribute('aria-label',`${r.label}: ${r.text||r.value}`);
-  row.querySelector('b').textContent=r.value;row.querySelector('em').textContent=r.note||'';
- });
+ const meds=S.settings.meds.filter(m=>medAppliesOnDate(m,today())),diary=['c','en','hu','plan'];
+ const count=(n,of)=>of?[`${n} von ${of}`,n===of]:['',false];
+ const hints={due:due.length?count(done,due.length):['keine geplant',false],plan:count(eaten,meals),meds:count(meds.filter(m=>d.meds?.[m.id]!=null).length,meds.length),
+  diary:count(diary.filter(f=>d[f]!=null).length,diary.length),more:[progressNews(),true]};
+ for(const [id,[text,full]] of Object.entries(hints)){const el=$(`[data-hint="${id}"]`);if(el){el.textContent=text;el.classList.toggle('full',full)}}
+ const gym=gymStatus(),mahlzeit=mahlzeitStatus(),links=$('#areaLinks');
+ if(links)links.innerHTML=[['gym','gym/index.html','Training',gym],['mahlzeit','mahlzeit/index.html','Ohne Fast Food',mahlzeit]].map(([id,href,label,x])=>`<a class="pr" data-row="${id}" href="${href}" aria-label="${label}: ${x.text}"><span>${label}</span><b>${x.value}</b></a>`).join('');
  const total=due.length+meals,ready=done+eaten,orb=box.querySelector('.orb');
- orb.hidden=!window.Orb||!total;
+ orb.hidden=!window.Orb||!total;box.classList.toggle('empty',orb.hidden);
  if(!orb.hidden)Orb.show(orb,{share:ready/total,label:'Heute',value:`${Math.round(ready/total*100)} %`,text:`Heute ${ready} von ${total} erledigt, Messungen und Mahlzeiten zusammen`});
 }
-// The rows for this page scroll to their card; the address stays as it is.
-$('#overview').addEventListener('click',e=>{
- const target=e.target.closest('a')?.getAttribute('href');if(!target?.startsWith('#'))return;
- e.preventDefault();$(target)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
-});
+// News that would otherwise stay unseen inside the closed section "Fortschritt".
+function progressNews(){
+ const week=recapCardWeek(today());if(milestonePlan()?.milestones?.some(m=>m.reachedOn===today()))return 'Etappe erreicht';
+ return week?`Woche ${week} ist fertig`:'';
+}
 function shopRowHTML(){
  const t=KetoPlan.shopTotals(KetoPlan.load()),value=`${t.doneCount} von ${t.count} im Wagen`;
- return `<a class="pr" href="essen/index.html#einkauf" style="--p:${Math.round(t.doneCount/t.count*100)}%"><i><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2.500l2.300 11h9.700L20 7.500H6.300"/><circle cx="9" cy="19" r="1.400"/><circle cx="16.500" cy="19" r="1.400"/></svg></i><span><small>Einkaufsliste</small><b>${value}</b></span></a>`;
+ return `<a class="pr" href="essen/index.html#einkauf"><span>Einkaufsliste</span><b>${value}</b></a>`;
 }
 function dayPlanHTML(){
  if(!window.KetoPlan)return ''; // essen-daten.js missing: the diary keeps working on its own
  const plan=KetoPlan.dayPlan(today()),eaten=KetoPlan.eatenOn(today()),current=S.days[today()]?.c;
  const carbs=!plan.total||!eaten.slots.length?'':current===eaten.kh?`<p class="plan-note" id="planCarbs">${eaten.kh} g sind als Tageswert eingetragen.</p>`
   :`<div class="btns"><button type="button" class="btn" id="planCarbs" data-plan-carbs="${eaten.kh}">${current==null?`${eaten.kh} g als Kohlenhydrate eintragen`:`Tageswert ${fmt(current)} g durch ${eaten.kh} g ersetzen`}</button></div>`;
- return `<section class="panel day-plan" id="dayPlan" aria-labelledby="dayPlanHeading"><h2 id="dayPlanHeading">Heute auf dem Plan</h2>
- <p class="sub">${plan.total?`Zusammen etwa ${plan.total} g Kohlenhydrate`:`Etwa ${plan.about} g Kohlenhydrate`}. Abhaken, was gegessen ist.</p>
+ return dayFold('plan','Mahlzeiten',`<p class="sub">${plan.total?`Zusammen etwa ${plan.total} g Kohlenhydrate`:`Etwa ${plan.about} g Kohlenhydrate`}.</p>
  <ul>${plan.meals.map(m=>`<li><label><input type="checkbox" data-meal="${m.slot}"${eaten.slots.includes(m.slot)?' checked':''}><span><small>${m.label}</small>${esc(m.name)}</span>${m.kh==null?'':`<em>${m.kh} g</em>`}</label></li>`).join('')}</ul>
  ${carbs}
  ${plan.evening.length?`<p class="plan-evening"><b>Heute Abend für morgen.</b> ${plan.evening.map(esc).join('. ')}.</p>`:''}
  ${plan.prep?'<div class="btns"><a class="btn" href="essen/index.html#vorkochen">Vorkochen für die Woche</a></div>':''}
- ${shopRowHTML()}</section>`;
+ ${shopRowHTML()}`,'id="dayPlan"').replace('class="panel"','class="panel day-plan"');
 }
 function refreshDayPlan(){
- renderOverview();
- const slot=$('#dayPlanSlot');if(!slot)return;
+ const slot=$('#dayPlanSlot');if(!slot){renderOverview();return}
  const focused=slot.contains(document.activeElement)?document.activeElement.dataset.meal:null;
- slot.innerHTML=dayPlanHTML();
+ slot.innerHTML=dayPlanHTML();renderOverview();
  if(focused)slot.querySelector(`[data-meal="${focused}"]`)?.focus();
 }
 window.addEventListener('storage',e=>{if(Object.values(AREAS).some(a=>a.key===e.key))refreshDayPlan()});
@@ -2015,7 +2028,20 @@ $('#v-day').addEventListener('focusout',e=>{
  if(block)queueMicrotask(()=>syncTodayMeasurement(block));
 });
 $('#v-day').addEventListener('click',e=>{
+ const summary=e.target.closest('details[data-day]>summary');
+ if(summary){
+  e.preventDefault();
+  const fold=summary.parentElement,id=fold.dataset.day,top=summary.getBoundingClientRect().top;
+  if(dayOpen.has(id))dayOpen.delete(id);else{if(ui.dayAll!==true)dayOpen.clear();dayOpen.add(id)}
+  document.querySelectorAll('#v-day details[data-day]').forEach(f=>{f.open=dayOpen.has(f.dataset.day)});
+  window.scrollBy(0,summary.getBoundingClientRect().top-top); // a section closing above must not move the tapped line
+  return;
+ }
  const b=e.target.closest('button');if(!b)return;
+ if(b.id==='dayAll'){
+  ui.dayAll=ui.dayAll!==true;saveUi();dayOpen.clear();if(ui.dayAll)DAY_SECTIONS.forEach(id=>dayOpen.add(id));
+  renderDay();renderHead();$('#dayAll').focus();return;
+ }
  if(b.dataset.feelClear){const el=b.parentElement.querySelector('.feel');feelCommit(el,null);el.focus();return}
  if(b.id==='morningCheckOpen'){morningCheckOpen(b);return}
  if(b.dataset.ev!=null){
@@ -2042,7 +2068,7 @@ $('#v-day').addEventListener('click',e=>{
  }
  if(b.dataset.nav!=null){const n=+b.dataset.nav;curDate=n===0?today():addDays(curDate,n);renderDay();renderHead();return}
  if(b.dataset.openWeek!=null){curWeek=+b.dataset.openWeek;show('week');return}
- if(b.dataset.openRecap!=null){const n=+b.dataset.openRecap;markRecapSeen(n);curWeek=n;show('week');$('#weekRecap')?.scrollIntoView({block:'start'});return}
+ if(b.dataset.openRecap!=null){const n=+b.dataset.openRecap;markRecapSeen(n);curWeek=n;show('week');const recap=$('#weekRecap');if(recap){recap.querySelector('details').open=true;recap.scrollIntoView({block:'start'})}return}
  if(b.dataset.dismissRecap!=null){markRecapSeen(+b.dataset.dismissRecap);renderDay();return}
  if(b.dataset.commitGoto){show(b.dataset.commitGoto);return}
  const d=getDay(curDate);
@@ -2116,8 +2142,9 @@ function weekRecapHTML(n){
  if(!r)return '';
  const meds=S.settings.meds.filter(m=>medAppliesInRange(m,r.a,r.end));
  const anything=r.events.length||r.rows.length||r.coverage.some(c=>c.done)||r.plan.y+r.plan.t+r.plan.n||r.symptoms.length||meds.length;
- const head=`<h2 id="weekRecapHeading">Rückblick Woche ${n}</h2><p class="sub">${r.running?`Bisher, Tag ${r.dayCount} von 7`:`${fd(r.a,{day:'numeric',month:'short'})} – ${fd(r.end,{day:'numeric',month:'short'})}`}${n>1?' · Δ zur Vorwoche':''}</p>`;
- if(!anything)return `<section class="panel week-recap" id="weekRecap" aria-labelledby="weekRecapHeading">${head}<p>Für diese Woche gibt es noch keine Einträge.</p></section>`;
+ const open=ui.open?.weekRecap??weeklyCheckinComplete(n); // the open form comes first, then the review
+ const head=`<details class="fold" data-fold="weekRecap"${open?' open':''}><summary><h2 id="weekRecapHeading">Rückblick Woche ${n}</h2></summary><p class="sub">${r.running?`Bisher, Tag ${r.dayCount} von 7`:`${fd(r.a,{day:'numeric',month:'short'})} – ${fd(r.end,{day:'numeric',month:'short'})}`}${n>1?' · Δ zur Vorwoche':''}</p>`;
+ if(!anything)return `<section class="panel week-recap" id="weekRecap" aria-labelledby="weekRecapHeading">${head}<p>Für diese Woche gibt es noch keine Einträge.</p></details></section>`;
  const row=x=>`<li class="recap-row" data-recap="${x.id}"><span class="recap-label">${x.label}${x.kind==='mean'?' <small>Ø</small>':''}</span><span class="recap-value">${fmt(x.value,x.digits)} <small>${x.unit}</small></span><b class="recap-delta">${x.delta==null?'':`Δ ${signedText(x.delta,x.digits)}`}</b></li>`;
  const plans=r.plan.y+r.plan.t+r.plan.n;
  return `<section class="panel week-recap" id="weekRecap" aria-labelledby="weekRecapHeading">${head}
@@ -2128,7 +2155,7 @@ function weekRecapHTML(n){
  ${r.events.length?`<h3>Ereignisse</h3><p>${r.events.map(([ds,e])=>`${fd(ds,{weekday:'short'})} ${esc(e)}`).join(' · ')}</p>`:''}
  ${r.symptoms.length?`<h3>Beschwerden</h3><p>${r.symptoms.map(([x,c])=>`${esc(x)} ${c}×`).join(' · ')}</p>`:''}
  ${meds.length?`<h3>Einnahme diese Woche</h3><table>${meds.map(m=>{const {taken,logged}=medAdherence(r.a,r.end,m);return `<tr><td>${esc(m.name)}</td><td class="num">${logged?fmt(taken/logged*100,0)+' %':'–'} <span class="unit">${logged?taken+'/'+logged+' Tage':'keine Angaben'}</span></td></tr>`}).join('')}</table>`:''}
- </section>`;
+ </details></section>`;
 }
 // Heute: in the first days of a new week, offer the finished week's recap once.
 function recapCardWeek(date){
@@ -2524,7 +2551,12 @@ function chartSet(screen=false,summaryRows=[]){
  const goalSteps=carbGoalsInRange(start,end).map(e=>[e.date&&e.date>start?diffDays(start,e.date):0,e.value]);
  const period=screen?`${fd(start,{day:'2-digit',month:'2-digit',year:'numeric'})} bis ${fd(end,{day:'2-digit',month:'2-digit',year:'numeric'})}`:'';
  const events=eventMarkers();
- const fixed=(title,series,options,...ids)=>chart(title,series,{...options,screen,period,delta:screen?delta(...ids):''});
+ const fixed=(title,series,options,...ids)=>{
+  const change=screen?delta(...ids):'',figure=chart(title,series,{...options,screen,period,delta:change});
+  if(!screen)return figure;
+  const id='chart-'+ids[0],open=ui.open?.[id]??ids[0]==='w'; // the weight chart starts open
+  return `<details class="fold chart-fold" data-fold="${id}"${open?' open':''}><summary><h3>${title}</h3><span class="fold-hint">${change.replace('Trend ','')}</span></summary>${figure}</details>`;
+ };
  return [
   fixed('Gewicht',[{pts:ser('w'),cls:'s1',dotsOnly:true},{pts:weightAvgSeries(),cls:'s1',noDots:true,derived:true}],{unit:'kg',markers:events,
    note:'Linie: 7-Tage-Mittel (ab drei Messungen in sieben Tagen). Punkte: einzelne Messungen.',a11yNote:'Punkte zeigen einzelne Messungen, die Linie das 7-Tage-Mittel.'},'w'),
@@ -2597,13 +2629,13 @@ function experimentOverviewHTML(data,asOf=today()){
  const dateFormat={day:'numeric',month:'long',year:'numeric'};
  const status=range.elapsed===0?`Beginnt am ${fd(range.start,dateFormat)}`:
   asOf>range.end?`Zeitraum abgeschlossen · ${range.length} Tage`:`Tag ${range.elapsed} von ${range.length}`;
- return `<section class="panel experiment-overview" id="experimentOverview" aria-labelledby="experimentHeading"><h2 id="experimentHeading">Aktueller Durchgang</h2>
+ return `<section class="panel experiment-overview" id="experimentOverview" aria-labelledby="experimentHeading"><details class="fold" ${foldAttr('trendRound')}><summary><h2 id="experimentHeading">Aktueller Durchgang</h2></summary>
  <div class="overview-grid">
   <section class="overview-stat"><h3>Zeitraum</h3><p>${status}</p><p class="sub">${fd(range.start,dateFormat)} bis ${fd(range.end,dateFormat)}</p></section>
   <section class="overview-stat"><h3>Tage mit Einträgen</h3><p>${range.elapsed?`${loggedDays} von ${range.elapsed} vergangenen Tagen`:'Noch keine vergangenen Tage.'}</p></section>
   <section class="overview-stat"><h3>Wochen-Check-ins</h3><p>${dueWeeks?`${completedWeeks} von ${dueWeeks} fälligen vollständig`:'Noch kein Wochen-Check-in fällig.'}</p></section>
   <section class="overview-stat"><h3>Labor</h3><p>${labs.base} Basiswerte · ${labs.end} Abschlusswerte</p></section>
- </div></section>`;
+ </div></details></section>`;
 }
 function experimentDataBasisHTML({daily,weekly}){
  const rows=(metrics,values)=>metrics.map(([id,label])=>{
@@ -2659,7 +2691,7 @@ function experimentSummaryHTML(summary){
   `<ul class="summary-list">${rows}</ul>
    <details class="more"><summary>Hinweise zur Berechnung</summary><p class="sub">Anfang und Ende sind modellierte Werte aus dem linearen Trend über die vorhandenen Wochen, keine einzelnen ersten oder letzten Messungen. Die Zusammenfassung beschreibt aufgezeichnete Daten; sie bewertet weder statistische Signifikanz noch Ursachen.</p>
    <p class="sub">Auch eine laufende Woche kann berücksichtigt werden, sobald Werte vorliegen; der Trend kann sich dadurch noch verändern.</p></details>`;
- return `<section class="panel experiment-summary" id="experimentSummary" aria-labelledby="experimentSummaryHeading"><h2 id="experimentSummaryHeading">Veränderung im Trend</h2><p class="sub">Modellierter Anfang → Ende je Messwert</p>${content}</section>`;
+ return `<section class="panel experiment-summary" id="experimentSummary" aria-labelledby="experimentSummaryHeading"><details class="fold" ${foldAttr('trendSummary')}><summary><h2 id="experimentSummaryHeading">Veränderung im Trend</h2></summary><p class="sub">Modellierter Anfang → Ende je Messwert</p>${content}</details></section>`;
 }
 function archiveSnapshotForComparison(entry){
  if(!plainObject(entry)||!plainObject(entry.data)||!validISODate(entry.archivedAt))return null;
@@ -2780,10 +2812,10 @@ function renderTrend(){
  <p class="sub">Die Punkte zeigen gespeicherte Messwerte. Linien verbinden diese Werte. Der modellierte Trend wird separat in der Zusammenfassung unten berechnet; „Trend Δ“ neben einem Diagramm stammt von dort.</p>
  <p class="sub">Auch vorab eingetragene Werte innerhalb des konfigurierten Zeitraums können erscheinen.</p></details></section>
  ${experimentSummaryHTML(summary)}${limitsPanelHTML(overview)}${experimentOverviewHTML(overview,asOf)}${historicalComparisonHTML()}${experimentDataBasisHTML(overview)}
- <div class="panel"><h2>Vergleich zweier Werte</h2>
+ <div class="panel"><details class="fold" ${foldAttr('trendCompare')}><summary><h2>Vergleich zweier Werte</h2></summary>
  <div class="row"><label for="cmpA"><b>Wert A</b></label><select id="cmpA">${METRICS.map(m=>`<option value="${m.id}"${m.id==='c'?' selected':''}>${m.label}</option>`).join('')}</select></div>
  <div class="row"><label for="cmpB"><b>Wert B</b></label><select id="cmpB">${METRICS.map(m=>`<option value="${m.id}"${m.id==='k'?' selected':''}>${m.label}</option>`).join('')}</select></div>
- <div id="cmpChart">${compareChartHTML('c','k')}</div></div>`;
+ <div id="cmpChart">${compareChartHTML('c','k')}</div></details></div>`;
 }
 /* Screen charts are drawn for the current width class, so redraw when it changes. */
 window.matchMedia('(max-width:600px)').addEventListener('change',()=>{if(curTab==='trend')renderTrend()});
@@ -3048,7 +3080,7 @@ function syncPanelHTML(){
   s.problem?`<p class="sub" role="status">${esc(s.text)}</p>`:`<p class="sub" role="status">${at?`Zuletzt abgeglichen: ${at}.`:'Verbunden.'} Änderungen werden automatisch übertragen.</p>`;
  const main=!s.connected||s.problem==='auth'?`<button type="button" class="btn primary" id="syncConnect">${s.connected?'Neu verbinden':'Mit Dropbox verbinden'}</button>`:
   `<button type="button" class="btn" id="syncNow" ${s.syncing?'disabled':''}>Jetzt abgleichen</button>`;
- return `<div id="setSync" class="panel"><details class="fold" ${s.urgent?'data-fold="setSync" open':foldAttr('setSync')}><summary><h2>Abgleich mit Dropbox</h2><span class="fold-hint">${hint}</span></summary>${text}${!s.connected&&syncSignInText?`<p class="sub" role="alert">${esc(syncSignInText)}</p>`:''}
+ return `<div id="setSync" class="panel"><details class="fold" ${foldAttr('setSync')}><summary><h2>Abgleich mit Dropbox</h2><span class="fold-hint">${hint}</span></summary>${text}${!s.connected&&syncSignInText?`<p class="sub" role="alert">${esc(syncSignInText)}</p>`:''}
  <div class="btns">${main}${s.connected?'<button type="button" class="btn" id="syncOff">Trennen</button>':''}</div></details></div>`;
 }
 function renderSet(){
@@ -3065,19 +3097,19 @@ function renderSet(){
   const a=S.archive[idx];
   return `<div class="row"><div class="lbl"><b>${esc(a.label)}</b><small>archiviert am ${fd(a.archivedAt,{day:'numeric',month:'long',year:'numeric'})}</small></div><div class="btns" style="margin-top:0;justify-content:flex-end"><button type="button" class="btn" data-arview="${idx}">Bericht ansehen</button><button type="button" class="btn danger" data-ardel="${idx}">Löschen</button></div></div>`;
  }).join('');
- $('#v-set').innerHTML=` <div id="setPeriod" class="panel"><h2>Zeitraum</h2>
+ $('#v-set').innerHTML=` <div id="setPeriod" class="panel"><details class="fold" ${foldAttr('setPeriod')}><summary><h2>Zeitraum</h2><span class="fold-hint">${N()} Tage</span></summary>
  <div class="row"><label for="s_name"><b>Name</b><small>erscheint auf Blatt und Bericht</small></label><input id="s_name" data-s="name" value="${esc(st.name)}"></div>
  <div class="row"><label for="s_start"><b>Start</b></label><input id="s_start" type="date" data-s="start" value="${st.start}"></div>
  <div class="row"><label for="s_days"><b>Dauer</b><small>in Tagen</small></label><div class="inp" style="flex-wrap:wrap"><input id="s_days" data-s="days" inputmode="numeric" value="${st.days}" style="flex:1 1 60px"><span class="unit">Tage</span><button type="button" class="btn" data-extend="28" style="padding:5px 8px;font-size:.78rem;white-space:nowrap">+4 Wochen</button><button type="button" class="btn" data-extend="84" style="padding:5px 8px;font-size:.78rem;white-space:nowrap">+12 Wochen</button></div></div>
  <div class="row"><label for="s_carb"><b>Kohlenhydrat-Limit</b><small>wie mit dem Arzt abgesprochen</small></label><div class="inp"><input id="s_carb" data-s="carbGoal" inputmode="numeric" value="${st.carbGoal}"><span class="unit">g/Tag</span></div></div>
- <div class="row"><label for="s_carb_date"><b>Limit gilt ab</b></label><input id="s_carb_date" type="date" value="${today()}" min="${st.start}" max="${today()}"></div></div>
- <div id="setBackup" class="panel"><h2>Backup</h2><p class="sub">${window.KetoSync?.status().connected?'Eine Datei zum Aufheben oder Weitergeben.':'Die Daten liegen nur in diesem Browser. Sichere sie regelmäßig, und übertrage sie so auch zwischen Handy und Rechner.'} Das Backup enthält auch Essen, Gym und Mahlzeit.${st.lastBackup?` Letztes Backup: ${fd(st.lastBackup,{day:'numeric',month:'long'})}.`:''}</p>
+ <div class="row"><label for="s_carb_date"><b>Limit gilt ab</b></label><input id="s_carb_date" type="date" value="${today()}" min="${st.start}" max="${today()}"></div></details></div>
+ <div id="setBackup" class="panel"><details class="fold" ${foldAttr('setBackup')}><summary><h2>Backup</h2><span class="fold-hint">${st.lastBackup?fd(st.lastBackup,{day:'numeric',month:'short'}):'noch keins'}</span></summary><p class="sub">${window.KetoSync?.status().connected?'Eine Datei zum Aufheben oder Weitergeben.':'Die Daten liegen nur in diesem Browser. Sichere sie regelmäßig, und übertrage sie so auch zwischen Handy und Rechner.'} Das Backup enthält auch Essen, Gym und Mahlzeit.${st.lastBackup?` Letztes Backup: ${fd(st.lastBackup,{day:'numeric',month:'long'})}.`:''}</p>
  <p class="sub" id="storageLine">${storageStatusLine()}</p>
- <div class="btns"><button type="button" class="btn primary" id="exp">Backup speichern</button><button type="button" class="btn" id="imp">Backup laden</button><button type="button" class="btn" id="csv">Tageswerte als CSV</button></div>${recoveryLine}${corruptLine}</div>
+ <div class="btns"><button type="button" class="btn primary" id="exp">Backup speichern</button><button type="button" class="btn" id="imp">Backup laden</button><button type="button" class="btn" id="csv">Tageswerte als CSV</button></div>${recoveryLine}${corruptLine}</details></div>
  ${syncPanelHTML()}
- <div id="setMeds" class="panel scroll med-settings"><h2>Medikamente</h2><p class="sub">Einmal definieren, im Tagesprotokoll täglich abhaken. Bei Wiederaufnahme nach einem Stopp einen neuen Eintrag hinzufügen.</p><table class="labtbl medtbl"><thead><tr><th>Name</th><th>Dosis</th><th>Kategorie</th><th></th><th></th></tr></thead><tbody>
+ <div id="setMeds" class="panel scroll med-settings"><details class="fold" ${foldAttr('setMeds')}><summary><h2>Medikamente</h2><span class="fold-hint">${st.meds.filter(m=>!m.stoppedAt).length||'keine'}</span></summary><p class="sub">Einmal definieren, im Tagesprotokoll täglich abhaken. Bei Wiederaufnahme nach einem Stopp einen neuen Eintrag hinzufügen.</p><table class="labtbl medtbl"><thead><tr><th>Name</th><th>Dosis</th><th>Kategorie</th><th></th><th></th></tr></thead><tbody>
  ${st.meds.map((m,i)=>{const locked=m.stoppedAt||medHasHistory(m.id);return `<tr><td><input data-mi="${i}" data-mk="name" value="${esc(m.name)}" aria-label="Name" placeholder="Name" ${locked?'readonly':''}>${locked?'<small class="sub">Historischer Eintrag</small>':''}${m.stoppedAt?`<small class="sub">Beendet ab ${fd(m.stoppedAt)}</small>`:''}</td><td style="width:100px"><input data-mi="${i}" data-mk="dose" value="${esc(m.dose)}" aria-label="Dosis" placeholder="Dosis" ${locked?'readonly':''}></td><td style="width:150px"><select data-mi="${i}" data-mk="category" aria-label="Kategorie" ${locked?'disabled':''}><option value="Medikament" ${m.category==='Medikament'?'selected':''}>Medikament</option><option value="Nahrungsergänzung" ${m.category==='Nahrungsergänzung'?'selected':''}>Nahrungsergänzung</option></select></td><td style="width:100px">${m.stoppedAt?'':`<button type="button" class="btn" data-mdose="${i}" style="padding:4px 8px;font-size:.85rem">Dosis geändert</button>`}</td><td style="width:36px">${m.stoppedAt?'':`<button type="button" class="btn" data-mdel="${i}" aria-label="${esc(m.name)} beenden oder entfernen" style="padding:4px 8px">✕</button>`}</td></tr>`}).join('')}
- </tbody></table><div class="btns"><button type="button" class="btn" id="medAdd">Medikament hinzufügen</button></div></div>
+ </tbody></table><div class="btns"><button type="button" class="btn" id="medAdd">Medikament hinzufügen</button></div></details></div>
  <div id="setGoal" class="panel"><details class="fold" ${foldAttr('setGoal')}><summary><h2>Persönliches Ziel</h2><span class="fold-hint">${st.goal?`${fmt(st.goal.weight,1)} kg`:'keins'}</span></summary>
  <p class="sub">Optional. Ein Zielgewicht, das du selbst festlegst oder mit dem Arzt besprochen hast. Heute zeigt dann Etappen auf dem Weg dorthin, gemessen am 7-Tage-Mittel.</p>
  <div class="row"><label for="s_goal"><b>Zielgewicht</b></label><div class="inp"><input id="s_goal" inputmode="decimal" autocomplete="off" value="${st.goal?vv(st.goal.weight):''}"><span class="unit">kg</span></div></div>
@@ -3104,10 +3136,10 @@ function renderSet(){
  <p class="sub" style="text-align:center">Keto-Protokoll v${VERSION}</p>`;
 }
 /* Device-only view preferences (which sections are open). No health data; not part of backups. */
-$('#v-set').addEventListener('toggle',e=>{
- const fold=e.target.closest('details[data-fold]');if(!fold)return;
+['#v-set','#v-trend','#v-week'].forEach(view=>$(view).addEventListener('toggle',e=>{
+ const fold=e.target;if(!fold.dataset?.fold||fold.dataset.fold==='weekForm')return; // weekForm: see its own handler
  ui.open={...(ui.open||{}),[fold.dataset.fold]:fold.open};saveUi();
-},true);
+},true));
 function settingsEffectiveDate(id){
  const date=$('#'+id).value;
  if(!validISODate(date)||date<S.settings.start||date>today()){
@@ -3423,7 +3455,7 @@ $('#importFile').addEventListener('change',e=>{
 /* ---------- tabs ---------- */
 const R={day:renderDay,week:renderWeek,lab:renderLab,trend:renderTrend,print:renderPrint,set:renderSet,gi:renderGi};
 function placeNavLens(animate=true){
- const lens=$('#navLens'),button=document.querySelector('nav button[aria-selected="true"]');
+ const lens=$('#navLens'),tab=document.querySelector('nav button[aria-selected="true"]'),button=tab?.closest('#moreMenu')?$('#moreBtn'):tab;
  if(!lens)return;
  if(!button||!button.offsetWidth){lens.classList.remove('on');return}
  animate=animate&&lens.classList.contains('on'); // first placement: no slide in from the left
@@ -3433,13 +3465,21 @@ function placeNavLens(animate=true){
  lens.classList.add('on');
  if(!animate){void lens.offsetWidth;lens.style.transition=''}
 }
-function show(tab){curTab=tab;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));Object.keys(R).forEach(k=>$('#v-'+k).hidden=k!==tab);R[tab]();renderHead();placeNavLens()}
+function show(tab){curTab=tab;document.querySelectorAll('nav [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));$('#moreBtn').classList.toggle('on',['lab','print','set'].includes(tab));moreMenu(false);Object.keys(R).forEach(k=>$('#v-'+k).hidden=k!==tab);R[tab]();renderHead();placeNavLens()}
 window.addEventListener('resize',()=>placeNavLens(false));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>placeNavLens(false));
 $('#stripToggle').addEventListener('click',()=>{ui.strip=ui.strip!==true;saveUi();applyStripToggle()});
+// "Mehr" holds the tabs that are not needed every day.
+function moreMenu(open){$('#moreMenu').hidden=!open;$('#moreBtn').setAttribute('aria-expanded',String(open))}
+$('#moreBtn').addEventListener('click',()=>moreMenu($('#moreMenu').hidden));
+document.addEventListener('click',e=>{if(!e.target.closest('nav'))moreMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#moreMenu').hidden){moreMenu(false);$('#moreBtn').focus()}});
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const changed=b.dataset.tab!==curTab;show(b.dataset.tab);if(changed)window.scrollTo(0,0)});
 $('#strip').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;curDate=b.dataset.date;show('day')});
-$('#nudge').addEventListener('click',e=>{if(e.target.dataset.goto)show(e.target.dataset.goto)});
+$('#nudge').addEventListener('click',e=>{
+ const id=e.target.dataset.section;if(!id)return;
+ show('set');const fold=$(`#${id} details.fold`);fold.open=true;fold.scrollIntoView({block:'start'});
+});
 function renderAll(){curWeek=Math.min(nWeeks(),Math.max(1,weekOf(today())));show(curTab)}
 function fieldSelector(el){
  if(el.id)return '#'+CSS.escape(el.id);

@@ -21,7 +21,7 @@ test.describe('Weekly recap on Woche', () => {
     await page.click('nav button[data-tab="week"]');
     await page.selectOption('#wsel', '2');
     await expect(page.locator('#weekRecapHeading')).toHaveText('Rückblick Woche 2');
-    await expect(page.locator('#weekRecap > .sub')).toContainText('Δ zur Vorwoche');
+    await expect(page.locator('#weekRecap .fold > .sub')).toContainText('Δ zur Vorwoche');
     await expect(recapRow(page, 'w').locator('.recap-value')).toHaveText('89 kg');
     await expect(recapRow(page, 'w').locator('.recap-delta')).toHaveText('Δ −1');
     await expect(recapRow(page, 'sys').locator('.recap-delta')).toHaveText('Δ −4');
@@ -40,10 +40,10 @@ test.describe('Weekly recap on Woche', () => {
     await seed(page, twoWeeks());
     await page.click('nav button[data-tab="week"]');
     await page.selectOption('#wsel', '1');
-    await expect(page.locator('#weekRecap > .sub')).not.toContainText('Vorwoche');
+    await expect(page.locator('#weekRecap .fold > .sub')).not.toContainText('Vorwoche');
     await expect(recapRow(page, 'w').locator('.recap-delta')).toHaveText('');
     await page.selectOption('#wsel', '3');
-    await expect(page.locator('#weekRecap > .sub')).toContainText('Bisher, Tag 1 von 7');
+    await expect(page.locator('#weekRecap .fold > .sub')).toContainText('Bisher, Tag 1 von 7');
     await expect(page.locator('#weekRecap')).toContainText('noch keine Einträge');
     await page.selectOption('#wsel', '4'); // future week: no recap at all
     await expect(page.locator('#weekRecap')).toHaveCount(0);
@@ -102,15 +102,17 @@ test.describe('Recap card on Heute', () => {
     await gotoApp(page, { defaultView: true });
     await seed(page, twoWeeks());
     const card = page.locator('#recapCard');
+    await expect(page.locator('#dayMore .fold-hint')).toHaveText('Woche 2 ist fertig');
+    await expect(card).toBeHidden();
+    await page.click('#dayMore summary');
     await expect(card).toContainText('Woche 2 ist abgeschlossen');
     await expect(card.locator('.recap-row').nth(0)).toHaveText(/Gewicht\s*Ø\s*Δ −1 kg/);
     await expect(card.locator('.recap-row').nth(1)).toHaveText(/Blutdruck sys\s*Ø\s*Δ −4 mmHg/);
-    const tops = await page.evaluate(() => ['#recapCard', '#todayDue'].map(s => document.querySelector(s).getBoundingClientRect().top));
-    expect(tops[0]).toBeLessThan(tops[1]);
     await card.locator('[data-open-recap]').click();
     await expect(page.locator('nav button[data-tab="week"]')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#wsel')).toHaveValue('2');
     await expect(page.locator('#weekRecap')).toBeInViewport();
+    await expect(page.locator('#weekRecap .recap-list')).toBeVisible();
     await page.click('nav button[data-tab="day"]');
     await expect(card).toHaveCount(0);
     await page.reload();
@@ -120,7 +122,9 @@ test.describe('Recap card on Heute', () => {
   test('can be dismissed, and is not shown without a complete check-in or later in the week', async ({ page }) => {
     await gotoApp(page, { defaultView: true });
     await seed(page, twoWeeks());
+    await page.click('#dayMore summary');
     await page.click('[data-dismiss-recap]');
+    await expect(page.locator('#dayMore .fold-hint')).toHaveText('');
     await expect(page.locator('#recapCard')).toHaveCount(0);
 
     const incomplete = twoWeeks();

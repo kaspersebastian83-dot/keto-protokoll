@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { gotoApp, seed, blankState, today } = require('./helpers');
+const { gotoApp, seed, blankState, today, openTab } = require('./helpers');
 
 async function visibilityChange(page, state) {
   await page.evaluate(value => {
@@ -36,12 +36,12 @@ test.describe('Mobile lifecycle autosave', () => {
   test('visibilitychange saves a focused Settings text edit', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState());
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     await page.fill('#s_name', 'Synthetic pending name');
     expect(await page.evaluate(() => S.settings.name)).toBe('');
     await visibilityChange(page, 'hidden');
     await page.reload();
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     await expect(page.locator('#s_name')).toHaveValue('Synthetic pending name');
     expect(await page.evaluate(() => S.settings.lastBackup)).toBeNull();
   });
@@ -63,7 +63,7 @@ test.describe('Mobile lifecycle autosave', () => {
     await seed(page, blankState({ settings: {
       ...blankState().settings, alerts, alertHistory: [{ date: null, value: alerts }],
     } }));
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     const before = await page.evaluate(() => ({ alerts: JSON.stringify(S.settings.alerts), history: JSON.stringify(S.settings.alertHistory) }));
     await page.fill('#v-set input[data-al="gMax"]', 'abc');
     await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
@@ -77,7 +77,7 @@ test.describe('Mobile lifecycle autosave', () => {
     expect(after.stored.alerts.gMax).toBe(160);
     expect(JSON.stringify(after.stored.alertHistory)).toBe(before.history);
     await page.reload();
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     await expect(page.locator('#v-set input[data-al="gMax"]')).toHaveValue('160');
   });
 
@@ -87,7 +87,7 @@ test.describe('Mobile lifecycle autosave', () => {
     await seed(page, blankState({ settings: {
       ...blankState().settings, alerts, alertHistory: [{ date: null, value: alerts }],
     } }));
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     await page.fill('#v-set input[data-al="gMax"]', '');
     await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
     await page.reload();

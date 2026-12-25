@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { gotoApp, seed, blankState, today, addDays } = require('./helpers');
+const { gotoApp, seed, blankState, today, addDays, openTab } = require('./helpers');
 
 test.describe('Period handling', () => {
   test('migrates a legacy archived period without changing its history or the live period', async ({ page }) => {
@@ -162,7 +162,7 @@ test.describe('Period handling', () => {
   test('quick-extend buttons add 28 / 84 days to settings.days', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState());
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
 
     const before = await page.evaluate(() => S.settings.days);
     await page.click('#v-set button[data-extend="28"]');
@@ -187,7 +187,7 @@ test.describe('Period handling', () => {
     for (let i = 0; i < 20; i++) state.days[addDays(start, i)] = { w: 80 };
     state.weeks[1] = { waist: 90 };
     await seed(page, state);
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
 
     page.once('dialog', (d) => d.accept());
     await page.click('#v-set button#newRound');
@@ -233,7 +233,7 @@ test.describe('Period handling', () => {
       days: { [start]: { meds: { stopped: true, ongoing: false } } },
       doseChanges: changes,
     }));
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     page.once('dialog', (d) => d.accept());
     await page.click('#newRound');
 
@@ -427,7 +427,7 @@ test.describe('Period handling', () => {
       archive: [{ archivedAt: today(), label: 'old-period', data: blankState() }],
     });
     await seed(page, state);
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
 
     page.once('dialog', (d) => d.accept());
     await page.click('#v-set button[data-ardel="0"]');
