@@ -2,13 +2,23 @@
 //
 // Keep CACHE_NAME's version synchronized with index.html, package.json, and
 // package-lock.json so each release replaces the old service-worker cache.
-const CACHE_NAME = 'keto-protokoll-v1.19.0';
+const CACHE_NAME = 'keto-protokoll-v1.21.0';
 
 const PRECACHE_URLS = [
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './bereiche.css',
+  './fonts/inter-latin.woff2',
+  './orb.js',
+  './essen-daten.js',
+  './essen/index.html',
+  './gym/index.html',
+  './mahlzeit/index.html',
+  './mahlzeit/assets/redroom/redroom-heart-arteries.jpeg',
+  './mahlzeit/assets/redroom/redroom-liver.jpeg',
+  './mahlzeit/assets/redroom/redroom-metabolism.jpeg'
 ];
 
 self.addEventListener('install', event => {

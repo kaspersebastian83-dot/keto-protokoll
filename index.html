@@ -6,55 +6,45 @@
 <title>Keto-Protokoll</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#EEF2F8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0A0F16" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16191E" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="bereiche.css">
 <style id="pagestyle">@page{size:A4 portrait;margin:12mm}</style>
 <style>
-:root{--paper:#EEF2F8;--grid:#E6EDF5;--ink:#1D3A6B;--text:#1B2430;--muted:#5A6676;--line:#C9D4E0;--field:#FFFFFF;--keto:#0F7F73;--ketoBand:rgba(15,127,115,.13);--s2:#B4541F;--warn:#B42318;--glass:rgba(255,255,255,.56);--glass-strong:rgba(250,252,255,.86);--glass-edge:rgba(255,255,255,.75);--glass-hi:rgba(255,255,255,.9);--inset:rgba(255,255,255,.66);--well:rgba(29,58,107,.07);--pill:rgba(29,58,107,.11);--sep:rgba(29,58,107,.12);--soft:rgba(29,58,107,.16);--shadow:0 10px 34px rgba(23,43,77,.10),0 1px 2px rgba(23,43,77,.06);--blob1:rgba(104,156,255,.38);--blob2:rgba(72,204,184,.30);--blob3:rgba(255,176,128,.24);color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0A0F16;--grid:#19212B;--ink:#9CB9EA;--text:#E6EBF2;--muted:#97A2B1;--line:#2C3744;--field:#161D26;--keto:#4FC7B6;--ketoBand:rgba(79,199,182,.15);--s2:#E89A63;--warn:#F07A6E;--glass:rgba(32,42,56,.52);--glass-strong:rgba(24,32,44,.86);--glass-edge:rgba(255,255,255,.11);--glass-hi:rgba(255,255,255,.14);--inset:rgba(255,255,255,.06);--well:rgba(255,255,255,.07);--pill:rgba(255,255,255,.15);--sep:rgba(255,255,255,.10);--soft:rgba(255,255,255,.14);--shadow:0 12px 36px rgba(0,0,0,.42),0 1px 2px rgba(0,0,0,.3);--blob1:rgba(58,104,214,.34);--blob2:rgba(28,150,136,.24);--blob3:rgba(190,104,60,.16)}}
-:root[data-theme="dark"]{--paper:#0A0F16;--grid:#19212B;--ink:#9CB9EA;--text:#E6EBF2;--muted:#97A2B1;--line:#2C3744;--field:#161D26;--keto:#4FC7B6;--ketoBand:rgba(79,199,182,.15);--s2:#E89A63;--warn:#F07A6E;--glass:rgba(32,42,56,.52);--glass-strong:rgba(24,32,44,.86);--glass-edge:rgba(255,255,255,.11);--glass-hi:rgba(255,255,255,.14);--inset:rgba(255,255,255,.06);--well:rgba(255,255,255,.07);--pill:rgba(255,255,255,.15);--sep:rgba(255,255,255,.10);--soft:rgba(255,255,255,.14);--shadow:0 12px 36px rgba(0,0,0,.42),0 1px 2px rgba(0,0,0,.3);--blob1:rgba(58,104,214,.34);--blob2:rgba(28,150,136,.24);--blob3:rgba(190,104,60,.16)}
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*,*::before,*::after{box-sizing:inherit}
+:root{box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
-body{margin:0;background-color:var(--paper);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(62% 46% at 10% 0%,var(--blob1),transparent 72%),radial-gradient(52% 40% at 100% 16%,var(--blob2),transparent 72%),radial-gradient(64% 48% at 72% 100%,var(--blob3),transparent 72%),var(--paper)}
-.wrap{max-width:760px;margin:0 auto;padding:18px 16px 64px}
-header h1{font-weight:700;font-size:1.9rem;line-height:1.15;color:var(--ink);margin:6px 0 2px;letter-spacing:-.022em}
+body{margin:0;background-color:var(--paper);color:var(--text);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+/* Inter widens hyphens with tabular figures, so only number columns use them. */
+table,input,.recap-value,.recap-delta,.summary-delta,.summary-range,.tt-value{font-variant-numeric:tabular-nums}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 64px}
+.top{margin:0 -16px 16px}
+header h1{font-weight:650;font-size:1.9rem;line-height:1.15;color:var(--text);margin:6px 0 2px;letter-spacing:-.025em}
+.overview{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,13fr);align-items:center;gap:10px;margin:16px 0 4px}
+.overview-rows{display:grid;gap:7px;min-width:0}
 .sub{color:var(--muted);font-size:.9rem;margin:0}
 .nudge{font-size:.85rem;color:var(--s2);margin:4px 0 0}
 .nudge button{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
 .strip{display:grid;grid-template-columns:repeat(30,1fr);gap:4px;margin:14px 0 16px}
-.strip button{aspect-ratio:1;border:1px solid var(--soft);background:var(--inset);border-radius:32%;padding:0;cursor:pointer;min-width:0;position:relative}
+.strip button{aspect-ratio:1;border:1px solid transparent;background:var(--well);border-radius:50%;padding:0;cursor:pointer;min-width:0;position:relative}
 .strip .part{background:var(--ketoBand);border-color:var(--keto)}
 .strip .done{background:var(--keto);border-color:var(--keto)}
 .strip .today{outline:2px solid var(--ink);outline-offset:1.5px}
 .strip .cur{border:2px solid var(--s2)}
 .strip .alert-dot{position:absolute;top:-2px;right:-2px;width:6px;height:6px;border-radius:50%;background:var(--warn)}
-nav{display:flex;gap:2px;overflow-x:auto;padding:5px;margin-bottom:16px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;scrollbar-width:none;-ms-overflow-style:none;border-radius:999px;background:var(--glass-strong);border:1px solid var(--glass-edge);box-shadow:var(--shadow),inset 0 1px 0 var(--glass-hi);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%)}
+nav{display:flex;gap:2px;overflow-x:auto;padding:5px;margin-bottom:16px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;scrollbar-width:none;-ms-overflow-style:none;border-radius:999px;background:var(--field);box-shadow:var(--float)}
 nav::-webkit-scrollbar{display:none}
 nav button{flex:1 0 auto;min-width:52px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;padding:5px 7px;font:inherit;font-size:.68rem;font-weight:500;line-height:1.2;color:var(--muted);cursor:pointer;border-radius:999px;white-space:nowrap;transition:background-color .2s,color .2s}
 nav button svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button{position:relative;z-index:1}
 nav button[aria-selected="true"]{color:var(--ink);font-weight:600}
-nav button[aria-selected="true"] svg{transform:scale(1.08)}
-nav button svg{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
-/* Liquid-glass lens behind the selected tab: clear, with a bright rim and a droplet highlight. It slides between tabs. */
-.nav-lens{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:0;border-radius:999px;pointer-events:none;opacity:0;
- background:linear-gradient(180deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,.04) 52%,rgba(255,255,255,.16) 100%);
- box-shadow:inset 0 1.5px 1px rgba(255,255,255,1),inset 0 -1.5px 1.5px rgba(255,255,255,.7),inset 0 0 0 .8px rgba(255,255,255,.85),inset 0 0 0 1.4px rgba(29,58,107,.07),inset 0 -10px 16px rgba(29,58,107,.08),inset 0 8px 12px rgba(255,255,255,.25),0 8px 20px rgba(23,43,77,.16),0 1px 3px rgba(23,43,77,.12);
- -webkit-backdrop-filter:blur(1.5px) saturate(220%) brightness(1.05) contrast(1.05);backdrop-filter:blur(1.5px) saturate(220%) brightness(1.05) contrast(1.05);
- transition:transform .5s cubic-bezier(.3,1.3,.45,1),width .5s cubic-bezier(.3,1.3,.45,1),opacity .2s}
-.nav-lens::before{content:"";position:absolute;inset:1.5px 14% auto 14%;height:38%;border-radius:999px;background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.95),rgba(255,255,255,0) 72%);opacity:.8}
-.nav-lens::after{content:"";position:absolute;left:18%;right:18%;bottom:2px;height:3px;border-radius:999px;background:rgba(255,255,255,.55);filter:blur(1.5px)}
+/* Soft pill behind the selected tab. It slides between tabs. */
+.nav-lens{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:0;border-radius:999px;pointer-events:none;opacity:0;background:var(--pill);transition:transform .4s cubic-bezier(.3,1.1,.45,1),width .4s cubic-bezier(.3,1.1,.45,1),opacity .2s}
 .nav-lens.on{opacity:1}
-.nav-lens.moving{transform-origin:center}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .nav-lens{background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 50%,rgba(255,255,255,.12) 100%);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.45),inset 0 -1.5px 1.5px rgba(255,255,255,.18),inset 0 0 0 .6px rgba(255,255,255,.28),0 6px 16px rgba(0,0,0,.35)}:root:not([data-theme="light"]) .nav-lens::before{opacity:.35}:root:not([data-theme="light"]) .nav-lens::after{background:rgba(255,255,255,.2)}}
-:root[data-theme="dark"] .nav-lens{background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.06) 50%,rgba(255,255,255,.12) 100%);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.45),inset 0 -1.5px 1.5px rgba(255,255,255,.18),inset 0 0 0 .6px rgba(255,255,255,.28),0 6px 16px rgba(0,0,0,.35)}
-@media (prefers-reduced-transparency:reduce){.nav-lens{background:var(--pill);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}.nav-lens::before,.nav-lens::after{display:none}}
-.panel{background:var(--glass);border:1px solid var(--glass-edge);border-radius:22px;padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow),inset 0 1px 0 var(--glass-hi);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
-.panel h2{font-size:1.1rem;font-weight:650;color:var(--ink);margin:0 0 4px;letter-spacing:-.01em}
+.panel{background:var(--field);border:1px solid transparent;border-radius:28px;padding:18px;margin-bottom:12px}
+.panel h2{font-size:1.15rem;font-weight:650;color:var(--text);margin:0 0 4px;letter-spacing:-.015em}
 .warnpanel{border:1.5px solid var(--warn)}
 .warnpanel p{color:var(--warn);font-weight:600;margin:0 0 10px}
 .warnpanel ul{margin:0 0 10px;padding-left:20px;color:var(--text);font-weight:400}
@@ -67,7 +57,7 @@ nav button svg{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
 .row label small,.row .lbl small{color:var(--muted);font-size:.82rem}
 .row .lbl b{display:block;font-weight:500}
 .inp{display:flex;align-items:center;gap:6px}
-input,textarea,select{font:inherit;color:var(--text);background:var(--inset);border:1px solid var(--soft);border-radius:12px;padding:8px 10px;width:100%;min-width:0;transition:border-color .15s,box-shadow .15s}
+input,textarea,select{font:inherit;color:var(--text);background:var(--inset);border:1px solid var(--soft);border-radius:14px;padding:8px 12px;width:100%;min-width:0;transition:border-color .15s,box-shadow .15s}
 input:focus,textarea:focus,select:focus{border-color:var(--ink)}
 textarea{min-height:64px;resize:vertical}
 .unit{color:var(--muted);font-size:.82rem;min-width:3.6em}
@@ -97,14 +87,14 @@ textarea{min-height:64px;resize:vertical}
 .today-value{font-weight:600}
 .today-action{color:var(--muted);font-size:.85rem}
 .today-warning{display:block;color:var(--s2);font-size:.78rem;margin-top:4px}
-.today-extra>summary{font-size:1.05rem;font-weight:600;color:var(--ink)}
+.today-extra>summary{font-size:1.05rem;font-weight:600;color:var(--text)}
 .today-extra-count{font-size:.85rem;font-weight:400;color:var(--muted)}
 .carb-entry{flex-wrap:wrap}
 .carb-entry input{flex:1 1 100px}
 .carb-entry .btn{min-height:44px}
-.carb-dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;margin:auto;padding:20px;border:1px solid var(--glass-edge);border-radius:26px;background:var(--field);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.28)}
+.carb-dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;margin:auto;padding:20px;border:0;border-radius:32px;background:var(--field);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.24)}
 .carb-dialog::backdrop,.lab-import-dialog::backdrop{background:rgba(8,14,24,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.carb-dialog h2{font-size:1.2rem;color:var(--ink);margin:0 0 4px}
+.carb-dialog h2{font-size:1.2rem;color:var(--text);margin:0 0 4px}
 .carb-dialog p{overflow-wrap:anywhere}
 .carb-ingredient{border:1px solid var(--soft);border-radius:16px;padding:12px 14px;margin:12px 0;background:var(--well)}
 .carb-ingredient h3{font-size:1rem;margin:0 0 8px}
@@ -118,8 +108,8 @@ textarea{min-height:64px;resize:vertical}
 .carb-preview p{margin:3px 0}
 .carb-preview .btn{width:100%;margin-top:8px}
 .carb-dialog .sub{margin:5px 0}
-.lab-import-dialog{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;margin:auto;padding:20px;border:1px solid var(--glass-edge);border-radius:26px;background:var(--field);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.28)}
-.lab-import-dialog h2{font-size:1.2rem;color:var(--ink);margin:0 0 4px}
+.lab-import-dialog{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;margin:auto;padding:20px;border:0;border-radius:32px;background:var(--field);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.24)}
+.lab-import-dialog h2{font-size:1.2rem;color:var(--text);margin:0 0 4px}
 .lab-import-dialog label{display:block;margin:12px 0 4px}
 .lab-import-dialog input[type="date"],.lab-import-dialog textarea,.lab-import-dialog .btn{min-height:44px}
 .lab-import-dialog textarea{min-height:150px;resize:vertical}
@@ -165,19 +155,19 @@ textarea{min-height:64px;resize:vertical}
 #v-day input,#v-day .scale button,#v-day .seg button,#v-day .chips button,#v-day .datebar .btn,#v-week input,#v-week select,#v-week .datebar .btn{min-height:44px}
 #v-week #wsel{height:44px}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.scale,.seg{display:flex;gap:3px;padding:3px;border-radius:14px;background:var(--well)}
+.scale,.seg{display:flex;gap:3px;padding:3px;border-radius:999px;background:var(--well)}
 .scale button,.seg button,.chips button,.btn{border:1px solid var(--soft);background:var(--inset);border-radius:999px;font:inherit;font-weight:500;color:var(--text);cursor:pointer;padding:8px 16px;transition:background-color .15s,border-color .15s,transform .1s}
 .btn:active,.chips button:active{transform:scale(.97)}
-.scale button,.seg button{flex:1;padding:8px 0;border-color:transparent;background:transparent;border-radius:11px}
-.scale button.on,.seg button.on{background:var(--ink);color:var(--paper);border-color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.16)}
+.scale button,.seg button{flex:1;padding:8px 0;border-color:transparent;background:transparent;border-radius:999px}
+.scale button.on,.seg button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .chips button{padding:5px 13px;font-size:.9rem;font-weight:400}
-.chips button.on{background:var(--s2);border-color:var(--s2);color:#fff}
+.chips button.on{background:var(--peach);border-color:var(--s2);color:var(--s2);font-weight:600}
 .ms-weekdays{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
 .ms-weekdays button{min-width:44px;min-height:44px;border:1px solid var(--soft);border-radius:12px;background:var(--inset);color:var(--text);font:inherit;cursor:pointer}
 .ms-weekdays button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .badge{display:inline-block;font-size:.78rem;color:var(--keto);background:var(--ketoBand);padding:2px 9px;border-radius:999px;margin:5px 0}
-.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600;box-shadow:0 4px 14px rgba(29,58,107,.22)}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600;}
 .btn.danger{color:var(--warn);border-color:var(--warn)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .datebar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
@@ -222,7 +212,7 @@ details.fold>summary h2{margin:0}
 details.fold[open]>summary{margin-bottom:6px}
 .panel:has(>details.fold:not([open])){padding-top:6px;padding-bottom:6px}
 .overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
-.overview-stat{min-width:0;border:1px solid var(--soft);border-radius:16px;padding:8px 12px;overflow-wrap:anywhere;background:var(--inset);font-size:.9rem}
+.overview-stat{min-width:0;border-radius:20px;padding:10px 14px;overflow-wrap:anywhere;background:var(--inset);font-size:.9rem}
 .overview-stat h3{font-size:.78rem;font-weight:500;color:var(--muted);margin:0 0 2px}
 .overview-stat p{margin:0}
 .overview-stat .sub{margin-top:3px}
@@ -239,7 +229,7 @@ details.fold[open]>summary{margin-bottom:6px}
 .period-compare-row{padding:12px 0;border-bottom:1px solid var(--sep);min-width:0;overflow-wrap:anywhere}
 .period-compare-row h3{font-size:.95rem;font-weight:500;margin:0 0 6px}
 .period-compare-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.period-side{min-width:0;border:1px solid var(--soft);border-radius:16px;padding:10px 12px;overflow-wrap:anywhere;background:var(--inset)}
+.period-side{min-width:0;border-radius:20px;padding:12px 14px;overflow-wrap:anywhere;background:var(--inset)}
 .period-side h4{font-size:.85rem;font-weight:500;color:var(--muted);margin:0 0 4px}
 .period-side p{margin:0}
 .period-side .summary-basis{margin-top:2px}
@@ -273,7 +263,7 @@ path.avg{stroke-width:2.6}
 .band{fill:var(--ketoBand)}
 .goal{fill:none;stroke:var(--warn);stroke-dasharray:5 4;stroke-width:1.3}
 .key{display:inline-block;width:14px;height:3px;vertical-align:middle;margin:0 4px 0 10px}
-#status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 32px);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:999px;font-size:.9rem;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.22);opacity:0;transition:opacity .2s;pointer-events:none;z-index:6}
+#status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 32px);background:var(--text);color:var(--field);padding:10px 18px;border-radius:999px;font-size:.9rem;font-weight:500;box-shadow:var(--float);opacity:0;transition:opacity .2s;pointer-events:none;z-index:6}
 #status.show{opacity:1}
 [hidden]{display:none!important}
 @media (max-width:540px){.row{grid-template-columns:1fr 140px}.strip{grid-template-columns:repeat(15,1fr)}header h1{font-size:1.45rem}}
@@ -298,14 +288,12 @@ path.avg{stroke-width:2.6}
  nav{position:fixed;top:auto;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));margin:0}
  #status{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.panel,nav{background:var(--field)}}
-@media (prefers-reduced-transparency:reduce){.panel,nav{background:var(--field);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .tt-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tt-head h2{margin:0}
 .tt-head .btn{min-height:44px;padding:4px 14px;font-size:.85rem}
 .tt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
-.tt-tile{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding:10px;border:1px solid var(--soft);border-radius:16px;background:var(--inset);font:inherit;color:var(--text);text-align:left;cursor:pointer}
+.tt-tile{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding:12px 10px;border:0;border-radius:20px;background:var(--inset);font:inherit;color:var(--text);text-align:left;cursor:pointer}
 .tt-label{max-width:100%;font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tt-value{font-size:1.15rem;font-weight:650;line-height:1.25;white-space:nowrap}
 .tt-value small{font-size:.68rem;font-weight:400;color:var(--muted)}
@@ -324,15 +312,13 @@ path.avg{stroke-width:2.6}
 .feel{--feel-low:#D94B3A;--feel-mid:#EE9A2C;--feel-high:#17A37A;flex:1;min-width:0;cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;outline-offset:4px;border-radius:14px}
 .feel.better-high{--feel-grad:linear-gradient(90deg,var(--feel-low),var(--feel-mid) 50%,var(--feel-high))}
 .feel.better-low{--feel-grad:linear-gradient(90deg,var(--feel-high),var(--feel-mid) 50%,var(--feel-low))}
-.feel-track{position:relative;height:44px;border-radius:999px;background:var(--well);border:1px solid var(--soft);box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
+.feel-track{position:relative;height:44px;border-radius:999px;background:var(--well);border:1px solid transparent}
 .feel-track::before{content:"";position:absolute;inset:6px;border-radius:999px;background:var(--feel-grad);opacity:.16}
 .feel-rail{position:absolute;inset:6px 22px}
-.feel-color{position:absolute;inset:0 -16px;border-radius:999px;background:var(--feel-grad);background-size:100% 100%;transition:clip-path .18s ease-out;box-shadow:inset 0 1px 1px rgba(255,255,255,.35)}
+.feel-color{position:absolute;inset:0 -16px;border-radius:999px;background:var(--feel-grad);background-size:100% 100%;transition:clip-path .18s ease-out;}
 .feel.dragging .feel-color,.feel.dragging .feel-thumb{transition:none}
-.feel-thumb{position:absolute;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:var(--ink);
- background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.45) 55%,rgba(255,255,255,.65));
- box-shadow:inset 0 1.5px 1px #fff,inset 0 -1.5px 2px rgba(255,255,255,.6),inset 0 0 0 .8px rgba(255,255,255,.9),0 4px 12px rgba(23,43,77,.22),0 1px 3px rgba(23,43,77,.18);
- -webkit-backdrop-filter:blur(4px) saturate(180%);backdrop-filter:blur(4px) saturate(180%);transition:left .18s ease-out,transform .12s}
+.feel-thumb{position:absolute;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:#15181C;
+ background:#fff;box-shadow:0 3px 10px rgba(28,39,60,.22),0 1px 2px rgba(28,39,60,.16);transition:left .18s ease-out,transform .12s}
 .feel.dragging .feel-thumb{transform:scale(1.12)}
 .feel.empty .feel-thumb,.feel.empty .feel-color{opacity:0}
 .feel-empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:.82rem;color:var(--muted);pointer-events:none}
@@ -341,9 +327,6 @@ path.avg{stroke-width:2.6}
 .feel-ticks span{width:0;display:flex;justify-content:center}
 .feel-clear{flex:none;width:44px;height:44px;margin-bottom:20px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:1.3rem;cursor:pointer}
 .feel-clear.off{visibility:hidden} /* keeps its space: the bar must not change width mid-drag */
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .feel-thumb{color:#0E1A2B;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.45) 55%,rgba(255,255,255,.6))}:root:not([data-theme="light"]) .feel-track::before{opacity:.22}}
-:root[data-theme="dark"] .feel-thumb{color:#0E1A2B}
-@media (prefers-reduced-transparency:reduce){.feel-thumb{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 .tt-sub{font-size:.7rem;color:var(--muted);white-space:nowrap}
 .tt-spark{width:100%;height:30px;margin:3px 0;overflow:visible}
 .tt-spark polyline{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -355,7 +338,7 @@ path.avg{stroke-width:2.6}
 .tt-note{font-size:.75rem;margin-top:8px}
 .mc-launch{margin:8px 0 6px}
 .mc-launch .btn{flex:1;min-height:48px}
-.morning-check h2{font-size:1.5rem;margin:2px 0 2px;color:var(--ink)}
+.morning-check h2{font-size:1.5rem;margin:2px 0 2px;color:var(--text)}
 .morning-check .mc-inputs{display:flex;align-items:center;justify-content:center;gap:10px;margin:22px 0 10px;min-height:64px}
 .morning-check .mc-inputs input{width:auto;flex:0 1 150px;min-width:0;min-height:64px;font-size:2rem;font-weight:650;text-align:center;border-radius:18px;padding:6px 8px}
 .morning-check .mc-slash{font-size:1.6rem;color:var(--muted)}
@@ -388,7 +371,7 @@ path.avg{stroke-width:2.6}
 .report-view-page{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 8px calc(env(safe-area-inset-bottom,0px) + 24px)}
 /* The report is designed for paper: show it as a light page in every color scheme. */
 .report-view-page .report{--paper:#FFFFFF;--ink:#1D3A6B;--text:#1B2430;--muted:#5A6676;--line:#C9D4E0;--keto:#0F7F73;--ketoBand:rgba(15,127,115,.13);--s2:#B4541F;--warn:#B42318;--hair:#dfe5ec;--inkwash:#1D3A6B0D;--sep:#dfe5ec;--soft:#C9D4E0;--field:#fff;--well:#f2f5f8;--grid:#E6EDF5;
- max-width:190mm;margin:0 auto;padding:12mm 10mm;background:#fff;color:#000;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.12);font-size:10.5pt}
+ max-width:190mm;margin:0 auto;padding:12mm 10mm;background:#fff;color:#000;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.12);font-size:10.5pt}
 .report-view-page .report table{width:100%;border-collapse:collapse}
 .lab-unit-inline{display:none}
 @media (max-width:600px){.report-view-page{padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 24px)}.report-view-page .report{padding:7mm 3mm;border-radius:0;overflow-x:auto}.report-view-page .report table.data{font-size:7.8pt}.report-view-page .report table.data th{font-size:7.2pt;hyphens:auto;-webkit-hyphens:auto}.report-view-page .lab-report-table th .small{font-size:6.6pt}.report-view-page .report table.data td,.report-view-page .report table.data th{padding:1.4mm 1mm}.report-view-page .lab-report-table th:nth-child(2),.report-view-page .lab-report-table td:nth-child(2){display:none}.report-view-page .lab-unit-inline{display:inline;color:#5A6676}.report-view-page .report .cg{grid-template-columns:1fr}.report-view-page .report .stats td{display:block;width:auto;border-right:0;padding:0 0 3mm!important}}
@@ -400,7 +383,7 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
  .progress-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:6px 0 4px;padding:0;border:0;background:none;font:inherit;color:var(--muted);font-size:.85rem;cursor:pointer}
  .progress-toggle[hidden]{display:none}
  .progress-track{flex:1;height:8px;border-radius:999px;background:var(--well);overflow:hidden}
- .progress-fill{display:block;height:100%;border-radius:999px;background:var(--keto)}
+ .progress-fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3498E6,#1FC4A6)}
  .progress-label{display:flex;align-items:center;gap:6px;flex:none}
  .progress-label::after{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px);transition:transform .2s}
  .progress-toggle[aria-expanded="true"] .progress-label::after{transform:rotate(225deg) translateY(-2px)}
@@ -420,14 +403,29 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
  .medtbl input,.medtbl select,.medtbl .btn{min-height:44px}
  .medtbl td:nth-child(5) .btn{min-width:44px}
 }
+.day-plan ul{list-style:none;margin:6px 0 0;padding:0}
+.day-plan li{border-bottom:1px solid var(--sep)}
+.day-plan li:last-child{border-bottom:0}
+.day-plan label{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 0;cursor:pointer}
+.day-plan label input{appearance:none;-webkit-appearance:none;width:28px;height:28px;flex:none;margin:0;padding:0;border:1.5px solid var(--muted);border-radius:50%;background:var(--field);display:grid;place-items:center}
+.day-plan label input::after{content:"";width:12px;height:6px;border-left:2.5px solid var(--field);border-bottom:2.5px solid var(--field);transform:translateY(-1.5px) rotate(-45deg);opacity:0}
+.day-plan label input:checked{background:var(--keto);border-color:var(--keto)}
+.day-plan label input:checked::after{opacity:1}
+.day-plan label span{flex:1;min-width:0;overflow-wrap:anywhere}
+.day-plan label small{display:block;color:var(--muted);font-size:.82rem;line-height:1.35}
+.day-plan label em{font-style:normal;color:var(--muted);font-size:.9rem;white-space:nowrap}
+.day-plan .btn{min-height:44px;display:inline-flex;align-items:center;color:var(--text);text-decoration:none}
+.day-plan .plan-note{margin:10px 0 0;font-size:.92rem}
+.day-plan .plan-evening{margin:14px 0 0;padding:14px 16px;border-radius:22px;background:var(--note);color:var(--muted);font-size:.95rem}
+.day-plan .plan-evening b{color:var(--text);font-weight:600}
+.day-plan .pr{margin-top:12px}
 #print{display:none}
 
 /* ---------- print ---------- */
 @media print{
  :root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--paper:#fff;--grid:#fff;--ink:#1D3A6B;--text:#000;--muted:#555;--line:#bbb;--field:#fff;--keto:#0F7F73;--ketoBand:rgba(15,127,115,.13);--s2:#B4541F;--warn:#B42318;--hair:#e5e9ef;--inkwash:#1D3A6B0D;--sep:#bbb;--soft:#bbb;--inset:#fff;--well:#fff}
  :root{padding:0}
- body{background:#fff;color:#000;font-size:10.5pt}
- body::before{display:none}
+ body{background:#fff;color:#000;font-size:10.5pt;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
  body>*:not(#print){display:none!important}
  #print{display:block}
 }
@@ -504,13 +502,17 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 </head>
 <body>
 <div class="wrap">
+ <div class="top">
+ <div class="areas" role="navigation" aria-label="Bereiche"><a href="index.html" aria-current="page">Protokoll</a><a href="essen/index.html">Essen</a><a href="gym/index.html">Gym</a><a href="mahlzeit/index.html">Mahlzeit</a></div>
  <header>
   <h1>Keto-Protokoll</h1>
   <p class="sub" id="hsub"></p>
   <p class="nudge" id="nudge" hidden></p>
  </header>
+ <section class="overview" id="overview" aria-label="Heute im Überblick" hidden></section>
  <button type="button" class="progress-toggle" id="stripToggle" aria-expanded="false" aria-controls="strip" aria-label="Übersicht aller Tage ein- oder ausblenden"><span class="progress-track"><span class="progress-fill" id="progressFill"></span></span><span class="progress-label">Alle Tage</span></button>
  <div class="strip" id="strip" aria-label="Übersicht aller Tage"></div>
+ </div>
  <nav role="tablist">
   <span class="nav-lens" id="navLens" aria-hidden="true"></span>
   <button role="tab" data-tab="day" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16" rx="4"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="12" cy="14.7" r="1.4" fill="currentColor"/></svg><span>Heute</span></button>
@@ -571,11 +573,14 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 <div id="print"></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
+<script src="orb.js"></script>
+<script src="essen-daten.js"></script>
 <script>
 const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
+const GYM_KEY='gymlog.v1',MAHLZEIT_KEY='mahlzeit.v1'; // owned by gym/ and mahlzeit/
 const CORRUPT_PREFIX='ketoProtokoll_corrupt_';
-const VERSION='1.19.0'; // keep in sync with package.json, package-lock.json, and sw.js
+const VERSION='1.21.0'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
@@ -1118,8 +1123,56 @@ function backupUrgency(){
 function doExportBackup(){
  S.settings.lastBackup=today();
  save('Backup erstellt');
- download(`keto-protokoll-backup-${today()}.json`,JSON.stringify(S,null,1),'application/json');
+ const areas=areaSnapshot();
+ download(`keto-protokoll-backup-${today()}.json`,JSON.stringify(Object.keys(areas).length?{...S,bereiche:areas}:S,null,1),'application/json');
 }
+/* ---------- Essen, Gym and Mahlzeit in the backup file ---------- */
+// Additive: the field `bereiche` is absent when no other area has data, and it is
+// taken off before the protocol data is checked and stored. Older backups have none.
+const finite=v=>typeof v==='number'&&Number.isFinite(v);
+const each=(v,keys,ok)=>keys.every(k=>v[k]===undefined||ok(v[k]));
+const AREAS={
+ essen:{label:'Essen',key:'ketoEssen_v1',valid:v=>v.version===1}, // essen-daten.js cleans the rest on every load
+ gym:{label:'Gym',key:GYM_KEY,valid:v=>Array.isArray(v.sessions)&&v.sessions.every(s=>plainObject(s)&&finite(s.id)&&finite(s.mins)&&typeof s.date==='string'&&!isNaN(new Date(s.date))&&['A','B'].includes(s.type)&&plainObject(s.entries)&&
+  Object.values(s.entries).every(sets=>Array.isArray(sets)&&sets.every(x=>plainObject(x)&&finite(x.w)&&finite(x.r))))},
+ mahlzeit:{label:'Mahlzeit',key:MAHLZEIT_KEY,valid:v=>each(v,['log','relapses','msDone'],Array.isArray)&&(v.log||[]).every(plainObject)&&
+  each(v,['saves','kcalAvoided','euroSaved','record'],finite)&&each(v,['why','letter','reward'],x=>typeof x==='string')}
+};
+function areaSnapshot(){
+ const out={};
+ for(const [id,area] of Object.entries(AREAS)){const data=readArea(area.key);if(data)out[id]=data}
+ return out;
+}
+// A damaged area is left out and named; it never blocks loading the protocol data.
+function backupAreas(value){
+ const areas={},skipped=[];
+ for(const [id,area] of Object.entries(AREAS)){
+  if(!plainObject(value)||!(id in value))continue;
+  if(plainObject(value[id])&&area.valid(value[id]))areas[id]=value[id];else skipped.push(area.label);
+ }
+ return {areas,skipped};
+}
+function writeAreas(areas){
+ try{
+  for(const id of Object.keys(areas)){
+   // A gym session in progress belongs to this device, not to the backup.
+   const data=id==='gym'?{...areas[id],draft:readArea(GYM_KEY)?.draft??null}:areas[id];
+   localStorage.setItem(AREAS[id].key,JSON.stringify(data));
+  }
+  return true;
+ }catch(e){return false}
+}
+// Puts the stored text back unchanged and removes areas that did not exist before the import.
+function restoreAreas(before){
+ try{
+  for(const [id,area] of Object.entries(AREAS)){
+   if(typeof before[id]==='string')localStorage.setItem(area.key,before[id]);
+   else if(before[id]===null)localStorage.removeItem(area.key);
+  }
+  return true;
+ }catch(e){return false}
+}
+const areaLabels=areas=>Object.keys(areas).map(id=>AREAS[id].label).join(', ');
 const getDay=ds=>S.days[ds]||(S.days[ds]={});
 const getWeek=n=>S.weeks[n]||(S.weeks[n]={});
 
@@ -1148,6 +1201,7 @@ function renderHead(){
  $('#strip').hidden=curTab!=='day'&&curTab!=='week';
  $('#progressFill').style.width=`${Math.round(Math.max(0,Math.min(100,i/N()*100)))}%`;
  applyStripToggle();
+ renderOverview();
  const nd=$('#nudge');
  const remaining=N()-i;
  if(remaining<=7&&remaining>0){
@@ -1501,6 +1555,7 @@ function updateTodayProgress(d){
  const progress=$('#todayProgress');if(!progress)return;
  const due=dueMeasurementIds(curDate),extra=MEASUREMENT_IDS.filter(id=>!due.includes(id));
  progress.textContent=todayProgressText(d,due);
+ renderOverview();
  const launch=$('#morningCheckLaunch');if(launch)launch.hidden=!due.some(id=>!measurementComplete(id,d));
  const summary=$('#todayExtraSummary');if(summary)summary.innerHTML=extraSummaryText(d,extra);
 }
@@ -1587,6 +1642,7 @@ function renderDay(){
  }else{
   h+=`<div class="panel"><h2>Morgens, nüchtern</h2>${MEASUREMENT_IDS.map(id=>measurementInputHTML(id,d)).join('')}</div>`;
  }
+ if(curDate===today())h+=`<div id="dayPlanSlot">${dayPlanHTML()}</div>`;
  const medHTML=meds.length?`<div class="panel"><h2>Medikamente</h2>${meds.map(m=>{const v=(d.meds||{})[m.id];return `<div class="row"><div class="lbl"><b>${esc(m.name)}</b><small>${esc(medDoseOnDate(m,curDate))}${m.category?' · '+esc(m.category):''}</small></div><div class="seg" role="group" aria-label="${esc(m.name)}">${[['1','Genommen'],['0','Nicht genommen']].map(([k,l])=>{const on=(k==='1'&&v===true)||(k==='0'&&v===false);return `<button type="button" data-med="${m.id}" data-mv="${k}" class="${on?'on':''}" aria-pressed="${on}">${l}</button>`}).join('')}</div></div>`}).join('')}</div>`:'';
  h+=`${quick?medHTML:''}<div class="panel"><h2>Über den Tag</h2>
  ${numRow('c','Kohlenhydrate',`grob geschätzt, Limit ${carbGoalOnDate(curDate)} g`,'g',d,'numeric',plausMsg('c',d))}
@@ -1613,6 +1669,86 @@ function renderDay(){
  $('#v-day').innerHTML=h;
 }
 // Only a completed transfer changes S.days[date].c. Ingredient drafts stay in memory.
+/* ---------- today: meal plan, training and Mahlzeit from the other areas ---------- */
+// Meals and prices belong to essen-daten.js (key ketoEssen_v1). Gym and Mahlzeit are only read here.
+// Ticking a meal never changes a day value; only the button writes S.days[today].c.
+function readArea(key){try{const v=JSON.parse(localStorage.getItem(key));return plainObject(v)?v:null}catch(e){return null}}
+function gymStatus(){
+ const gym=readArea(GYM_KEY),sessions=Array.isArray(gym?.sessions)?gym.sessions.filter(s=>plainObject(s)&&typeof s.date==='string'&&!isNaN(new Date(s.date))):[];
+ const monday=addDays(today(),1-isoWeekday(today())),n=sessions.filter(s=>iso(new Date(s.date))>=monday).length;
+ if(plainObject(gym?.draft))return {value:'Läuft gerade',share:n/2,text:'Einheit läuft'};
+ const next=sessions.at(-1)?.type==='A'?'B':'A';
+ return {value:`${n} von 2`,note:`dann ${next}`,share:n/2,text:`${n} von 2 diese Woche, weiter mit ${next}`};
+}
+const MAHLZEIT_GOALS=[7,30,90,365]; // milestones of the Mahlzeit area
+function mahlzeitStatus(){
+ const m=readArea(MAHLZEIT_KEY);if(!m)return {value:'Mahlzeit',share:0,text:'Lust auf Fast Food?'};
+ const dates=[m.start,...(Array.isArray(m.relapses)?m.relapses:[])].filter(d=>typeof d==='string'&&validISODate(d)&&d<=today()).sort();
+ const n=dates.length?diffDays(dates.at(-1),today()):0;
+ return {value:n===1?'1 Tag':`${n} Tage`,share:n/(MAHLZEIT_GOALS.find(goal=>goal>n)||n),text:n===1?'1 Tag ohne':`${n} Tage ohne`};
+}
+const OVERVIEW_ICONS={
+ due:'<path d="M12 20.500C5 16 3 12.500 3 9a4.700 4.700 0 0 1 9-2 4.700 4.700 0 0 1 9 2c0 3.500-2 7-9 11.500z"/><path d="M6.500 11.500h3l1.500-2.500 2.200 4.500 1.300-2h3"/>',
+ plan:'<path d="M12 21v-9M12 12c0-4.500-3-7-8-7 0 5 3 7 8 7zM12 14c0-3.500 2.500-6 8-6 0 4.500-3 6-8 6z"/>',
+ gym:'<path d="M3 9.500v5M6.500 6.500v11M17.500 6.500v11M21 9.500v5M6.500 12h11"/>',
+ mahlzeit:'<path d="M4 10.500C4 7 7.500 5 12 5s8 2 8 5.500zM3.500 14h17M5 17.500h14a3 3 0 0 1-3 2.500H8a3 3 0 0 1-3-2.500z"/>'};
+// Orb and four rows at the top of today. Only counts what is already stored or ticked.
+function renderOverview(){
+ const box=$('#overview');if(!box)return;
+ box.hidden=curTab!=='day'||curDate!==today();if(box.hidden)return;
+ const d=S.days[today()]||{},i=diffDays(S.settings.start,today()),due=i>=0&&i<N()?dueMeasurementIds(today()):[];
+ const done=due.filter(id=>measurementComplete(id,d)).length;
+ const meals=window.KetoPlan?KetoPlan.dayPlan(today()).meals.length:0,eaten=window.KetoPlan?KetoPlan.eatenOn(today()).slots.length:0;
+ const gym=gymStatus(),mahlzeit=mahlzeitStatus(),rows=[];
+ if(due.length)rows.push({id:'due',href:'#todayDue',label:'Messungen',value:`${done} von ${due.length}`,share:done/due.length});
+ if(meals)rows.push({id:'plan',href:'#dayPlan',tone:'t-green',label:'Mahlzeiten',value:`${eaten} von ${meals}`,share:eaten/meals});
+ rows.push({id:'gym',href:'gym/index.html',tone:'t-peach',label:'Training',...gym},{id:'mahlzeit',href:'mahlzeit/index.html',tone:'t-rose',label:'Ohne Fast Food',...mahlzeit});
+ if(box.dataset.rows!==rows.map(r=>r.id).join()){
+  box.innerHTML=`<div class="orb"></div><div class="overview-rows">${rows.map(r=>`<a class="pr ${r.tone||''}" data-row="${r.id}" href="${r.href}"><i><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${OVERVIEW_ICONS[r.id]}</svg></i><span><small>${r.label}</small><b></b><em></em></span></a>`).join('')}</div>`;
+  box.dataset.rows=rows.map(r=>r.id).join();
+ }
+ rows.forEach(r=>{
+  const row=box.querySelector(`[data-row="${r.id}"]`);
+  row.style.setProperty('--p',`${Math.round(Math.min(1,r.share)*100)}%`);
+  row.setAttribute('aria-label',`${r.label}: ${r.text||r.value}`);
+  row.querySelector('b').textContent=r.value;row.querySelector('em').textContent=r.note||'';
+ });
+ const total=due.length+meals,ready=done+eaten,orb=box.querySelector('.orb');
+ orb.hidden=!window.Orb||!total;
+ if(!orb.hidden)Orb.show(orb,{share:ready/total,label:'Heute',value:`${Math.round(ready/total*100)} %`,text:`Heute ${ready} von ${total} erledigt, Messungen und Mahlzeiten zusammen`});
+}
+// The rows for this page scroll to their card; the address stays as it is.
+$('#overview').addEventListener('click',e=>{
+ const target=e.target.closest('a')?.getAttribute('href');if(!target?.startsWith('#'))return;
+ e.preventDefault();$(target)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+});
+function shopRowHTML(){
+ const t=KetoPlan.shopTotals(KetoPlan.load()),value=`${t.doneCount} von ${t.count} im Wagen`;
+ return `<a class="pr" href="essen/index.html#einkauf" style="--p:${Math.round(t.doneCount/t.count*100)}%"><i><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4h2.500l2.300 11h9.700L20 7.500H6.300"/><circle cx="9" cy="19" r="1.400"/><circle cx="16.500" cy="19" r="1.400"/></svg></i><span><small>Einkaufsliste</small><b>${value}</b></span></a>`;
+}
+function dayPlanHTML(){
+ if(!window.KetoPlan)return ''; // essen-daten.js missing: the diary keeps working on its own
+ const plan=KetoPlan.dayPlan(today()),eaten=KetoPlan.eatenOn(today()),current=S.days[today()]?.c;
+ const carbs=!plan.total||!eaten.slots.length?'':current===eaten.kh?`<p class="plan-note" id="planCarbs">${eaten.kh} g sind als Tageswert eingetragen.</p>`
+  :`<div class="btns"><button type="button" class="btn" id="planCarbs" data-plan-carbs="${eaten.kh}">${current==null?`${eaten.kh} g als Kohlenhydrate eintragen`:`Tageswert ${fmt(current)} g durch ${eaten.kh} g ersetzen`}</button></div>`;
+ return `<section class="panel day-plan" id="dayPlan" aria-labelledby="dayPlanHeading"><h2 id="dayPlanHeading">Heute auf dem Plan</h2>
+ <p class="sub">${plan.total?`Zusammen etwa ${plan.total} g Kohlenhydrate`:`Etwa ${plan.about} g Kohlenhydrate`}. Abhaken, was gegessen ist.</p>
+ <ul>${plan.meals.map(m=>`<li><label><input type="checkbox" data-meal="${m.slot}"${eaten.slots.includes(m.slot)?' checked':''}><span><small>${m.label}</small>${esc(m.name)}</span>${m.kh==null?'':`<em>${m.kh} g</em>`}</label></li>`).join('')}</ul>
+ ${carbs}
+ ${plan.evening.length?`<p class="plan-evening"><b>Heute Abend für morgen.</b> ${plan.evening.map(esc).join('. ')}.</p>`:''}
+ ${plan.prep?'<div class="btns"><a class="btn" href="essen/index.html#vorkochen">Vorkochen für die Woche</a></div>':''}
+ ${shopRowHTML()}</section>`;
+}
+function refreshDayPlan(){
+ renderOverview();
+ const slot=$('#dayPlanSlot');if(!slot)return;
+ const focused=slot.contains(document.activeElement)?document.activeElement.dataset.meal:null;
+ slot.innerHTML=dayPlanHTML();
+ if(focused)slot.querySelector(`[data-meal="${focused}"]`)?.focus();
+}
+window.addEventListener('storage',e=>{if(Object.values(AREAS).some(a=>a.key===e.key))refreshDayPlan()});
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshDayPlan()}); // back from another area
+
 let carbCalcRows=[],carbCalcNextId=0,carbCalcDate=null,carbCalcLauncher=null;
 let carbCalcPreviewCurrent=null,carbCalcTransferLock=false;
 const carbCalcDialog=$('#carbCalc');
@@ -1839,6 +1975,7 @@ const BP_READING_FIELDS=['sys1','dia1','sys2','dia2'];
 $('#v-day').addEventListener('change',e=>{
  const t=e.target;
  if(t.id==='dpick'){if(t.value){curDate=t.value;renderDay();renderHead()}return}
+ if(t.dataset.meal){if(!KetoPlan.toggleMeal(today(),t.dataset.meal))status('Speichern nicht möglich');refreshDayPlan();return}
  let n;
  if(t.dataset.f){
   n=num(t.value);if(t.value.trim()!==''&&n===null){
@@ -1859,6 +1996,7 @@ $('#v-day').addEventListener('change',e=>{
   else updateHint(t.dataset.f,d);
   updateAlertPanel(d);
   updateTodayProgress(d);
+  if(t.dataset.f==='c')refreshDayPlan();
  }
 });
 $('#v-day').addEventListener('focusout',e=>{
@@ -1887,6 +2025,10 @@ $('#v-day').addEventListener('click',e=>{
  if(b.id==='backupWarnExp'){doExportBackup();renderDay();renderHead();return}
  if(b.id==='backupWarnDismiss'){S.settings.backupWarnDismissed=today();save();renderDay();return}
  if(b.id==='carbCalcOpen'){carbCalcOpen(b);return}
+ if(b.dataset.planCarbs!=null){
+  const input=$('#f_c');input.value=b.dataset.planCarbs;
+  input.dispatchEvent(new Event('change',{bubbles:true}));return;
+ }
  if(b.dataset.nav!=null){const n=+b.dataset.nav;curDate=n===0?today():addDays(curDate,n);renderDay();renderHead();return}
  if(b.dataset.openWeek!=null){curWeek=+b.dataset.openWeek;show('week');return}
  if(b.dataset.openRecap!=null){const n=+b.dataset.openRecap;markRecapSeen(n);curWeek=n;show('week');$('#weekRecap')?.scrollIntoView({block:'start'});return}
@@ -2905,7 +3047,7 @@ function renderSet(){
  <div class="row"><label for="s_days"><b>Dauer</b><small>in Tagen</small></label><div class="inp" style="flex-wrap:wrap"><input id="s_days" data-s="days" inputmode="numeric" value="${st.days}" style="flex:1 1 60px"><span class="unit">Tage</span><button type="button" class="btn" data-extend="28" style="padding:5px 8px;font-size:.78rem;white-space:nowrap">+4 Wochen</button><button type="button" class="btn" data-extend="84" style="padding:5px 8px;font-size:.78rem;white-space:nowrap">+12 Wochen</button></div></div>
  <div class="row"><label for="s_carb"><b>Kohlenhydrat-Limit</b><small>wie mit dem Arzt abgesprochen</small></label><div class="inp"><input id="s_carb" data-s="carbGoal" inputmode="numeric" value="${st.carbGoal}"><span class="unit">g/Tag</span></div></div>
  <div class="row"><label for="s_carb_date"><b>Limit gilt ab</b></label><input id="s_carb_date" type="date" value="${today()}" min="${st.start}" max="${today()}"></div></div>
- <div id="setBackup" class="panel"><h2>Backup</h2><p class="sub">Die Daten liegen nur in diesem Browser. Sichere sie regelmäßig, und übertrage sie so auch zwischen Handy und Rechner.${st.lastBackup?` Letztes Backup: ${fd(st.lastBackup,{day:'numeric',month:'long'})}.`:''}</p>
+ <div id="setBackup" class="panel"><h2>Backup</h2><p class="sub">Die Daten liegen nur in diesem Browser. Sichere sie regelmäßig, und übertrage sie so auch zwischen Handy und Rechner. Das Backup enthält auch Essen, Gym und Mahlzeit.${st.lastBackup?` Letztes Backup: ${fd(st.lastBackup,{day:'numeric',month:'long'})}.`:''}</p>
  <p class="sub" id="storageLine">${storageStatusLine()}</p>
  <div class="btns"><button type="button" class="btn primary" id="exp">Backup speichern</button><button type="button" class="btn" id="imp">Backup laden</button><button type="button" class="btn" id="csv">Tageswerte als CSV</button></div>${recoveryLine}${corruptLine}</div>
  <div id="setMeds" class="panel scroll med-settings"><h2>Medikamente</h2><p class="sub">Einmal definieren, im Tagesprotokoll täglich abhaken. Bei Wiederaufnahme nach einem Stopp einen neuen Eintrag hinzufügen.</p><table class="labtbl medtbl"><thead><tr><th>Name</th><th>Dosis</th><th>Kategorie</th><th></th><th></th></tr></thead><tbody>
@@ -2933,7 +3075,7 @@ function renderSet(){
  <div id="setRound" class="panel"><details class="fold" ${foldAttr('setRound')}><summary><h2>Neuer Durchgang</h2></summary><p class="sub">Archiviert den aktuellen Zeitraum vollständig (Tageswerte, Wochenwerte, Labor, Dosisänderungen) und beginnt heute neu. Laufende Medikamente werden unverändert übernommen.</p>
  <div class="btns"><button type="button" class="btn primary" id="newRound">Neuen Durchgang starten</button></div></details></div>
  ${S.archive.length?`<div class="panel"><h2>Frühere Durchgänge</h2><p class="sub">Nur der Bericht lässt sich aus einem früheren Durchgang erneut drucken.</p>${archiveRows}</div>`:''}
- <div id="setReset" class="panel"><details class="fold" ${foldAttr('setReset')}><summary><h2>Alles löschen</h2></summary><p class="sub">Entfernt alle Einträge aus diesem Browser.</p><div class="btns"><button type="button" class="btn danger" id="reset">Alle Daten löschen</button></div></details></div>
+ <div id="setReset" class="panel"><details class="fold" ${foldAttr('setReset')}><summary><h2>Alles löschen</h2></summary><p class="sub">Entfernt alle Einträge des Protokolls aus diesem Browser. Essen, Gym und Mahlzeit bleiben erhalten.</p><div class="btns"><button type="button" class="btn danger" id="reset">Alle Daten löschen</button></div></details></div>
  <p class="sub" style="text-align:center">Keto-Protokoll v${VERSION}</p>`;
 }
 /* Device-only view preferences (which sections are open). No health data; not part of backups. */
@@ -3179,11 +3321,15 @@ function readRecovery(){
   const wrapper=JSON.parse(raw);
   if(!plainObject(wrapper)||typeof wrapper.createdAt!=='string'||!Number.isFinite(Date.parse(wrapper.createdAt)))return null;
   const result=prepareBackup(wrapper.data);
-  return result.prepared?{createdAt:wrapper.createdAt,prepared:result.prepared}:null;
+  return result.prepared?{createdAt:wrapper.createdAt,prepared:result.prepared,areas:plainObject(wrapper.bereiche)?wrapper.bereiche:{}}:null;
  }catch(e){return null}
 }
-function createRecovery(){
- try{localStorage.setItem(RECOVERY_KEY,JSON.stringify({createdAt:new Date().toISOString(),data:S}));return true}
+// `bereiche` holds the stored text of each area the backup will replace, or null where there was none.
+function createRecovery(areas={}){
+ try{
+  const before=Object.fromEntries(Object.keys(areas).map(id=>[id,localStorage.getItem(AREAS[id].key)]));
+  localStorage.setItem(RECOVERY_KEY,JSON.stringify({createdAt:new Date().toISOString(),data:S,bereiche:before}));return true;
+ }
  catch(e){return false}
 }
 function replaceLiveState(prepared,failureMessage){
@@ -3202,6 +3348,7 @@ function restoreRecovery(){
  if(!recovery){status('Keine gültige Sicherheitskopie gefunden');renderSet();return}
  if(!confirm('Vorherige Daten wiederherstellen? Die aktuellen Browserdaten werden ersetzt.'))return;
  if(!replaceLiveState(recovery.prepared,'Wiederherstellen fehlgeschlagen – aktuelle Daten bleiben erhalten'))return;
+ if(!restoreAreas(recovery.areas)){renderAll();status('Protokoll wiederhergestellt, Essen, Gym oder Mahlzeit nicht vollständig');return}
  let removed=true;
  try{localStorage.removeItem(RECOVERY_KEY)}catch(e){removed=false}
  renderAll();
@@ -3212,12 +3359,12 @@ function deleteRecovery(){
  try{localStorage.removeItem(RECOVERY_KEY);renderSet();status('Sicherheitskopie gelöscht')}
  catch(e){status('Sicherheitskopie konnte nicht gelöscht werden')}
 }
-function importSummary(data,version){
+function importSummary(data,version,{areas,skipped}={areas:{},skipped:[]}){
  const name=typeof data.settings.name==='string'&&data.settings.name.trim()?data.settings.name.trim():'ohne Name';
  const start=validISODate(data.settings.start)?data.settings.start:'nicht angegeben';
  const logged=Object.values(data.days).filter(day=>plainObject(day)&&Object.keys(day).length).length;
  const archived=Array.isArray(data.archive)?data.archive.length:0;
- return `Backup laden?\nName: ${name}\nStart: ${start}\nErfasste Tage: ${logged}\nArchivierte Durchgänge: ${archived}\nDatenversion: ${version}\n\nDie aktuellen Browserdaten werden ersetzt. Zuvor wird eine lokale Sicherheitskopie erstellt.`;
+ return `Backup laden?\nName: ${name}\nStart: ${start}\nErfasste Tage: ${logged}\nArchivierte Durchgänge: ${archived}\nDatenversion: ${version}${Object.keys(areas).length?`\nWeitere Bereiche: ${areaLabels(areas)}`:''}${skipped.length?`\nNicht lesbar, wird ausgelassen: ${skipped.join(', ')}`:''}\n\nDie aktuellen Browserdaten werden ersetzt. Zuvor wird eine lokale Sicherheitskopie erstellt.`;
 }
 $('#importFile').addEventListener('change',e=>{
  const input=e.target,file=input.files[0];
@@ -3226,15 +3373,18 @@ $('#importFile').addEventListener('change',e=>{
  reader.onload=()=>{try{
   let data;
   try{data=JSON.parse(reader.result)}catch(err){status('Datei ist kein gültiges JSON-Backup');return}
+  const other=backupAreas(plainObject(data)?data.bereiche:null);
+  if(plainObject(data))delete data.bereiche;
   const result=prepareBackup(data);
   if(result.error==='future'){status('Backup stammt aus einer neueren App-Version — bitte zuerst die App aktualisieren.');return}
   if(result.error==='migration'){status('Backup konnte nicht verarbeitet werden');return}
   if(result.error){status('Backup hat ein ungültiges Datenformat');return}
   const version=data.dataVersion??'nicht angegeben';
-  if(!confirm(importSummary(result.prepared,version)))return;
-  if(!createRecovery()){status('Sicherheitskopie konnte nicht erstellt werden – Backup nicht geladen');return}
+  if(!confirm(importSummary(result.prepared,version,other)))return;
+  if(!createRecovery(other.areas)){status('Sicherheitskopie konnte nicht erstellt werden – Backup nicht geladen');return}
   if(!replaceLiveState(result.prepared,'Backup konnte nicht gespeichert werden – aktuelle Daten bleiben erhalten'))return;
-  renderAll();status('Backup geladen');
+  const areasWritten=writeAreas(other.areas);
+  renderAll();status(areasWritten?'Backup geladen':'Protokoll geladen, Essen, Gym oder Mahlzeit nicht vollständig');
  }finally{input.value=''}};
  reader.onerror=()=>{status('Backup-Datei konnte nicht gelesen werden');input.value=''};
  reader.onabort=()=>{status('Backup-Laden abgebrochen');input.value=''};
