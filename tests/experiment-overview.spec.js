@@ -4,7 +4,7 @@ const { gotoApp, seed, blankState, today, addDays } = require('./helpers');
 async function openOverview(page, state) {
   await gotoApp(page);
   await seed(page, state);
-  await page.locator('nav button[data-tab="trend"]').click();
+  await page.locator('nav.bar [data-tab="trend"]').click();
 }
 const stateWithPeriod = (start, days, overrides = {}) => blankState({
   ...overrides, settings: { ...blankState().settings, ...overrides.settings, start, days },
@@ -159,15 +159,15 @@ test.describe('Experiment overview and data basis', () => {
       weeks: { 1: { waist: 84 } } }));
     const before = await page.evaluate(() => ({ live: JSON.stringify(S), stored: localStorage.getItem(KEY),
       recovery: localStorage.getItem(RECOVERY_KEY) }));
-    await page.locator('nav button[data-tab="trend"]').click();
+    await page.locator('nav.bar [data-tab="trend"]').click();
     await expect(page.locator('#experimentOverview')).toBeVisible();
     expect(await page.evaluate(() => ({ live: JSON.stringify(S), stored: localStorage.getItem(KEY),
       recovery: localStorage.getItem(RECOVERY_KEY) }))).toEqual(before);
   });
 
-  test('release and storage metadata remain synchronized at version 1.23.0', async ({ page }) => {
+  test('release and storage metadata remain synchronized at version 1.24.0', async ({ page }) => {
     await gotoApp(page);
     expect(await page.evaluate(() => ({ version: VERSION, schema: DATA_VERSION, key: KEY, recovery: RECOVERY_KEY })))
-      .toEqual({ version: '1.23.0', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
+      .toEqual({ version: '1.24.0', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
   });
 });

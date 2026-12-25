@@ -9,7 +9,7 @@ test.describe('Comparison chart (Verlauf)', () => {
     for (let i = 0; i < 15; i++) state.days[addDays(start, i)] = { c: i % 2 ? 70 : 30, k: i % 2 ? 0.4 : 1.2 };
     await seed(page, state);
 
-    await page.click('nav button[data-tab="trend"]');
+    await page.click('nav.bar [data-tab="trend"]');
     await page.waitForTimeout(100);
 
     await expect(page.locator('#cmpA')).toHaveValue('c');
@@ -26,7 +26,7 @@ test.describe('Comparison chart (Verlauf)', () => {
     for (let i = 0; i < 15; i++) state.days[addDays(start, i)] = { c: 40 }; // no 'stress' ever logged
     await seed(page, state);
 
-    await page.click('nav button[data-tab="trend"]');
+    await page.click('nav.bar [data-tab="trend"]');
     await page.waitForTimeout(100);
     await page.selectOption('#cmpB', 'stress');
     await page.waitForTimeout(100);
@@ -43,7 +43,7 @@ test.describe('Comparison chart (Verlauf)', () => {
     state.weeks[1] = { rhr: 64 };
     await seed(page, state);
 
-    await page.click('nav button[data-tab="trend"]');
+    await page.click('nav.bar [data-tab="trend"]');
     await page.waitForTimeout(100);
 
     await page.evaluate(() => { window.__marker = document.querySelector('#v-trend .panel'); window.__marker.dataset.probe = 'unchanged'; });

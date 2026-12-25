@@ -1,4 +1,4 @@
-/* Gemeinsames Aussehen aller Bereiche: Schrift, Farben, Umschalter, Kugel und Verweiszeilen.
+/* Gemeinsames Aussehen aller Bereiche: Schrift, Farben, untere Leiste, Reiter, Kugel und Verweiszeilen.
    Jede Seite bindet diese Datei vor ihrem eigenen <style> ein. */
 @font-face{font-family:Inter;src:url(fonts/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:light dark;
@@ -18,14 +18,36 @@
  --peach:#40301F;--float:0 10px 30px rgba(0,0,0,.45);
  --orb-pill:rgba(14,22,28,.72);--orb-text:#D3F3F4;--orb-rest:.26}
 
-/* Kopf jeder Seite: Umschalter, Titel und Kugel */
-.top{box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 8px) 20px 8px}
+/* Kopf jeder Seite: Titel, Kugel und was als Nächstes ansteht */
+.top{box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 8px) 20px 0}
+.top h1{margin:6px 0 10px;color:var(--text);font:650 1.9rem/1.15 var(--font);letter-spacing:-.025em}
+@media (max-width:540px){.top h1{font-size:1.45rem}}
 
-.areas{display:flex;gap:22px;box-sizing:border-box;width:100%;margin:0 0 14px;font-family:var(--font)}
-.areas a{min-height:44px;display:flex;align-items:center;color:var(--muted);font-size:15px;font-weight:450;line-height:1.2;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.areas a[aria-current="page"]{color:var(--text);font-weight:650}
-.areas a:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
-@media (max-width:360px){.areas{gap:16px}.areas a{font-size:14.5px}}
+.hero{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,13fr);align-items:center;gap:18px;margin-top:4px;font-family:var(--font)}
+.hero[hidden]{display:none}
+.hero p{margin:4px 0 0;overflow-wrap:anywhere;color:var(--muted);font-size:.95rem;line-height:1.45}
+.hero b{display:block;font-size:1.25rem;font-weight:650;line-height:1.25;letter-spacing:-.015em;overflow-wrap:anywhere}
+
+/* Ansichten eines Bereichs: Textreiter unter dem Titel */
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;display:flex;gap:22px;box-sizing:border-box;margin:0 0 14px;border-bottom:1px solid var(--sep);background:var(--paper);font-family:var(--font)}
+.tabs[hidden]{display:none}
+.tabs button{min-height:44px;margin:0 0 -1px;padding:0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--muted);font:450 15px/1.2 var(--font);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tabs button[aria-selected="true"]{color:var(--text);font-weight:650;border-bottom-color:var(--ink)}
+.tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+@media (max-width:360px){.tabs{gap:16px}.tabs button{font-size:14.5px}}
+
+/* Untere Leiste, auf jeder Seite gleich (leiste.js) */
+.bar{position:fixed;z-index:10;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);box-sizing:border-box;max-width:520px;margin:0 auto;display:flex;gap:2px;padding:5px;border-radius:999px;background:var(--field);box-shadow:var(--float);font-family:var(--font)}
+.bar>a,.bar>button{flex:1 1 0;box-sizing:border-box;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0;padding:5px 2px;border:0;border-radius:999px;background:none;color:var(--muted);font:500 11px/1.2 var(--font);text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .2s,color .2s;-webkit-tap-highlight-color:transparent}
+.bar svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bar>a[aria-current="page"],.bar>button.on{background:var(--pill);color:var(--ink);font-weight:600}
+.bar a:focus-visible,.bar button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.bar-menu{position:absolute;right:0;bottom:calc(100% + 8px);box-sizing:border-box;min-width:214px;padding:6px;border-radius:24px;background:var(--field);box-shadow:var(--float)}
+.bar-menu[hidden]{display:none}
+.bar-menu a{display:flex;align-items:center;gap:12px;min-height:48px;box-sizing:border-box;padding:8px 14px;border-radius:18px;color:var(--text);font:500 16px/1.2 var(--font);text-decoration:none}
+.bar-menu a svg{color:var(--muted)}
+.bar-menu a[aria-current="page"]{background:var(--pill);color:var(--ink)}
+.bar-menu a[aria-current="page"] svg{color:var(--ink)}
 
 /* Kugel aus Lamellen: farbige Lamellen zeigen den Anteil, der heute erledigt ist (orb.js) */
 .orb[hidden]{display:none}
@@ -45,5 +67,5 @@
 .pr:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 @media (prefers-reduced-transparency:reduce){.orb-pill{background:var(--field);-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media (prefers-reduced-motion:reduce){.orb path{transition:none}}
-@media print{.areas,.orb{display:none}}
+@media (prefers-reduced-motion:reduce){.orb path,.bar>a,.bar>button{transition:none}}
+@media print{.bar,.tabs,.orb{display:none}}

@@ -9,7 +9,7 @@ const row = (page, id) => page.locator(`#experimentSummary [data-summary="${id}"
 async function openSummary(page, state) {
   await gotoApp(page);
   await seed(page, state);
-  await page.locator('nav button[data-tab="trend"]').click();
+  await page.locator('nav.bar [data-tab="trend"]').click();
 }
 
 test.describe('Experiment summary in Verlauf', () => {
@@ -173,7 +173,7 @@ test.describe('Experiment summary in Verlauf', () => {
     await page.evaluate(() => { window.__originalTalkingPoints = generateTalkingPoints;
       generateTalkingPoints = () => { throw new Error('Synthetic talking-point call'); }; });
     try {
-      await page.locator('nav button[data-tab="trend"]').click();
+      await page.locator('nav.bar [data-tab="trend"]').click();
       await expect(row(page, 'w')).toBeVisible();
       await expect(page.locator('#experimentSummary')).not.toContainText('Synthetic talking-point call');
     } finally {
@@ -208,7 +208,7 @@ test.describe('Experiment summary in Verlauf', () => {
     } }));
     const before = await page.evaluate(() => ({ live: JSON.stringify(S), key: localStorage.getItem(KEY),
       recovery: localStorage.getItem(RECOVERY_KEY), lastBackup: S.settings.lastBackup }));
-    await page.locator('nav button[data-tab="trend"]').click();
+    await page.locator('nav.bar [data-tab="trend"]').click();
     await expect(row(page, 'w')).toBeVisible();
     expect(await page.evaluate(() => ({ live: JSON.stringify(S), key: localStorage.getItem(KEY),
       recovery: localStorage.getItem(RECOVERY_KEY), lastBackup: S.settings.lastBackup }))).toEqual(before);
@@ -217,6 +217,6 @@ test.describe('Experiment summary in Verlauf', () => {
   test('release version and unchanged schema and keys are exposed', async ({ page }) => {
     await gotoApp(page);
     expect(await page.evaluate(() => ({ version: VERSION, schema: DATA_VERSION, key: KEY, recovery: RECOVERY_KEY })))
-      .toEqual({ version: '1.23.0', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
+      .toEqual({ version: '1.24.0', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
   });
 });

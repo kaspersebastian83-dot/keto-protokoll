@@ -43,14 +43,14 @@ test.describe('PWA / service worker', () => {
       expect(await page.evaluate(async () => !!(await caches.match('./index.html')))).toBe(true);
       const response = await page.reload({ waitUntil: 'load' });
       expect(response.fromServiceWorker()).toBe(true);
-      await expect(page.locator('h1')).toHaveText('Keto-Protokoll');
+      await expect(page.locator('h1')).toHaveText('Heute');
       return;
     }
 
     await context.setOffline(true);
     try {
       await page.reload({ waitUntil: 'load' });
-      await expect(page.locator('h1')).toHaveText('Keto-Protokoll');
+      await expect(page.locator('h1')).toHaveText('Heute');
     } finally {
       await context.setOffline(false);
     }

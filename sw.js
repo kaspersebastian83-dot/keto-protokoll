@@ -2,7 +2,7 @@
 //
 // Keep CACHE_NAME's version synchronized with index.html, package.json, and
 // package-lock.json so each release replaces the old service-worker cache.
-const CACHE_NAME = 'keto-protokoll-v1.23.0';
+const CACHE_NAME = 'keto-protokoll-v1.24.0';
 
 const PRECACHE_URLS = [
   './index.html',
@@ -11,6 +11,7 @@ const PRECACHE_URLS = [
   './icon-512.png',
   './bereiche.css',
   './fonts/inter-latin.woff2',
+  './leiste.js',
   './orb.js',
   './sync-merge.js',
   './sync.js',

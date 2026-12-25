@@ -53,10 +53,14 @@ async function gotoApp(page, { defaultView = false } = {}) {
   await page.goto('/index.html');
 }
 
-// Labor, Drucken and Einstellungen sit behind "Mehr" in the tab bar.
+// The bar at the bottom holds Heute and Verlauf; Woche and Labor are tabs of Verlauf,
+// Drucken and Einstellungen sit behind "Mehr".
 async function openTab(page, tab, action = 'click') {
-  if (['lab', 'print', 'set'].includes(tab)) await page.locator('#moreBtn')[action]();
-  await page.locator(`nav button[data-tab="${tab}"]`)[action]();
+  if (['print', 'set'].includes(tab)) await page.locator('#moreBtn')[action]();
+  if (['week', 'lab'].includes(tab)) {
+    if (await page.locator('#subtabs').isHidden()) await page.locator('nav.bar [data-tab="trend"]')[action]();
+    await page.locator(`#subtabs [data-tab="${tab}"]`)[action]();
+  } else await page.locator(`nav.bar [data-tab="${tab}"]`)[action]();
 }
 
 // Seeds localStorage with `state` and reloads so the app's in-memory S picks

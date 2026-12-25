@@ -81,7 +81,7 @@ test.describe('Weekly check-in on Today', () => {
       recovery: localStorage.getItem(RECOVERY_KEY), stored: localStorage.getItem(KEY),
     }));
     await page.getByRole('button', { name: 'Wochen-Check-in öffnen' }).click();
-    await expect(page.locator('nav button[data-tab="week"]')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#subtabs [data-tab="week"]')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#v-week')).toBeVisible();
     await expect(page.locator('#wsel')).toHaveValue('1');
     await expect(page.locator('#w_waist')).toHaveValue('84');
@@ -123,7 +123,7 @@ test.describe('Weekly check-in on Today', () => {
     await page.getByRole('button', { name: 'Wochen-Check-in öffnen' }).click();
     for (const [field, value] of Object.entries(fullWeek)) await page.locator(`#w_${field}`).fill(String(value));
     await page.locator('#w_note').focus();
-    await page.locator('nav button[data-tab="day"]').click();
+    await page.locator('nav.bar [data-tab="day"]').click();
     await expect(page.locator(card)).toHaveCount(0);
     expect(await page.evaluate(() => weeklyCheckinComplete(1))).toBe(true);
     expect(await page.evaluate(() => S.weeks[1].note)).toBeUndefined();
@@ -135,13 +135,13 @@ test.describe('Weekly check-in on Today', () => {
     await page.locator('#w_waist').fill('84');
     await page.locator('#w_sleep').fill('7');
     await page.locator('#w_note').focus();
-    await page.locator('nav button[data-tab="day"]').click();
+    await page.locator('nav.bar [data-tab="day"]').click();
     await expect(page.locator(card)).toContainText('2 von 5 Wochenwerten erfasst');
   });
 
-  test('release and storage metadata stay unchanged apart from version 1.23.0', async ({ page }) => {
+  test('release and storage metadata stay unchanged apart from version 1.24.0', async ({ page }) => {
     await openOnTrackingDay(page, 7);
     expect(await page.evaluate(() => ({ version: VERSION, schema: DATA_VERSION, key: KEY, recovery: RECOVERY_KEY })))
-      .toEqual({ version: '1.23.0', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
+      .toEqual({ version: '1.24.0', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
   });
 });

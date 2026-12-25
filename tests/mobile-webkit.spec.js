@@ -8,7 +8,7 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     await gotoApp(page);
     await seed(page, blankState());
     await expect(page.locator('#v-day')).toBeVisible();
-    await expect(page.locator('nav button[data-tab="day"]')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('nav.bar [data-tab="day"]')).toHaveAttribute('aria-current', 'page');
 
     await page.locator('#f_w').tap();
     await page.locator('#f_w').fill('82');
@@ -205,7 +205,7 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     }
     expect((await page.locator('#setMeds [data-mk="name"]').boundingBox()).width).toBeGreaterThan(250);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
-    await page.locator('nav button[data-tab="day"]').tap();
+    await page.locator('nav.bar [data-tab="day"]').tap();
     await expect(page.locator('#strip')).toBeVisible();
   });
 
@@ -253,7 +253,7 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     const target = addDays(start, 2);
     await page.locator(`#strip button[data-date="${target}"]`).tap();
     await expect(page.locator('#dpick')).toHaveValue(target);
-    await page.locator('nav button[data-tab="trend"]').tap();
+    await page.locator('nav.bar [data-tab="trend"]').tap();
     await expect(toggle).toBeHidden();
     await expect(page.locator('#strip')).toBeHidden();
     await page.reload();
@@ -296,27 +296,23 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   });
 
-  test('the glass lens sits behind the selected tab and follows it', async ({ page }) => {
+  test('the bar marks the open part and every entry is large enough to tap', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState());
-    const lens = page.locator('#navLens');
-    const matches = async (tab) => {
-      const button = tab === 'set' ? '#moreBtn' : `nav button[data-tab="${tab}"]`; // Einstellungen sits behind "Mehr"
-      const a = await lens.boundingBox(), b = await page.locator(button).boundingBox();
-      return Math.abs(a.x - b.x) <= 1.5 && Math.abs(a.width - b.width) <= 1.5;
-    };
-    await expect(lens).toHaveClass(/\bon\b/);
-    await expect.poll(() => matches('day')).toBe(true);
-    await page.locator('nav button[data-tab="trend"]').tap();
-    await expect.poll(() => matches('trend')).toBe(true);
+    const current = page.locator('nav.bar>[aria-current="page"],nav.bar>button.on');
+    await expect(current).toHaveText('Heute');
+    await page.locator('nav.bar [data-tab="trend"]').tap();
+    await expect(current).toHaveText('Verlauf');
     await openTab(page, 'set', 'tap');
-    await expect.poll(() => matches('set')).toBe(true);
-    // Decoration only: not announced, never in the way of taps, tabs unchanged.
-    await expect(lens).toHaveAttribute('aria-hidden', 'true');
-    expect(await lens.evaluate(node => getComputedStyle(node).pointerEvents)).toBe('none');
-    await expect(page.locator('nav [role="tab"]')).toHaveCount(6);
-    await page.setViewportSize({ width: 360, height: 780 });
-    await expect.poll(() => matches('set')).toBe(true);
+    await expect(current).toHaveText('Mehr');
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 780 });
+      for (const box of await page.locator('nav.bar>a,nav.bar>button').evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()))) {
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.width).toBeGreaterThanOrEqual(44);
+      }
+      expect(await page.locator('nav.bar>a,nav.bar>button').evaluateAll(els => els.every(el => el.scrollWidth <= el.clientWidth))).toBe(true); // no label is cut off
+    }
   });
 
   test('goal settings and the milestone card fit the phone', async ({ page }) => {
@@ -466,7 +462,7 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
   test('Week number rows sit beside their label and fields and navigation stay touchable', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState());
-    await page.locator('nav button[data-tab="week"]').tap();
+    await openTab(page, 'week', 'tap');
     const row = page.locator('#v-week .row').first();
     const label = await row.locator('label').boundingBox();
     const control = await row.locator('.inp').boundingBox();
@@ -494,7 +490,7 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
   test('experiment overview and data-basis rows fit after charts and before comparison', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState({ days: { [today()]: { w: 80, c: 30, k: 1 } } }));
-    await page.locator('nav button[data-tab="trend"]').tap();
+    await page.locator('nav.bar [data-tab="trend"]').tap();
     await expect(page.locator('#experimentOverview')).toBeVisible();
     await expect(page.locator('#dataBasis')).toBeVisible();
     const width = page.viewportSize().width;
@@ -525,7 +521,7 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
       [addDays(start, offset), { sys: 130 - i * 2, dia: 82 - i, w: 82 - i }]));
     await gotoApp(page);
     await seed(page, blankState({ settings: { ...blankState().settings, start, days: 28 }, days }));
-    await page.locator('nav button[data-tab="trend"]').tap();
+    await page.locator('nav.bar [data-tab="trend"]').tap();
     const summary = page.locator('#experimentSummary');
     await expect(summary).toBeVisible();
     await expect(summary.locator('[data-summary="sys"]')).toBeVisible();
@@ -560,7 +556,7 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     await gotoApp(page);
     await seed(page, blankState({ settings: { ...blankState().settings, start, days: 35 }, days,
       archive: [{ label: `Archiv-${'A'.repeat(160)}`, archivedAt: addDays(start, 20), data: archive }] }));
-    await page.locator('nav button[data-tab="trend"]').tap();
+    await page.locator('nav.bar [data-tab="trend"]').tap();
     const panel = page.locator('#historicalComparison');
     await expect(panel).toBeVisible();
     await expect(panel.locator('#historicalArchive')).toBeVisible();
@@ -611,7 +607,7 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     await seed(page, blankState({ settings: { ...blankState().settings, start, days: 28, meds }, days,
       weeks: { 1: { rhr: 60, waist: 90 }, 2: { rhr: 61, waist: 89 } },
       doseChanges: [{ date: change, medId: 'syntheticMed', oldDose: '5 mg', newDose: '10 mg' }] }));
-    await page.locator('nav button[data-tab="trend"]').tap();
+    await page.locator('nav.bar [data-tab="trend"]').tap();
     const figures = page.locator('#v-trend .fixed-charts figure');
     await expect(figures).toHaveCount(7);
     await expect(page.locator('.fixed-charts > h2')).toBeVisible();
