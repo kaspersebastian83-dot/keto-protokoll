@@ -399,6 +399,16 @@ The 1–5 buttons for Energie and Hunger are replaced by a draggable bar (`role=
 - On Heute, four rows next to the orb replace the Gym and Mahlzeit links in the plan card.
 - The dark confirmation and red "Befund" screens in Mahlzeit keep their own look on purpose. Both print outputs keep their old fonts and colours.
 
+#### Calmer screens (1.22.0) — COMPLETE
+
+- The user found the app overwhelming, so every screen shows less at once. Nothing was removed: each function is one tap further in. Keep it that way when adding features: a new section starts closed and shows one short status.
+- Heute shows the orb, the Morgen-Check button and one line per section (Messungen, Mahlzeiten, Medikamente, Über den Tag, Fortschritt) with its count. Opening a section closes the others; "Alles aufklappen" keeps them all open (`ui.dayAll`, device only). Seit Start, Etappenziele, the commitment, the weekly recap card, Training and Mahlzeit are in Fortschritt, which names news in its status.
+- Agreed-limit alerts, unreadable data and the backup reminder are never folded away.
+- The tab bar has Heute, Woche, Verlauf and Mehr (Labor, Drucken, Einstellungen). The day line in the header opens the day grid and the date picker.
+- Verlauf lists the charts with their change and opens the weight chart; all sections in Einstellungen start closed. The choice is kept per device.
+- Essen, Gym: later days, storage notes, prices, past sessions and the exercises that are not next start closed. Prices in the shopping list appear on request; the total stays once a price is known.
+- Boxes, tints and shadows are gone; sections are divided by a hairline. Only the tab bar floats.
+
 ### Later possibilities
 
 Uncommitted possibilities include an evidence/library refresh, onboarding/help improvements, import/convenience features, continued mobile refinement, and optional deeper statistical analysis only after explicit statistical and medical design review.

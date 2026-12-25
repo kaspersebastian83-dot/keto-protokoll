@@ -49,8 +49,8 @@ it silently, no PWA install prompt and no offline support in that case.
 
 ## Structure
 
-- `bereiche.css` – the shared look of every page: font, colours for light and dark, area switcher, orb and pill rows
-- `orb.js` – draws the ribbed orb that shows progress at the top of each area
+- `bereiche.css` – the shared look of every page: font, colours for light and dark, area switcher, orb and link rows
+- `orb.js` – draws the ribbed orb that shows progress on Heute, in the week plan, in Gym and in Mahlzeit
 - `fonts/` – Inter, served locally (SIL Open Font License, `fonts/OFL.txt`)
 - `index.html` – the protocol (HTML, CSS, vanilla JS)
 - `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` – PWA install + offline support

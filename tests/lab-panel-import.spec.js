@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs/promises');
-const { gotoApp, seed, blankState, today } = require('./helpers');
+const { gotoApp, seed, blankState, today, openTab } = require('./helpers');
 
 const date = '2026-09-01';
 const row = (name, value, unit = 'U/l', range = '') => [name, value, unit, range].join('\t');
@@ -8,7 +8,7 @@ const row = (name, value, unit = 'U/l', range = '') => [name, value, unit, range
 async function openImporter(page, state = blankState()) {
   await gotoApp(page);
   await seed(page, state);
-  await page.locator('nav button[data-tab="lab"]').click();
+  await openTab(page, 'lab');
   await page.locator('#labImportOpen').click();
   await expect(page.locator('#labImport')).toBeVisible();
 }
@@ -240,13 +240,13 @@ test.describe('Laboratory baseline panel import', () => {
     const before = await page.evaluate(() => JSON.stringify(S) + localStorage.getItem(KEY));
     expect(before).not.toContain(JSON.stringify(raw));
     await apply(page);
-    await page.locator('nav button[data-tab="set"]').click();
+    await openTab(page, 'set');
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#exp').click()]);
     const exported = await fs.readFile(await download.path(), 'utf8');
     expect(exported).not.toContain(JSON.stringify(raw));
     expect(JSON.parse(exported).labs[0].base).toBe('12,4');
     await seed(page, blankState());
-    await page.locator('nav button[data-tab="set"]').click();
+    await openTab(page, 'set');
     page.once('dialog', dialog => dialog.accept());
     await page.setInputFiles('#importFile', { name: 'synthetic-backup.json', mimeType: 'application/json', buffer: Buffer.from(exported) });
     await expect.poll(() => page.evaluate(() => S.labs[0]?.base)).toBe('12,4');
@@ -262,7 +262,7 @@ test.describe('Laboratory baseline panel import', () => {
     const before = await page.evaluate(() => ({ report: reportHTML(), sheet: sheetHTML(1, true), version: VERSION, dataVersion: DATA_VERSION, keys: [KEY, RECOVERY_KEY] }));
     expect(before.report).toContain('Synthetic parameter');
     expect(before.sheet).not.toContain('Synthetic parameter');
-    expect(before.version).toBe('1.21.0');
+    expect(before.version).toBe('1.22.0');
     expect(before.dataVersion).toBe(7);
     expect(before.keys).toEqual(['ketoProtokoll_v1', 'ketoProtokoll_recovery_v1']);
     await page.evaluate(() => startNewRound());

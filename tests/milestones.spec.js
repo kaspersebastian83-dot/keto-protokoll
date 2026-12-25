@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { gotoApp, seed, blankState, today, addDays } = require('./helpers');
+const { gotoApp, seed, blankState, today, addDays, openTab } = require('./helpers');
 
 // Synthetic values only. Weights are given per day, oldest first, ending today.
 function round(values, goal) {
@@ -79,7 +79,7 @@ test.describe('Milestones on Heute, in the morning check and in the report', () 
     await expect(card.locator('.ms-next')).toContainText('Nächste Etappe: 90 kg');
     await expect(card).toContainText('2 von 4 Etappen');
     await expect(card.locator('.ms-done')).toContainText('94 kg am');
-    const tops = await page.evaluate(() => ['#todayTrends', '#milestones', '#todayDue'].map(s => document.querySelector(s).getBoundingClientRect().top));
+    const tops = await page.evaluate(() => ['#todayDue', '#todayTrends', '#milestones'].map(s => document.querySelector(s).getBoundingClientRect().top));
     expect(tops[0]).toBeLessThan(tops[1]);
     expect(tops[1]).toBeLessThan(tops[2]);
     expect(await page.evaluate(() => reportHTML())).toContain('Persönliches Ziel: 88 kg, Etappen à 2 kg: 2 von 4 erreicht');
@@ -97,13 +97,14 @@ test.describe('Milestones on Heute, in the morning check and in the report', () 
     await expect(page.locator('#mcTitle')).toHaveText('Etappe erreicht: 94 kg');
     await page.click('#mcNext');
     await expect(page.locator('#milestones .ms-hit')).toHaveText('Etappe erreicht: 94 kg');
+    await expect(page.locator('#dayMore .fold-hint')).toHaveText('Etappe erreicht'); // seen while the section is closed
   });
 
   test('the goal is set, changed and removed in Settings; without a goal nothing is shown', async ({ page }) => {
     await gotoApp(page);
     await seed(page, round([95.4, 95.2, 95.3], null));
     await expect(page.locator('#milestones')).toHaveCount(0);
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     await expect(page.locator('#setGoal .fold-hint')).toHaveText('keins');
     await page.fill('#s_goal', '10');
     await page.locator('#s_goal').blur();
@@ -119,7 +120,7 @@ test.describe('Milestones on Heute, in the morning check and in the report', () 
     expect(JSON.parse(await page.evaluate(() => localStorage.getItem('ketoProtokoll_v1'))).settings.goal).toEqual({ weight: 85.5, step: 2.5 });
     await page.click('nav button[data-tab="day"]');
     await expect(page.locator('#milestones .ms-tick')).toHaveCount(5); // 95 · 92,5 · 90 · 87,5 · 85,5
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     await page.click('#goalClear');
     expect(await page.evaluate(() => S.settings.goal)).toBeNull();
     await page.click('nav button[data-tab="day"]');
@@ -129,7 +130,7 @@ test.describe('Milestones on Heute, in the morning check and in the report', () 
   test('default view: the goal section starts folded', async ({ page }) => {
     await gotoApp(page, { defaultView: true });
     await seed(page, blankState());
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     await expect(page.locator('#setGoal details')).not.toHaveAttribute('open', '');
     await expect(page.locator('#s_goal')).toBeHidden();
   });

@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { gotoApp, seed, blankState, today, addDays } = require('./helpers');
+const { gotoApp, seed, blankState, today, addDays, openTab } = require('./helpers');
 
 // Synthetic values only.
 function finishedRound() {
@@ -44,7 +44,7 @@ test.describe('Report view in the app', () => {
   test('shows the full report on screen, keeps the questions, and returns focus on close', async ({ page }) => {
     await gotoApp(page);
     await seed(page, finishedRound());
-    await page.click('nav button[data-tab="print"]');
+    await openTab(page, 'print');
     await page.fill('#pq', 'Synthetische Frage?');
     await page.click('#viewReport');
     const view = page.locator('#reportView');
@@ -64,7 +64,7 @@ test.describe('Report view in the app', () => {
     await gotoApp(page);
     await seed(page, finishedRound());
     await page.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
-    await page.click('nav button[data-tab="print"]');
+    await openTab(page, 'print');
     await page.click('#viewReport');
     await page.click('#reportViewPrint');
     await expect(page.locator('#reportView')).toBeHidden();
@@ -78,7 +78,7 @@ test.describe('Report view in the app', () => {
     const page = await context.newPage();
     await gotoApp(page);
     await seed(page, finishedRound());
-    await page.click('nav button[data-tab="print"]');
+    await openTab(page, 'print');
     await page.click('#viewReport');
     const report = page.locator('#reportViewPage .report');
     expect(await report.evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgb(255, 255, 255)');

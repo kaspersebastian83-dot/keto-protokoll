@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { gotoApp, seed, blankState, today, addDays } = require('./helpers');
+const { gotoApp, seed, blankState, today, addDays, openTab } = require('./helpers');
 
 const ids = ['w', 'g', 'k', 'bp', 'p'];
 const allDaily = () => Object.fromEntries(ids.map(id => [id, { mode: 'daily', weekdays: [] }]));
@@ -10,7 +10,7 @@ const scheduleState = (schedule, overrides = {}) => blankState({
 async function openSettings(page, state = blankState()) {
   await gotoApp(page);
   await seed(page, state);
-  await page.click('nav button[data-tab="set"]');
+  await openTab(page, 'set');
 }
 async function importFile(page, data) {
   await page.setInputFiles('#importFile', {
@@ -151,7 +151,7 @@ test.describe('Measurement schedule foundation', () => {
       days: S.days, lastBackup: S.settings.lastBackup, recovery: localStorage.getItem(RECOVERY_KEY) })))
       .toEqual({ entry: expected, stored: expected, days: state.days, lastBackup: '2026-09-01', recovery: null });
     await page.reload();
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     await expect(page.locator('#ms_w')).toHaveValue('weekdays');
     expect(await page.evaluate(() => S.settings.measurementSchedule.w)).toEqual(expected);
   });
@@ -165,7 +165,7 @@ test.describe('Measurement schedule foundation', () => {
     const both = [first, other].sort((a, b) => a - b);
     expect(await page.evaluate(() => S.settings.measurementSchedule.g.weekdays)).toEqual(both);
     await page.reload();
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     expect(await page.evaluate(() => S.settings.measurementSchedule.g.weekdays)).toEqual(both);
     await page.locator(`[data-ms-id="g"][data-ms-day="${other}"]`).click();
     expect(await page.evaluate(() => S.settings.measurementSchedule.g.weekdays)).toEqual([first]);

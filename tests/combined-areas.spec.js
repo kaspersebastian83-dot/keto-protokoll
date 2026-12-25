@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
-const { gotoApp, blankState, seed, today, addDays } = require('./helpers');
+const { gotoApp, blankState, seed, today, addDays, openTab } = require('./helpers');
 
 const THURSDAY = new Date(2026, 0, 8, 9, 0);
 const SUNDAY = new Date(2026, 0, 11, 9, 0);
@@ -94,31 +94,31 @@ test('the overview counts measurements and meals and follows every change', asyn
   await gotoApp(page);
   await seed(page, blankState({ settings: { start: '2026-01-01' } }));
   const orb = page.locator('#overview .orb'), lit = orb.locator('path.on');
-  const total = Number((await page.locator('[data-row="due"] b').textContent()).split(' von ')[1]) + 4;
+  const total = Number((await page.locator('[data-hint="due"]').textContent()).split(' von ')[1]) + 4;
   await expect(orb).toHaveAttribute('aria-label', new RegExp(`^Heute 0 von ${total} erledigt`));
   await expect(lit).toHaveCount(0);
   await page.locator('#dayPlan input').first().check();
-  await expect(page.locator('[data-row="plan"]')).toContainText('1 von 4');
+  await expect(page.locator('[data-hint="plan"]')).toHaveText('1 von 4');
   await page.locator('#f_w').fill('88');
   await page.locator('#f_w').blur();
-  await expect(page.locator('[data-row="due"]')).toContainText('1 von');
+  await expect(page.locator('[data-hint="due"]')).toContainText('1 von');
   await expect(orb).toHaveAttribute('aria-label', new RegExp(`^Heute 2 von ${total} erledigt`));
   expect(await lit.count()).toBeGreaterThan(0);
-  await page.locator('[data-row="plan"]').click();
-  await expect(page.locator('#dayPlan')).toBeInViewport();
-  expect(new URL(page.url()).hash).toBe('');
+  await expect(page.locator('[data-hint="diary"]')).toHaveText('0 von 4');
+  await page.locator('[data-plan="y"]').click();
+  await expect(page.locator('[data-hint="diary"]')).toHaveText('1 von 4');
 });
 
-test('the orb in the other areas follows prep steps, shopping and gym sets', async ({ page }) => {
+test('the orb in the other areas follows meals and gym sets', async ({ page }) => {
+  await page.clock.setFixedTime(THURSDAY);
   const orb = page.locator('.orb');
-  await page.goto('/essen/index.html#vorkochen');
-  await page.locator('[data-prep="0"]').check();
-  await expect(orb).toHaveAttribute('aria-label', '1 von 10 Schritten erledigt');
-  await page.goto('/essen/index.html#einkauf');
-  await page.locator('[data-item="eier"]').check();
-  await expect(orb).toHaveAttribute('aria-label', '1 von 27 Artikeln im Wagen');
-  await page.goto('/essen/index.html#rezepte');
-  await expect(orb).toBeHidden();
+  await page.goto('/essen/index.html');
+  await page.locator('[data-meal]').first().check();
+  await expect(orb).toHaveAttribute('aria-label', '1 von 4 Mahlzeiten gegessen');
+  for (const tab of ['vorkochen', 'rezepte', 'einkauf']) {
+    await page.goto('/essen/index.html#' + tab);
+    await expect(orb).toBeHidden();
+  }
   await page.goto('/gym/index.html');
   await expect(orb).toHaveAttribute('aria-label', 'This week: 0 of 2');
   await page.getByRole('button', { name: /Start Session A/ }).click();
@@ -161,6 +161,10 @@ test.describe('Einkauf', () => {
   test('adds up prices in the cart, names missing prices and shows the budget', async ({ page }) => {
     await page.goto('/essen/index.html#einkauf');
     const sum = page.locator('#summary');
+    await expect(sum).toContainText('0 von 27 im Wagen');
+    await expect(sum.locator('.big')).toBeHidden();
+    await expect(page.locator('[data-price="eier"]')).toBeHidden(); // a plain checklist until prices are wanted
+    await page.getByRole('button', { name: 'Preise eintragen' }).click();
     await expect(sum).toContainText('Noch keine Preise eingetragen');
     const price = async (id, v) => { await page.locator(`[data-price="${id}"]`).fill(v); await page.locator(`[data-price="${id}"]`).blur(); };
     await price('eier', '2,49'); await price('feta', '0.1'); await price('skyr', '0,2');
@@ -168,22 +172,29 @@ test.describe('Einkauf', () => {
     await expect(sum.locator('.big')).toHaveText('2,79 €');
     await expect(sum).toContainText('ohne 1 Artikel ohne Preis');
     await expect(sum).toContainText('24 Preise fehlen');
+    await page.locator('[data-fold="budget"] summary').click();
     await page.locator('#budget').fill('2,50'); await page.locator('#budget').blur();
     await expect(sum).toContainText('0,29 € über dem Budget');
     await price('eier', 'abc');
     await expect(page.locator('[data-price="eier"]')).toHaveAttribute('aria-invalid', 'true');
     expect((await stored(page, 'ketoEssen_v1')).shop.prices.eier).toBe(249);
+    await page.getByRole('button', { name: 'Preise ausblenden' }).click();
+    await expect(page.locator('[data-price="eier"]')).toBeHidden();
+    await expect(sum.locator('.big')).toHaveText('2,79 €'); // the running total stays
+    await expect(page.locator('#budget')).toBeVisible();
   });
 
   test('own items are escaped and removable; a new trip keeps prices and own items', async ({ page }) => {
     await page.goto('/essen/index.html#einkauf');
     await page.locator('#addItem input').fill('<img src=x onerror=alert(1)>');
     await page.locator('#addItem button').click();
+    await page.getByRole('button', { name: 'Preise eintragen' }).click();
     const own = page.locator('li:has([data-remove])');
     await expect(own).toContainText('<img src=x');
     await own.locator('[data-price]').fill('1,50'); await own.locator('[data-price]').blur();
     await own.locator('[data-item]').check();
     page.once('dialog', d => d.accept());
+    await page.locator('[data-fold="budget"] summary').click();
     await page.locator('#shopReset').click();
     await expect(page.locator('#summary .big')).toHaveText('0,00 €');
     await expect(own.locator('[data-price]')).toHaveValue('1,50');
@@ -205,7 +216,7 @@ test.describe('Backup with all areas', () => {
   test('round trip restores Essen, Gym and Mahlzeit, keeps a running gym session, and can be undone', async ({ page }) => {
     await gotoApp(page);
     await put(page, 'gymlog.v1', GYM); await put(page, 'mahlzeit.v1', MAHLZEIT); await put(page, 'ketoEssen_v1', ESSEN);
-    await page.locator('nav [data-tab="set"]').click();
+    await openTab(page, 'set');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#exp').click()]);
     const backup = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
     expect(backup.bereiche).toEqual({ essen: ESSEN, gym: GYM, mahlzeit: MAHLZEIT });
@@ -245,7 +256,7 @@ test.describe('Backup with all areas', () => {
     await importFile(page, { ...blankState(), bereiche: { gym: GYM, mahlzeit: MAHLZEIT } });
     await expect.poll(async () => (await stored(page, 'mahlzeit.v1'))?.saves).toBe(2);
     await put(page, 'ketoEssen_v1', ESSEN);
-    await page.locator('nav [data-tab="set"]').click();
+    await openTab(page, 'set');
     page.once('dialog', d => d.accept());
     await page.locator('#restoreRecovery').click();
     await expect.poll(() => stored(page, 'mahlzeit.v1')).toBeNull();
@@ -256,7 +267,7 @@ test.describe('Backup with all areas', () => {
   test('deleting all protocol data keeps the other areas', async ({ page }) => {
     await gotoApp(page);
     await put(page, 'gymlog.v1', GYM);
-    await page.locator('nav [data-tab="set"]').click();
+    await openTab(page, 'set');
     page.once('dialog', d => d.accept());
     await page.locator('#reset').click();
     expect(await stored(page, 'gymlog.v1')).toEqual(GYM);
@@ -306,12 +317,100 @@ test('a gym session and a Mahlzeit decision logged in the combined app show up o
   await page.getByRole('button', { name: /Start Session A/ }).click();
   await page.locator('[data-act="tick"]').first().click();
   await page.goto('/index.html');
+  await page.locator('#dayMore summary').first().click();
   await expect(page.getByRole('link', { name: 'Training: Einheit läuft', exact: true })).toBeVisible();
   await page.goto('/gym/index.html');
   await page.getByRole('button', { name: 'Finish session' }).click();
   await page.goto('/index.html');
+  await page.locator('#dayMore summary').first().click();
   await expect(page.getByRole('link', { name: 'Training: 1 von 2 diese Woche, weiter mit B', exact: true })).toBeVisible();
   await put(page, 'mahlzeit.v1', { ...MAHLZEIT, start: addDays(today(), -3), relapses: [today()] });
   await page.reload();
+  await page.locator('#dayMore summary').first().click();
   await expect(page.getByRole('link', { name: 'Ohne Fast Food: 0 Tage ohne', exact: true })).toBeVisible();
+});
+
+test.describe('Calm default view', () => {
+  test('Heute starts with closed sections and opens one at a time', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await gotoApp(page, { defaultView: true });
+    await seed(page, blankState({ settings: { ...blankState().settings, start: addDays(today(), -3), lastBackup: today(), meds: [{ id: 'm1', name: 'Testmed A', dose: '10 mg', category: 'Medikament' }] } }));
+    const sections = page.locator('#v-day details[data-day]'), open = page.locator('#v-day details[data-day][open]');
+    await expect(sections.locator('h2')).toHaveText(['Messungen', 'Mahlzeiten', 'Medikamente', 'Über den Tag', 'Fortschritt']);
+    await expect(open).toHaveCount(0);
+    await expect(page.locator('#morningCheckOpen')).toBeInViewport();
+    await expect(page.locator('#f_c')).toBeHidden();
+    await expect(page.locator('#dpick')).toBeHidden();
+    await expect(page.locator('[data-hint="meds"]')).toHaveText('0 von 1');
+
+    await page.locator('#todayDue summary').first().click();
+    await expect(page.locator('#f_w')).toBeVisible();
+    const diary = page.locator('details[data-day="diary"]>summary');
+    await diary.click();
+    await expect(open).toHaveCount(1);
+    await expect(page.locator('#f_c')).toBeVisible();
+    await expect(diary).toBeInViewport(); // the long section above closed at the same moment
+    await page.locator('[data-plan="y"]').click(); // redrawing keeps the section open
+    await expect(page.locator('#f_c')).toBeVisible();
+    await expect(page.locator('[data-hint="diary"]')).toHaveText('1 von 4');
+
+    await page.locator('#dayAll').click();
+    await expect(open).toHaveCount(5);
+    await page.reload();
+    await expect(open).toHaveCount(5); // the choice is kept on this device
+    await page.locator('#dayAll').click();
+    await expect(open).toHaveCount(0);
+    expect(await page.evaluate(() => JSON.stringify(S).includes('dayAll'))).toBe(false);
+  });
+
+  test('alerts and the missing backup stay visible while everything else is closed', async ({ page }) => {
+    await gotoApp(page, { defaultView: true });
+    const settings = { ...blankState().settings, start: addDays(today(), -10) };
+    settings.alerts = { ...settings.alerts, gMax: 150, action: 'Praxis anrufen' };
+    settings.alertHistory = [{ date: null, value: settings.alerts }];
+    const days = Object.fromEntries([...Array(10)].map((_, i) => [addDays(today(), -i), { w: 80, g: i ? 90 : 190 }]));
+    await seed(page, blankState({ settings, days }));
+    await expect(page.locator('#v-day .warnpanel').first()).toContainText('Praxis anrufen');
+    await expect(page.locator('#backupWarn')).toBeVisible();
+    await expect(page.locator('#v-day details[data-day][open]')).toHaveCount(0);
+    await page.locator('#backupWarnDismiss').click();
+    await expect(page.locator('#backupWarn')).toHaveCount(0);
+    await expect(page.locator('[data-hint="plan"]')).toHaveText(/^0 von \d$/); // redrawing keeps the status of each section
+  });
+
+  test('Verlauf opens with the weight chart, Einstellungen with closed sections; the choice is kept', async ({ page }) => {
+    await gotoApp(page, { defaultView: true });
+    await seed(page, blankState());
+    await openTab(page, 'trend');
+    await expect(page.locator('#v-trend details.fold[open]')).toHaveCount(1);
+    await expect(page.locator('[data-fold="chart-w"]')).toHaveAttribute('open', '');
+    await page.locator('[data-fold="chart-k"]>summary').click();
+    await openTab(page, 'set');
+    await expect(page.locator('#v-set details.fold[open]')).toHaveCount(0);
+    await page.reload();
+    await openTab(page, 'trend');
+    await expect(page.locator('[data-fold="chart-k"] figure')).toBeVisible();
+  });
+
+  test('the header reminder opens the backup section', async ({ page }) => {
+    await gotoApp(page, { defaultView: true });
+    await seed(page, blankState({ settings: { ...blankState().settings, start: addDays(today(), -20), lastBackup: addDays(today(), -8) }, days: Object.fromEntries([1, 2, 3, 4, 5].map(n => [addDays(today(), -n), { w: 80 }])) }));
+    await page.locator('#nudge button').click();
+    await expect(page.locator('#exp')).toBeInViewport();
+  });
+
+  test('a gym session shows one exercise at a time and moves on when it is done', async ({ page }) => {
+    await page.goto('/gym/index.html');
+    await page.getByRole('button', { name: 'Start Session B instead' }).click();
+    const open = page.locator('details[data-exc][open]');
+    await expect(open).toHaveAttribute('data-exc', 'legpress');
+    for (let i = 0; i < 3; i++) await page.locator(`#set-legpress-${i} .chk`).click();
+    await expect(open).toHaveCount(1);
+    await expect(open).toHaveAttribute('data-exc', 'ohp');
+    await expect(page.locator('[data-exc="legpress"] summary')).toContainText('3 of 3');
+    await page.locator('[data-exc="lat"] summary').click(); // any other machine can come first
+    await expect(open).toHaveAttribute('data-exc', 'lat');
+    await page.locator('#set-lat-0 .chk').click();
+    await expect(open).toHaveAttribute('data-exc', 'lat');
+  });
 });

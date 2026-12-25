@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16191E" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#111418" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="../bereiche.css">
@@ -16,8 +16,8 @@
 :root{--panel:var(--field)}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--text);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px 120px}
-.top{margin:0 -16px 16px}
+.wrap{max-width:680px;margin:0 auto;padding:0 20px 120px}
+.top{margin:0 -20px 4px}
 .hero{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,13fr);align-items:center;gap:18px;margin-top:4px}
 .hero[hidden]{display:none}
 .hero p{margin:0;overflow-wrap:anywhere}
@@ -29,7 +29,8 @@ h2{font-size:1.15rem;font-weight:650;margin:0 0 4px;letter-spacing:-.015em;line-
 h3{font-size:.95rem;font-weight:650;margin:14px 0 2px}
 p{margin:4px 0;overflow-wrap:anywhere}
 .sub{color:var(--muted);font-size:.9rem}
-.panel{background:var(--panel);border-radius:28px;padding:18px;margin-bottom:12px}
+.panel{padding:18px 0;border-bottom:1px solid var(--sep)}
+#view>.panel:last-child{border-bottom:0}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .head .g{color:var(--muted);font-size:.9rem;white-space:nowrap}
 button,input{font:inherit;color:inherit}
@@ -41,9 +42,10 @@ button{cursor:pointer}
 .rows{list-style:none;margin:6px 0 0;padding:0}
 .rows>li{display:flex;align-items:center;gap:12px;min-height:52px;padding:4px 0;border-bottom:1px solid var(--sep)}
 .rows>li:last-child{border-bottom:0}
-.meals{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px}
-.meals>li{display:flex;align-items:center;gap:12px;min-height:58px;padding:4px 18px 4px 14px;border-radius:29px;background:var(--inset);transition:background-color .3s}
-.meals>li:has(:checked){background:var(--green)}
+.meals{list-style:none;margin:6px 0 0;padding:0}
+.meals>li{display:flex;align-items:center;gap:12px;min-height:58px;padding:4px 0;border-bottom:1px solid var(--sep)}
+.meals>li:last-child{border-bottom:0}
+.meals>li:has(:checked) .link{color:var(--muted)}
 .meals .link{width:100%}
 .check{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:44px;cursor:pointer}
 .check input{appearance:none;-webkit-appearance:none;width:28px;height:28px;flex:none;margin:0;border:1.5px solid var(--muted);border-radius:50%;background:var(--field);display:grid;place-items:center;cursor:pointer}
@@ -56,9 +58,9 @@ button{cursor:pointer}
 .meal{flex:1;min-width:0}
 .link{border:0;background:none;padding:0;text-align:left;font-weight:550;color:var(--text);min-height:44px;line-height:1.3}
 .link small{font-weight:400}
-.link span{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.link span{text-decoration:none}
 .kh{color:var(--muted);font-size:.9rem;white-space:nowrap}
-.evening{margin-top:12px;padding:14px 16px;border-radius:22px;background:var(--note);color:var(--muted)}
+.evening{margin-top:16px;color:var(--muted);font-size:.95rem}
 .evening b{color:var(--text);font-weight:600}
 .evening .btn{margin-top:8px}
 .evening ul{margin:2px 0 0;padding-left:18px}
@@ -70,13 +72,21 @@ button{cursor:pointer}
 .day-row dd{margin:0;overflow-wrap:anywhere}
 .steps{counter-reset:step}
 .steps .name::before{counter-increment:step;content:counter(step) ". ";font-weight:600}
-details.recipe>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-details.recipe>summary::-webkit-details-marker{display:none}
-details.recipe>summary h2{margin:0}
+details.fold>summary,details.recipe>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.fold>summary::-webkit-details-marker,details.recipe>summary::-webkit-details-marker{display:none}
+details.fold>summary h2,details.recipe>summary h2{flex:1;margin:0}
+details.fold>summary::after,details.recipe>summary::after{content:"";width:8px;height:8px;margin-right:4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;flex:none}
+details.fold[open]>summary::after,details.recipe[open]>summary::after{transform:rotate(225deg)}
+details.panel{padding:6px 0}
+details.panel[open]{padding-bottom:18px}
 details.recipe ul{margin:4px 0 10px;padding-left:20px}
 details.recipe{scroll-margin-top:12px}
-.sumbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:4;box-shadow:var(--float)}
-.sumbar .big{font-size:1.5rem;font-weight:700;color:var(--orb-text);line-height:1.2;letter-spacing:-.02em;margin:0}
+.sumbar{position:sticky;top:0;z-index:4;padding:calc(env(safe-area-inset-top,0px) + 10px) 0 12px;background:var(--paper)}
+.sumbar p{margin:0}
+#view:not(.prices) .price:not(.budget){display:none}
+.sumbar .count,.sumbar .big{font-size:1.15rem;font-weight:650;line-height:1.3;letter-spacing:-.015em}
+.sumbar[data-money="false"] .big,.sumbar[data-money="false"] .money{display:none}
+.link-btn{min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-size:.95rem}
 .over{color:var(--s2);font-weight:600}
 .price{display:flex;align-items:center;gap:4px;flex:none;color:var(--muted)}
 .price input,.field{min-height:44px;background:var(--inset);border:1px solid var(--soft);border-radius:14px;padding:8px 10px;color:var(--text);min-width:0}
@@ -85,7 +95,7 @@ details.recipe{scroll-margin-top:12px}
 .x{flex:none;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:1.1rem;margin-right:-10px}
 form.add{display:flex;gap:8px;margin-top:10px}
 form.add .field{flex:1}
-.tabs{position:fixed;z-index:5;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);max-width:520px;margin:0 auto;display:flex;gap:2px;padding:5px;border-radius:999px;background:var(--field);box-shadow:var(--float)}
+.tabs{position:fixed;z-index:5;left:20px;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);max-width:520px;margin:0 auto;display:flex;gap:2px;padding:5px;border-radius:999px;background:var(--field);box-shadow:var(--float)}
 .tabs button{flex:1;min-width:0;min-height:48px;border:0;background:none;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.72rem;font-weight:500;line-height:1.2;color:var(--muted)}
 .tabs button[aria-selected="true"]{background:var(--pill);color:var(--ink);font-weight:600}
 .tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -125,21 +135,13 @@ function status(text){const el=$('#status');el.textContent=text;el.classList.add
 function change(fn){const ok=K.update(fn);if(!ok)status('Speichern nicht möglich');return ok}
 function khText(plan){return plan.total!=null?`${plan.total} g KH`:`etwa ${plan.about} g KH`}
 
-// Orb and one line at the top: how far the day, the prep or the shopping is. Recipes have no progress.
+// Orb and one line at the top of the week. The other tabs are lists and count for themselves.
 function renderHero(){
- const hero=$('#hero'),state=K.load();let orb=null,text='';
+ const hero=$('#hero');let orb=null,text='';
  if(tab==='woche'){
   const plan=K.dayPlan(renderedDate),eaten=K.eatenOn(renderedDate),n=eaten.slots.length,m=plan.meals.length;
   orb={share:n/m,label:'Gegessen',value:`${n} von ${m}`,text:`${n} von ${m} Mahlzeiten gegessen`};
-  text=plan.total!=null?`<b>${eaten.kh} von ${plan.total} g</b><p>Kohlenhydrate vom Plan sind heute gegessen.</p>`:`<b>Etwa ${plan.about} g</b><p>Kohlenhydrate sind heute vorgesehen.</p>`;
- }else if(tab==='vorkochen'){
-  const n=state.prep.length,m=K.PREP.length;
-  orb={share:n/m,label:'Erledigt',value:`${Math.round(n/m*100)} %`,text:`${n} von ${m} Schritten erledigt`};
-  text=n===m?'<b>Alles vorgekocht</b><p>Die Portionen reichen von Montag bis Samstag.</p>':'<b>Rund 2 Stunden</b><p>Danach ist das meiste für Montag bis Samstag fertig.</p>';
- }else if(tab==='einkauf'){
-  const t=K.shopTotals(state),open=t.count-t.doneCount;
-  orb={share:t.doneCount/t.count,label:'Im Wagen',value:`${Math.round(t.doneCount/t.count*100)} %`,text:`${t.doneCount} von ${t.count} Artikeln im Wagen`};
-  text=open?`<b>Noch ${open} Artikel</b><p>Für eine Person, Montag bis Samstag.</p>`:'<b>Alles im Wagen</b><p>Der Einkauf für Montag bis Samstag ist komplett.</p>';
+  text=plan.total!=null?`<b>${eaten.kh} von ${plan.total} g</b><p>Kohlenhydrate heute</p>`:`<b>Etwa ${plan.about} g</b><p>Kohlenhydrate heute</p>`;
  }
  hero.hidden=!orb;if(!orb)return;
  $('#heroText').innerHTML=text;
@@ -157,16 +159,17 @@ function renderWeek(){
  ${plan.evening.length?`<div class="evening"><b>Heute Abend für morgen</b><ul>${plan.evening.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
  ${plan.prep?'<div class="evening"><b>Heute ist Vorkochtag</b><p>Rund 2 Stunden für Montag bis Samstag.</p><button type="button" class="btn" data-goto="vorkochen">Zu den Schritten</button></div>':''}
  </section>
- <section class="panel"><h2>Die nächsten Tage</h2>${next}</section>
- <p class="sub">Noch hungrig? Lieber mehr Gemüse, ein Ei, etwas Olivenöl oder Nüsse als etwas Stärkehaltiges. Kohlenhydrate sind geschätzte Netto-Werte.</p>`;
+ <details class="panel fold" data-fold="next"><summary><h2>Die nächsten Tage</h2></summary>${next}</details>
+ <details class="panel fold" data-fold="tips"><summary><h2>Noch hungrig?</h2></summary><p class="sub">Lieber mehr Gemüse, ein Ei, etwas Olivenöl oder Nüsse als etwas Stärkehaltiges. Kohlenhydrate sind geschätzte Netto-Werte.</p></details>`;
 }
 function renderPrep(){
  const done=K.load().prep;
- return `<section class="panel"><div class="head"><h2>Schritte</h2><span class="g" id="prepCount">${done.length} von ${K.PREP.length}</span></div><p class="sub">Danach sind fertig: ${K.PREP_RESULT}</p>
+ return `<section class="panel"><div class="head"><h2>Schritte</h2><span class="g" id="prepCount">${done.length} von ${K.PREP.length}</span></div><p class="sub">Rund 2 Stunden für Montag bis Samstag.</p>
  <ul class="rows steps">${K.PREP.map((s,i)=>`<li><label class="check"><input type="checkbox" data-prep="${i}"${done.includes(i)?' checked':''}><span class="name">${esc(s)}</span></label></li>`).join('')}</ul>
  <div class="btns"><button type="button" class="btn" id="prepReset">Haken entfernen</button></div></section>
- ${K.STORAGE.map(s=>`<section class="panel"><h2>${s.where}</h2>${s.items.map(([k,v])=>`<h3>${k}</h3><p>${esc(v)}</p>`).join('')}</section>`).join('')}
- <p class="sub">Gekochtes hält 3 Tage im Kühlschrank. Gefrorene Portionen am Abend vorher in den Kühlschrank legen, der Wochenplan erinnert daran.</p>`;
+ <details class="panel fold" data-fold="result"><summary><h2>Was danach fertig ist</h2></summary><p>${K.PREP_RESULT}</p></details>
+ ${K.STORAGE.map((s,i)=>`<details class="panel fold" data-fold="storage${i}"><summary><h2>${s.where}</h2></summary>${s.items.map(([k,v])=>`<h3>${k}</h3><p>${esc(v)}</p>`).join('')}</details>`).join('')}
+ <p class="sub" style="margin-top:14px">Gekochtes hält 3 Tage im Kühlschrank. Gefrorene Portionen am Abend vorher in den Kühlschrank legen, der Wochenplan erinnert daran.</p>`;
 }
 function renderRecipes(){
  return K.RECIPES.map(r=>`<details class="panel recipe" id="r-${r.id}"><summary><h2>${esc(r.name)}</h2><span class="kh">${r.kh} g KH</span></summary><p class="sub">${esc(r.yield)}, Kohlenhydrate je Portion geschätzt</p><ul>${r.ingredients.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>${r.steps?`<p>${esc(r.steps)}</p>`:''}</details>`).join('');
@@ -175,27 +178,34 @@ function summaryHTML(state){
  const t=K.shopTotals(state);
  const money=t.leftCents==null?'':t.leftCents>=0?`<p>Noch ${K.formatCents(t.leftCents)} vom Budget</p>`:`<p class="over">${K.formatCents(-t.leftCents)} über dem Budget</p>`;
  const all=t.missing===0?`Ganze Liste: ${K.formatCents(t.knownCents)}`:t.missing===t.count?'Noch keine Preise eingetragen':`Bekannte Kosten der Liste: ${K.formatCents(t.knownCents)}, ${t.missing===1?'1 Preis fehlt':t.missing+' Preise fehlen'}`;
- return `<div class="head"><h2>Im Wagen</h2><span class="g">${t.doneCount} von ${t.count}</span></div><p class="big">${K.formatCents(t.cartCents)}</p>${t.cartMissing?`<p class="sub">ohne ${t.cartMissing===1?'1 Artikel':t.cartMissing+' Artikel'} ohne Preis</p>`:''}${money}<p class="sub">${all}</p>`;
+ return `<div class="head"><p class="count">${t.doneCount} von ${t.count} im Wagen</p><span class="big">${K.formatCents(t.cartCents)}</span></div>${t.cartMissing?`<p class="sub">ohne ${t.cartMissing===1?'1 Artikel':t.cartMissing+' Artikel'} ohne Preis</p>`:''}<div class="money">${money}<p class="sub">${all}</p></div>`;
 }
 function itemHTML(item,state){
  const {done,prices}=state.shop;
  return `<li><label class="check"><input type="checkbox" data-item="${item.id}"${done.includes(item.id)?' checked':''}><span class="name">${esc(item.name)}${item.amount?`<small>${esc(item.amount)}</small>`:''}</span></label><span class="price"><input inputmode="decimal" autocomplete="off" data-price="${item.id}" value="${K.centsInput(prices[item.id])}" placeholder="–" aria-label="Preis für ${esc(item.name)} in Euro"><span aria-hidden="true">€</span></span>${item.own?`<button type="button" class="x" data-remove="${item.id}" aria-label="${esc(item.name)} entfernen">✕</button>`:''}</li>`;
 }
+// The price fields stay hidden until asked for. Totals show as soon as one price or a budget is known.
+let prices=false;
+const showMoney=state=>prices||state.shop.budget!=null||Object.keys(state.shop.prices).length>0;
 function renderShop(){
  const state=K.load(),items=K.shopItems(state);
- return `<section class="panel sumbar" id="summary" aria-live="polite">${summaryHTML(state)}</section>
- <p class="sub" style="margin-bottom:14px">Trag den Preis für die angegebene Menge ein, er bleibt für den nächsten Einkauf gespeichert.</p>
+ return `<section class="sumbar" id="summary" aria-live="polite" data-money="${showMoney(state)}">${summaryHTML(state)}</section>
+ <button type="button" class="link-btn" id="pricesBtn" aria-pressed="${prices}">${prices?'Preise ausblenden':'Preise eintragen'}</button>
+ <p class="sub price-help"${prices?'':' hidden'}>Trag den Preis für die angegebene Menge ein, er bleibt für den nächsten Einkauf gespeichert.</p>
  ${K.SHOP.map(g=>`<section class="panel"><h2>${g.group}</h2><ul class="rows">${items.filter(i=>i.group===g.group).map(i=>itemHTML(i,state)).join('')}</ul></section>`).join('')}
  <section class="panel"><h2>Eigene Artikel</h2>${state.shop.own.length?`<ul class="rows">${items.filter(i=>i.own).map(i=>itemHTML(i,state)).join('')}</ul>`:''}
  <form class="add" id="addItem"><input class="field" name="name" maxlength="${K.MAX_NAME}" autocomplete="off" placeholder="z. B. Kaffee" aria-label="Artikel hinzufügen"><button class="btn">Hinzufügen</button></form></section>
- <section class="panel"><h2>Zu Hause prüfen</h2><p>${K.AT_HOME.join(', ')}</p></section>
- <section class="panel"><h2>Budget und neuer Einkauf</h2><div class="rows"><label class="head" style="align-items:center;margin-top:8px"><span>Budget für diesen Einkauf</span><span class="price"><input inputmode="decimal" autocomplete="off" id="budget" value="${K.centsInput(state.shop.budget)}" placeholder="–"><span aria-hidden="true">€</span></span></label></div>
- <div class="btns"><button type="button" class="btn" id="shopReset">Neuer Einkauf</button></div><p class="sub">Entfernt alle Haken. Preise, eigene Artikel und Budget bleiben.</p></section>`;
+ <details class="panel fold" data-fold="home"><summary><h2>Zu Hause prüfen</h2></summary><p>${K.AT_HOME.join(', ')}</p></details>
+ <details class="panel fold" data-fold="budget"><summary><h2>Budget und neuer Einkauf</h2></summary><div class="rows"><label class="head" style="align-items:center;margin-top:8px"><span>Budget für diesen Einkauf</span><span class="price budget"><input inputmode="decimal" autocomplete="off" id="budget" value="${K.centsInput(state.shop.budget)}" placeholder="–"><span aria-hidden="true">€</span></span></label></div>
+ <div class="btns"><button type="button" class="btn" id="shopReset">Neuer Einkauf</button></div><p class="sub">Entfernt alle Haken. Preise, eigene Artikel und Budget bleiben.</p></details>`;
 }
 function render(){
  $('#title').textContent=TABS[tab][0];
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
+ const open=[...document.querySelectorAll('#view details[open][data-fold]')].map(d=>d.dataset.fold);
  $('#view').innerHTML=TABS[tab][1]();
+ $('#view').classList.toggle('prices',prices);
+ open.forEach(id=>{const d=$(`#view [data-fold="${id}"]`);if(d)d.open=true}); // re-rendering keeps opened sections open
  renderHero();
 }
 // The tab lives in the address (#einkauf), so links from the Protokoll and the back button work.
@@ -203,7 +213,7 @@ function route(){const [name,recipe]=decodeURIComponent(location.hash.slice(1)).
  const el=tab==='rezepte'&&K.RECIPES.some(r=>r.id===recipe)?document.getElementById('r-'+recipe):null;
  if(el){el.open=true;el.scrollIntoView({block:'start'})}else window.scrollTo(0,0)}
 const go=hash=>{if(location.hash==='#'+hash)route();else location.hash=hash};
-function refreshSummary(){$('#summary').innerHTML=summaryHTML(K.load());renderHero()}
+function refreshSummary(){const state=K.load();$('#summary').innerHTML=summaryHTML(state);$('#summary').dataset.money=showMoney(state)}
 function toggle(list,value,on){const i=list.indexOf(value);if(on&&i<0)list.push(value);if(!on&&i>=0)list.splice(i,1)}
 
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab)});
@@ -211,6 +221,7 @@ $('#view').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.recipe)go('rezepte/'+b.dataset.recipe);
  else if(b.dataset.goto)go(b.dataset.goto);
+ else if(b.id==='pricesBtn'){prices=!prices;render();$('#pricesBtn').focus()}
  else if(b.id==='prepReset'){if(change(s=>{s.prep=[]}))render()}
  else if(b.id==='shopReset'){if(confirm('Alle Haken der Einkaufsliste entfernen?')&&change(s=>{s.shop.done=[]})){render();window.scrollTo(0,0)}}
  else if(b.dataset.remove){if(change(s=>{s.shop.own=s.shop.own.filter(i=>i.id!==b.dataset.remove)}))render()}
@@ -224,7 +235,6 @@ $('#view').addEventListener('change',e=>{
  }else if(t.dataset.prep){
   if(!change(s=>toggle(s.prep,+t.dataset.prep,t.checked)))t.checked=!t.checked;
   $('#prepCount').textContent=`${K.load().prep.length} von ${K.PREP.length}`;
-  renderHero();
  }else if(t.dataset.item){
   if(!change(s=>toggle(s.shop.done,t.dataset.item,t.checked)))t.checked=!t.checked;
   refreshSummary();

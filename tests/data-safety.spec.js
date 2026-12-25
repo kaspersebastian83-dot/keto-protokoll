@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { gotoApp, seed, blankState, today, addDays } = require('./helpers');
+const { gotoApp, seed, blankState, today, addDays, openTab } = require('./helpers');
 
 // >=5 logged days is the threshold that gates the backup nudge/warning at all.
 function sixLoggedDays() {
@@ -15,7 +15,7 @@ test.describe('Persistent storage status (Part A)', () => {
     await seed(page, blankState());
     // checkStorage() resolves async at startup; wait for it rather than racing it.
     await page.waitForFunction(() => storageStatus !== null);
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
 
     const text = await page.locator('#storageLine').textContent();
     expect([
@@ -177,7 +177,7 @@ test.describe('Single migration path (Part C)', () => {
     await seed(page, blankState({
       settings: { name: 'Current', start: today(), days: 90, carbGoal: 50, questions: '', lastBackup: null, meds: [] },
     }));
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
 
     const newerBackup = JSON.stringify({
       dataVersion: 999,
@@ -196,7 +196,7 @@ test.describe('Single migration path (Part C)', () => {
     await seed(page, blankState({
       settings: { name: 'Current', start: today(), days: 90, carbGoal: 50, questions: '', lastBackup: null, meds: [] },
     }));
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
 
     const sameVersionBackup = JSON.stringify(blankState({
       settings: { ...blankState().settings, name: 'Imported Patient' },

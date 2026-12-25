@@ -18,7 +18,7 @@ async function openToday(page, state = blankState()) {
 test.describe('Quick Today entry', () => {
   test('all-daily Today shows five due inputs and an empty neutral count', async ({ page }) => {
     await openToday(page);
-    await expect(page.locator('#todayDue h2')).toHaveText('Heute vorgesehen');
+    await expect(page.locator('#todayDue h2')).toHaveText('Messungen');
     await expect(page.locator('#todayProgress')).toHaveText('Vorgesehene Messungen: 0 von 5 erfasst');
     await expect(page.locator('#todayProgress')).toHaveAttribute('aria-live', 'polite');
     for (const field of fields) await expect(page.locator(`#todayDue ${field}`)).toBeVisible();
@@ -30,7 +30,7 @@ test.describe('Quick Today entry', () => {
     await expect(page.locator('#todayProgress')).toContainText('0 von 2 erfasst');
     await expect(page.locator('#todayDue #f_w')).toBeVisible();
     await expect(page.locator('#todayDue #f_sys1')).toBeVisible();
-    await expect(page.locator('#todayDue #f_g')).toHaveCount(0);
+    await expect(page.locator('#todayDue .today-measurement #f_g')).toHaveCount(0);
     await expect(page.locator('#todayExtra #f_g')).toBeHidden();
     await expect(page.locator('#todayExtra #f_k')).toBeHidden();
     await expect(page.locator('#todayExtra #f_p')).toBeHidden();

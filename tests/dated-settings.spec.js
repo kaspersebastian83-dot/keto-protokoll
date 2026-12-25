@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { gotoApp, seed, blankState, today, addDays } = require('./helpers');
+const { gotoApp, seed, blankState, today, addDays, openTab } = require('./helpers');
 
 const alert = (overrides = {}) => ({ ...blankState().settings.alerts, ...overrides });
 
@@ -89,7 +89,7 @@ test.describe('Dated carbohydrate goals and agreed thresholds', () => {
       carbGoalHistory: [{ date: null, value: 50 }, { date: back, value: 40 }, { date: later, value: 30 }],
       alertHistory: [{ date: null, value: old }, { date: later, value: current }],
     } }));
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     await page.fill('#s_carb_date', back);
     await expect(page.locator('#s_carb')).toHaveValue('40');
     await page.fill('#s_carb', '45'); await page.locator('#s_carb').blur();
@@ -133,7 +133,7 @@ test.describe('Dated carbohydrate goals and agreed thresholds', () => {
       carbGoalHistory: [{ date: null, value: 50 }, { date: change, value: 30 }],
       alertHistory: [{ date: null, value: old }, { date: change, value: current }],
     } }));
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     const before = await page.evaluate(() => ({
       histories: JSON.stringify([S.settings.carbGoalHistory, S.settings.alertHistory]),
       stored: localStorage.getItem('ketoProtokoll_v1'),
@@ -196,7 +196,7 @@ test.describe('Dated carbohydrate goals and agreed thresholds', () => {
     await gotoApp(page);
     const start = addDays(today(), -10);
     await seed(page, blankState({ settings: { ...blankState().settings, start } }));
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     const original = await page.evaluate(() => JSON.stringify([S.settings.carbGoalHistory, S.settings.alertHistory, S.settings.carbGoal, S.settings.alerts]));
     for (const date of ['2026-02-31', addDays(start, -1), addDays(today(), 1)]) {
       await page.evaluate((value) => { const el = document.getElementById('s_carb_date'); el.type = 'text'; el.value = value; }, date);

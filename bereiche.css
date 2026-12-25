@@ -1,35 +1,31 @@
-/* Gemeinsames Aussehen aller Bereiche: Schrift, Farben, Umschalter, Kugel und Pillenzeilen.
+/* Gemeinsames Aussehen aller Bereiche: Schrift, Farben, Umschalter, Kugel und Verweiszeilen.
    Jede Seite bindet diese Datei vor ihrem eigenen <style> ein. */
 @font-face{font-family:Inter;src:url(fonts/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:light dark;
  --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
- --paper:#F1F2F5;--field:#FFFFFF;--text:#15181C;--muted:#5C6570;--ink:#0A5DC7;--keto:#0B7A53;--ketoBand:#E2F3E9;--s2:#A9501A;--warn:#BC2A22;
+ --paper:#FFFFFF;--field:#FFFFFF;--text:#15181C;--muted:#5C6570;--ink:#0A5DC7;--keto:#0B7A53;--ketoBand:#E2F3E9;--s2:#A9501A;--warn:#BC2A22;
  --line:#D3D8DF;--grid:#E9ECF0;--sep:#E9EBEF;--soft:#DDE1E7;--inset:#F6F7F9;--well:#ECEEF2;--pill:#E4EEFC;
- --blue:#E1EDFC;--green:#E1F3E7;--peach:#FCEBDB;--rose:#FCE3E3;
- --note:linear-gradient(180deg,#F8FAFE,#E1EDFC);--float:0 8px 28px rgba(28,39,60,.10),0 1px 3px rgba(28,39,60,.05);
+ --peach:#FCEBDB;--float:0 8px 28px rgba(28,39,60,.10),0 1px 3px rgba(28,39,60,.05);
  --orb-pill:rgba(255,255,255,.78);--orb-text:#0D5668;--orb-rest:.2}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
- --paper:#0B0D10;--field:#16191E;--text:#F2F4F6;--muted:#9DA6B1;--ink:#7DB6FF;--keto:#55D2A0;--ketoBand:#14352A;--s2:#EFA36C;--warn:#F58A80;
+ --paper:#111418;--field:#16191E;--text:#F2F4F6;--muted:#9DA6B1;--ink:#7DB6FF;--keto:#55D2A0;--ketoBand:#14352A;--s2:#EFA36C;--warn:#F58A80;
  --line:#343A42;--grid:#20252B;--sep:#262B32;--soft:#363C45;--inset:#1F242A;--well:#252A31;--pill:#1C3049;
- --blue:#1B3049;--green:#17382B;--peach:#40301F;--rose:#432629;
- --note:linear-gradient(180deg,#1A2028,#1B3049);--float:0 10px 30px rgba(0,0,0,.45);
+ --peach:#40301F;--float:0 10px 30px rgba(0,0,0,.45);
  --orb-pill:rgba(14,22,28,.72);--orb-text:#D3F3F4;--orb-rest:.26}}
 :root[data-theme="dark"]{
- --paper:#0B0D10;--field:#16191E;--text:#F2F4F6;--muted:#9DA6B1;--ink:#7DB6FF;--keto:#55D2A0;--ketoBand:#14352A;--s2:#EFA36C;--warn:#F58A80;
+ --paper:#111418;--field:#16191E;--text:#F2F4F6;--muted:#9DA6B1;--ink:#7DB6FF;--keto:#55D2A0;--ketoBand:#14352A;--s2:#EFA36C;--warn:#F58A80;
  --line:#343A42;--grid:#20252B;--sep:#262B32;--soft:#363C45;--inset:#1F242A;--well:#252A31;--pill:#1C3049;
- --blue:#1B3049;--green:#17382B;--peach:#40301F;--rose:#432629;
- --note:linear-gradient(180deg,#1A2028,#1B3049);--float:0 10px 30px rgba(0,0,0,.45);
+ --peach:#40301F;--float:0 10px 30px rgba(0,0,0,.45);
  --orb-pill:rgba(14,22,28,.72);--orb-text:#D3F3F4;--orb-rest:.26}
 
-/* Weißes Blatt am oberen Rand: Umschalter, Titel und Kugel */
-.top{box-sizing:border-box;background:var(--field);border-radius:0 0 36px 36px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 18px}
+/* Kopf jeder Seite: Umschalter, Titel und Kugel */
+.top{box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 8px) 20px 8px}
 
-.areas{display:flex;gap:2px;box-sizing:border-box;width:100%;padding:4px;margin:0 0 16px;border-radius:999px;background:var(--field);box-shadow:var(--float);font-family:var(--font)}
-.areas a{flex:1 1 auto;min-width:0;min-height:44px;padding:0 6px;display:flex;align-items:center;justify-content:center;border-radius:999px;color:var(--muted);font-size:15px;font-weight:500;line-height:1.2;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.areas a[aria-current="page"]{background:var(--pill);color:var(--ink);font-weight:600}
-.areas a:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .areas{background:var(--inset)}}
-@media (max-width:360px){.areas a{font-size:14px;padding:0 2px}}
+.areas{display:flex;gap:22px;box-sizing:border-box;width:100%;margin:0 0 14px;font-family:var(--font)}
+.areas a{min-height:44px;display:flex;align-items:center;color:var(--muted);font-size:15px;font-weight:450;line-height:1.2;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.areas a[aria-current="page"]{color:var(--text);font-weight:650}
+.areas a:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
+@media (max-width:360px){.areas{gap:16px}.areas a{font-size:14.5px}}
 
 /* Kugel aus Lamellen: farbige Lamellen zeigen den Anteil, der heute erledigt ist (orb.js) */
 .orb[hidden]{display:none}
@@ -41,20 +37,13 @@
 .orb-pill small{display:block;font-size:14px;line-height:1.2;font-weight:400}
 .orb-pill b{display:block;font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 
-/* Pillenzeile: Symbol im Kreis, Bezeichnung, Wert; die Farbe füllt sich mit dem Anteil --p */
-.pr{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;display:flex;align-items:center;gap:9px;width:100%;min-height:50px;padding:4px 26px 4px 5px;border:0;border-radius:999px;background:linear-gradient(90deg,transparent 30%,var(--inset));color:var(--text);font:400 14px/1.25 var(--font);text-align:left;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.pr::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:max(50px,var(--p,0%));border-radius:25px 13px 13px 25px;background:var(--tone,var(--blue));transition:width .5s}
-.pr::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;margin-top:-4px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg)}
-.pr i{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--field)}
-.pr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.pr span{min-width:0}
-.pr small{display:block;font-size:13.5px;color:var(--muted);white-space:nowrap}
-.pr b{font-size:16px;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
-.pr em{font-style:normal;font-size:13px;color:var(--keto);margin-left:5px;white-space:nowrap}
+/* Verweiszeile: Bezeichnung links, Stand rechts */
+.pr{position:relative;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:4px 18px 4px 0;color:var(--text);font:400 16px/1.3 var(--font);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.pr::after{content:"";position:absolute;right:4px;top:50%;width:7px;height:7px;margin-top:-4px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg)}
+.pr span{flex:1;min-width:0}
+.pr b{margin-right:8px;color:var(--muted);font-weight:400;font-size:14px}
 .pr:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-@media (max-width:360px){.overview-rows .pr{padding-right:8px}.overview-rows .pr::after,.overview-rows .pr em{display:none}}
-.t-green{--tone:var(--green)}.t-peach{--tone:var(--peach)}.t-rose{--tone:var(--rose)}
 
 @media (prefers-reduced-transparency:reduce){.orb-pill{background:var(--field);-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media (prefers-reduced-motion:reduce){.orb path,.pr::before{transition:none}}
+@media (prefers-reduced-motion:reduce){.orb path{transition:none}}
 @media print{.areas,.orb{display:none}}

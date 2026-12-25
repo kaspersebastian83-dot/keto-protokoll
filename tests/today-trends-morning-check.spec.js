@@ -26,7 +26,7 @@ test.describe('Trend card on Heute', () => {
     await expect(tiles.nth(1).locator('.tt-label')).toHaveText('Ketone');
     await expect(tiles.nth(2).locator('.tt-label')).toHaveText('Blutdruck sys');
     const top = await page.evaluate(() => ['#todayTrends', '#todayDue'].map(s => document.querySelector(s).getBoundingClientRect().top));
-    expect(top[0]).toBeLessThan(top[1]);
+    expect(top[1]).toBeLessThan(top[0]); // what to do comes before what was reached
     await tiles.nth(0).click();
     await expect(page.locator('nav button[data-tab="trend"]')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#fixedCharts')).toBeVisible();
