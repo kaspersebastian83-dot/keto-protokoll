@@ -39,6 +39,7 @@ function write(key,value){try{if(value==null)localStorage.removeItem(key);else l
 const getState=()=>read(STATE_KEY)||{};
 const patchState=change=>write(STATE_KEY,{...getState(),...change});
 const connected=()=>!!getState().refreshToken;
+const deviceId=()=>{const s=getState();if(!s.device)patchState({device:randomToken(8)});return getState().device};
 const emit=(type,detail)=>root.dispatchEvent(new CustomEvent('ketosync:'+type,{detail}));
 const now=()=>new Date().toISOString();
 const sinceSync=()=>{const at=Date.parse(getState().syncedAt||'');return isNaN(at)?Infinity:Date.now()-at};
@@ -95,10 +96,11 @@ async function upload(text,rev){
 
 /* ---------- the file ---------- */
 // Same shape as a backup file, so it can also be loaded with "Backup laden".
-function serialize(areas,edited){
+// `seen` names the last upload of each device that is part of the file.
+function serialize(areas,edited,seen){
  const {protokoll,...bereiche}=areas;
  for(const id of Object.keys(bereiche))if(!bereiche[id])delete bereiche[id];
- return JSON.stringify({...(protokoll||{}),bereiche,abgleich:{version:1,edited}});
+ return JSON.stringify({...(protokoll||{}),bereiche,abgleich:{version:1,edited,seen}});
 }
 function parse(text){
  let data;try{data=JSON.parse(text)}catch(e){}
@@ -111,7 +113,7 @@ function parse(text){
   if(areas[id]!=null&&!M.valid(id,areas[id]))throw new SyncError('unreadable');
   out[id]=M.clean(id,areas[id]);
  }
- return {areas:out,edited:isObject(abgleich.edited)?abgleich.edited:{}};
+ return {areas:out,edited:isObject(abgleich.edited)?abgleich.edited:{},seen:isObject(abgleich.seen)?abgleich.seen:{}};
 }
 
 /* ---------- this device ---------- */
@@ -181,15 +183,16 @@ function mergeAll(base,remote){
 }
 async function runOnce(){
  for(let round=0;round<4;round++){
-  let base=getBase(),remote={areas:{},edited:{}};
+  let base=getBase(),remote={areas:{},edited:{},seen:{}};
   let rev=await currentRev();
-  if(rev&&base&&base.rev===rev)remote={areas:base.areas,edited:base.edited||{}};
+  if(rev&&base&&base.rev===rev)remote={areas:base.areas,edited:base.edited||{},seen:base.seen||{}};
   else if(rev){
    const file=await download();
    if(!file)continue;
    rev=file.rev||rev;remote=parse(file.text);
-   // Our own last upload arrived, only its answer got lost: that is the common version.
-   if(base&&base.pending===file.text)base={rev,areas:remote.areas,lost:base.lost};
+   // Our own last upload arrived, only its answer got lost: then that upload is the common version,
+   // even if another device has built on it since.
+   if(base&&base.pending&&base.pending.id===remote.seen[deviceId()])base={rev,areas:base.pending.areas,lost:base.lost};
   }else base=null; // no file (yet), or it was removed in Dropbox: write it again, delete nothing here
   if(!connected())return null;
 
@@ -197,17 +200,17 @@ async function runOnce(){
   const {result,changes,risky,times}=mergeAll(base,remote);
   if(risky)keepRecovery(Object.keys(changes));
   if(Object.keys(changes).length)apply(changes);
-  const common=rev?{rev,areas:remote.areas,edited:remote.edited}:null;
+  const common=rev?{rev,...remote}:null;
   keepBase(common);
   if(Object.keys(changes).length)emit('applied',{areas:Object.keys(changes)});
   if(M.AREAS.every(id=>M.same(id,result[id],remote.areas[id])))return Object.keys(changes);
 
-  const text=serialize(result,times);
-  if(common)write(BASE_KEY,{...getBase(),pending:text}); // no room for it is fine
+  const id=randomToken(8),seen={...remote.seen,[deviceId()]:id};
+  if(common&&!write(BASE_KEY,{...getBase(),pending:{id,areas:result}}))throw new SyncError('unsaved');
   let written;
-  try{written=await upload(text,rev)}catch(e){if(e.kind==='conflict')continue;throw e}
+  try{written=await upload(serialize(result,times,seen),rev)}catch(e){if(e.kind==='conflict')continue;throw e}
   if(!connected())return null;
-  keepBase({rev:written,areas:result,edited:times});
+  keepBase({rev:written,areas:result,edited:times,seen});
   return Object.keys(changes);
  }
  throw new SyncError('busy');

@@ -85,6 +85,9 @@ test('Mahlzeit totals add up what both devices counted since the last sync', () 
   const b = { ...base, saves: 7, euroSaved: 25.5, record: 5, relapses: ['2026-01-01', '2026-01-02'], log: [{ d: '2026-01-02', h: 9, k: 'stop' }] };
   expect(merge('mahlzeit', base, a, b)).toEqual({ ...base, saves: 8, euroSaved: 35.6, record: 6, relapses: ['2026-01-01', '2026-01-02'], log: [...b.log, ...a.log] });
   expect(merge('mahlzeit', null, a, b).saves, 'no common version: do not count twice').toBe(7);
+  // The same total on both sides still means two separate increases.
+  const same = { ...base, saves: 6, kcalAvoided: 1200 };
+  expect(merge('mahlzeit', base, same, copy(same))).toMatchObject({ saves: 7, kcalAvoided: 1400 });
 });
 
 test('shopping: ticks and prices combine, and clearing the list clears it everywhere', () => {
@@ -94,6 +97,12 @@ test('shopping: ticks and prices combine, and clearing the list clears it everyw
   expect(out.shop.done).toEqual(['feta']);
   expect(out.shop.prices).toEqual({ eier: 199, feta: 149 });
   expect(out.prep).toEqual([0, 2]);
+});
+
+test('damaged parts of an area are recognised before merging', () => {
+  for (const shop of [{ own: {} }, { own: [null] }, { prices: [] }, { done: 'x' }]) expect(M.valid('essen', { version: 1, shop }), JSON.stringify(shop)).toBe(false);
+  expect(M.valid('essen', { version: 1 })).toBe(true);
+  expect(M.valid('mahlzeit', { log: [null] })).toBe(false);
 });
 
 test('losing much at once is reported; a new round is not a loss; a running gym session is not sent', () => {

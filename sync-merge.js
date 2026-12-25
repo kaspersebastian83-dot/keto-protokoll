@@ -84,11 +84,13 @@ function keyed(list,rule){
 // ctx: {area, first: no common version is known, later: 'local' or 'remote' wins when both changed a value}
 function merge3(ctx,base,local,remote,path=[]){
  const {area,first,later}=ctx,equal=(a,b)=>sameAt(area,a,b,path),rule=ruleFor(area,path);
- if(equal(local,remote))return local;
  if(!first){
   if(equal(local,base))return remote;
   if(equal(remote,base))return local;
  }
+ // The same running total on both sides can still be two separate increases.
+ const counts=!first&&(rule.count||area==='mahlzeit'&&!path.length);
+ if(!counts&&equal(local,remote))return local;
  // Deleted on one side and changed on the other: the entry stays.
  if(local===undefined)return remote;
  if(remote===undefined)return local;
@@ -198,9 +200,12 @@ const VALID={
  protokoll:d=>isObject(d.settings)&&isDate(d.settings.start)&&isObject(d.days)&&Object.values(d.days).every(isObject)&&
   ['weeks','labDates','refRead'].every(k=>d[k]===undefined||isObject(d[k]))&&['labs','doseChanges','archive'].every(k=>d[k]===undefined||Array.isArray(d[k])&&d[k].every(isObject))&&
   ['meds','carbGoalHistory','alertHistory'].every(k=>d.settings[k]===undefined||Array.isArray(d.settings[k])),
- essen:d=>d.version===1,
+ essen:d=>{
+  const shop=d.shop===undefined?{}:d.shop,list=(v,ok=()=>true)=>v===undefined||Array.isArray(v)&&v.every(ok);
+  return d.version===1&&isObject(shop)&&[d.eaten,shop.prices].every(v=>v===undefined||isObject(v))&&list(d.prep)&&list(shop.done)&&list(shop.own,isObject);
+ },
  gym:d=>Array.isArray(d.sessions)&&d.sessions.every(s=>isObject(s)&&Number.isFinite(s.id)&&typeof s.date==='string'&&isObject(s.entries)),
- mahlzeit:d=>['log','relapses','msDone'].every(k=>d[k]===undefined||Array.isArray(d[k]))
+ mahlzeit:d=>['log','relapses','msDone'].every(k=>d[k]===undefined||Array.isArray(d[k]))&&(d.log||[]).every(isObject)
 };
 const valid=(area,data)=>isObject(data)&&VALID[area](data);
 

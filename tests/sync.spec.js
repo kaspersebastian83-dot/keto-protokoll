@@ -172,6 +172,28 @@ test('a file changed during the upload is merged, not overwritten; a lost answer
   expect(box.data().bereiche.mahlzeit.saves).toBe(7);
 });
 
+test('a lost answer is recognised even after another device has built on that upload', async ({ browser }) => {
+  const box = fakeDropbox(), a = await device(browser, box, round()), b = await device(browser, box);
+  const saves = (page, n) => page.evaluate(n => localStorage.setItem('mahlzeit.v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('mahlzeit.v1') || '{"log":[],"relapses":[],"start":"2026-01-01"}'), saves: n })), n);
+  await saves(a, 5); await connect(a); await connect(b);
+  await saves(a, 6); await saves(b, 7);
+  box.loseNextUploadAnswer = true;
+  await syncNow(a); await syncNow(b);
+  expect(box.data().bereiche.mahlzeit.saves).toBe(8);
+  await syncNow(a); await syncNow(b);
+  expect(box.data().bereiche.mahlzeit.saves).toBe(8);
+  expect((await stored(a, 'mahlzeit.v1')).saves).toBe(8);
+});
+
+test('damaged data in one area does not hold up the others', async ({ browser }) => {
+  const box = fakeDropbox(), page = await device(browser, box, round());
+  await connect(page);
+  await page.evaluate(() => localStorage.setItem('ketoEssen_v1', JSON.stringify({ version: 1, shop: { own: {} } })));
+  const d = box.data(); d.days[today()] = { w: 77 }; box.write(d);
+  await syncNow(page);
+  expect((await stored(page)).days[today()].w).toBe(77);
+});
+
 test('typing is kept when data arrives', async ({ browser }) => {
   const box = fakeDropbox(), page = await device(browser, box, round());
   await connect(page);
