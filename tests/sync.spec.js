@@ -86,7 +86,7 @@ test('off by default: nothing is sent before the user connects', async ({ browse
 test('signing in needs no secret, clears the code from the address and uploads a loadable backup', async ({ browser }) => {
   const box = fakeDropbox(), page = await device(browser, box, round({ days: { [today()]: { w: 80 } } }));
   await connect(page);
-  expect(box.authorize).toMatchObject({ response_type: 'code', token_access_type: 'offline', code_challenge_method: 'S256' });
+  expect(box.authorize).toMatchObject({ client_id: 'vgkfcbvnnth4g82', response_type: 'code', token_access_type: 'offline', code_challenge_method: 'S256' });
   expect(box.tokenRequest.code_verifier.length).toBeGreaterThan(42);
   expect(box.tokenRequest.client_secret).toBeUndefined();
   expect(new URL(box.authorize.redirect_uri).pathname).toBe('/');

@@ -9,7 +9,7 @@ const M=root.KetoMerge;
 if(!M)return;
 
 // The public name of the Dropbox app used for signing in. Not a password: the sign-in (PKCE) needs no secret.
-const APP_KEY='qvuhy1yvka6bnz8';
+const APP_KEY='vgkfcbvnnth4g82';
 const FILE='/keto-protokoll.json';
 const DATA_VERSION=7; // keep in sync with DATA_VERSION in index.html
 const KEYS={protokoll:'ketoProtokoll_v1',essen:'ketoEssen_v1',gym:'gymlog.v1',mahlzeit:'mahlzeit.v1'};

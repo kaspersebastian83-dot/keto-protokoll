@@ -52,7 +52,7 @@ it silently, no PWA install prompt and no offline support in that case.
 *Einstellungen → Abgleich mit Dropbox* keeps all four areas the same on every device. The data is one file in the
 app's own folder in your Dropbox, in the format of a backup file. It is not encrypted beyond what Dropbox does itself.
 
-The app signs in with the Dropbox app whose public key is `APP_KEY` in `sync.js` (the same one The Stacks uses).
+The app signs in with the Dropbox app whose public key is `APP_KEY` in `sync.js` ("Keto Abgleich", separate from The Stacks).
 In the [Dropbox App Console](https://www.dropbox.com/developers/apps) that app needs
 
 - the redirect URI `https://kaspersebastian83-dot.github.io/keto-protokoll/`
