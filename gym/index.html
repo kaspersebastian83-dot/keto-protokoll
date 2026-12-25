@@ -84,6 +84,8 @@ select{width:100%;min-height:48px;padding:11px 14px;border-radius:16px;border:1p
 </div>
 <div id="restbar"></div>
 <script src="../orb.js"></script>
+<script src="../sync-merge.js"></script>
+<script src="../sync.js"></script>
 <script>
 const APP_VERSION='1.4.2'; // bump on every change
 const KEY='gymlog.v1';
@@ -110,7 +112,7 @@ let tab='today', histEx='goblet', rest=null, toastT=null;
 let db=load();
 
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.sessions))return x}catch(e){}return{sessions:[],draft:null}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Could not save – storage blocked')}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));window.KetoSync?.changed('gym')}catch(e){toast('Could not save – storage blocked')}}
 function h(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function toast(m){let t=document.querySelector('.toast');if(t)t.remove();t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),2200)}
 function fmtDate(iso){return new Date(iso).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}
@@ -379,6 +381,17 @@ document.addEventListener('change',e=>{
     r.readAsText(t.files[0]);
   }
 });
+// Sessions that came in from another device, or a change made in another tab.
+function adopt(){
+  let raw;try{raw=localStorage.getItem(KEY)}catch(e){return}
+  if(raw===JSON.stringify(db))return;
+  const f=document.activeElement?.dataset||{},y=scrollY;
+  db=load();render();scrollTo(0,y);
+  if(f.k){const el=document.querySelector('input[data-ex="'+f.ex+'"][data-i="'+f.i+'"][data-k="'+f.k+'"]');if(el)el.focus({preventScroll:true})}
+}
+addEventListener('ketosync:applied',e=>{if(e.detail.areas.includes('gym'))adopt()});
+addEventListener('storage',e=>{if(e.key===KEY||e.key===null)adopt()});
+addEventListener('pageshow',e=>{if(e.persisted)adopt()});
 try{history.scrollRestoration='manual'}catch(e){}
 document.getElementById('ver').textContent='v'+APP_VERSION;
 render();
