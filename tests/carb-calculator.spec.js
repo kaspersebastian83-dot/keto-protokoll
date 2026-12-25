@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { gotoApp, seed, blankState, today, addDays } = require('./helpers');
+const { gotoApp, seed, blankState, today, addDays, openTab } = require('./helpers');
 
 async function open(page, state = blankState()) {
   await gotoApp(page);
@@ -301,7 +301,7 @@ test.describe('Carb calculator', () => {
     await open(page);
     await fillRow(page, 0, '100', '8', 'Synthetic private food name');
     await transfer(page, 'take').click();
-    await page.locator('nav button[data-tab="set"]').click();
+    await openTab(page, 'set');
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#csv').click()]);
     const chunks = [];
     for await (const chunk of await download.createReadStream()) chunks.push(chunk);

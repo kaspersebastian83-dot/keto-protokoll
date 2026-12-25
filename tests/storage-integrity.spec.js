@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { gotoApp, seed, blankState, today } = require('./helpers');
+const { gotoApp, seed, blankState, today, openTab } = require('./helpers');
 
 const KEY = 'ketoProtokoll_v1';
 const PREFIX = 'ketoProtokoll_corrupt_';
@@ -38,7 +38,7 @@ test.describe('Unreadable stored data', () => {
     await page.reload();
     await expect(page.locator('#corruptWarn')).toHaveCount(0);
 
-    await page.click('nav button[data-tab="set"]'); // still listed in Settings until deleted
+    await openTab(page, 'set'); // still listed in Settings until deleted
     await expect(page.locator('#setBackup')).toContainText('Unlesbarer Datenstand');
     page.once('dialog', dialog => dialog.accept());
     await page.click('[data-corrupt-delete]');
@@ -84,7 +84,7 @@ test.describe('Unreadable stored data', () => {
     await seed(page, blankState());
     await expect(page.locator('#corruptWarn')).toHaveCount(0);
     await page.evaluate((p) => localStorage.setItem(p + '2026-01-01T00:00:00.000Z', 'x'), PREFIX);
-    await page.click('nav button[data-tab="set"]');
+    await openTab(page, 'set');
     page.once('dialog', dialog => dialog.accept());
     await page.click('#reset');
     expect(await copies(page)).toEqual([]);
@@ -115,7 +115,7 @@ test.describe('Two open tabs', () => {
     await gotoApp(first);
     await seed(first, blankState({ settings: { ...blankState().settings, meds: [
       { id: 'syntheticMed', name: 'Testmed', dose: '1 mg', category: 'Medikament', startedAt: today(), stoppedAt: null }] } }));
-    await first.click('nav button[data-tab="set"]');
+    await openTab(first, 'set');
     const second = await context.newPage();
     await gotoApp(second);
 

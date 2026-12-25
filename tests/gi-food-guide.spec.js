@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { gotoApp, seed, blankState, today } = require('./helpers');
+const { gotoApp, seed, blankState, today, openTab } = require('./helpers');
 
 // id, German label, published GI, source type, exact source item identifier.
 const expectedFoods = [
@@ -180,7 +180,7 @@ test.describe('Bundled GI food guide', () => {
     expect(after.state).toBe(before.state);
     expect(after.stored).toBe(before.stored);
     expect(after.day).toEqual({ c: 12, plan: 't' });
-    await page.locator('nav button[data-tab="set"]').click();
+    await openTab(page, 'set');
     const [backup] = await Promise.all([page.waitForEvent('download'), page.locator('#exp').click()]);
     const backupChunks = [];
     for await (const chunk of await backup.createReadStream()) backupChunks.push(chunk);

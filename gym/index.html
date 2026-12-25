@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16191E" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#111418" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,9 +16,9 @@
 <link rel="stylesheet" href="../bereiche.css">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--paper);color:var(--text);font:16px/1.45 var(--font);padding-bottom:140px;-webkit-font-smoothing:antialiased}
-#app{max-width:560px;margin:0 auto;padding:0 calc(16px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left))}
-.top{margin:0 -16px 12px}
+body{margin:0;background:var(--paper);color:var(--text);font:16px/1.45 var(--font);padding-bottom:190px;-webkit-font-smoothing:antialiased}
+#app{max-width:560px;margin:0 auto;padding:0 calc(20px + env(safe-area-inset-right)) 12px calc(20px + env(safe-area-inset-left))}
+.top{margin:0 -20px 12px}
 h1{font-size:1.45rem;line-height:1.15;font-weight:650;letter-spacing:-.025em;margin:6px 0 10px}
 .ver{font-weight:400;font-size:12px;color:var(--muted);margin-left:8px;letter-spacing:0}
 .hero{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,13fr);align-items:center;gap:18px;margin-top:4px}
@@ -26,18 +26,27 @@ h1{font-size:1.45rem;line-height:1.15;font-weight:650;letter-spacing:-.025em;mar
 .hero p{margin:0;overflow-wrap:anywhere}
 .hero b{display:block;font-size:1.25rem;font-weight:650;line-height:1.25;letter-spacing:-.015em}
 .hero p{color:var(--muted);font-size:.95rem;line-height:1.45;margin-top:4px}
-.tabs{display:flex;gap:2px;padding:4px;margin-bottom:12px;border-radius:999px;position:sticky;top:calc(env(safe-area-inset-top) + 8px);background:var(--field);box-shadow:var(--float);z-index:5}
-.tabs button{flex:1;min-height:44px;background:none;border:0;border-radius:999px;color:var(--muted);font-weight:500;font-size:15px}
+.tabs{position:fixed;z-index:5;left:20px;right:20px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;display:flex;gap:2px;padding:5px;border-radius:999px;background:var(--field);box-shadow:var(--float)}
+.tabs button{flex:1;min-height:48px;background:none;border:0;border-radius:999px;color:var(--muted);font-weight:500;font-size:15px}
 .tabs button.on{background:var(--pill);color:var(--ink);font-weight:600}
-.card{background:var(--field);border-radius:28px;padding:18px;margin-bottom:12px}
+.card{padding:18px 0;border-bottom:1px solid var(--sep)}
+.card:last-of-type{border-bottom:0}
+details.card{padding:4px 0}
+details.card[open]{padding-bottom:18px}
+details.card>summary{display:flex;align-items:center;gap:12px;min-height:52px;list-style:none;cursor:pointer}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary b{flex:1;min-width:0;font-size:1.02rem}
+details.card>summary::after{content:"";width:8px;height:8px;margin-right:4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;flex:none}
+details.card[open]>summary::after{transform:rotate(225deg)}
+.full{color:var(--keto)}
 .card b{font-weight:650;font-size:1.1rem;line-height:1.3;letter-spacing:-.01em}
 .exh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:2px}
 .muted{color:var(--muted)}.small{font-size:13.5px}
 .hint{color:var(--ink);font-size:15px;line-height:1.4;margin:10px 0 6px}
-.hint.bump{display:block;width:100%;text-align:left;background:var(--note);border:0;border-radius:22px;padding:12px 16px;min-height:44px;font-weight:500}
-.hint.bump.deload{color:var(--s2);background:var(--peach)}
+.hint.bump{display:block;width:100%;text-align:left;background:var(--inset);border:0;border-radius:16px;padding:12px 16px;min-height:44px;font-weight:500}
+.hint.bump.deload{color:var(--s2)}
 .pill{font-weight:600;font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink);margin-left:10px}
-.set{display:grid;grid-template-columns:24px minmax(0,76px) auto minmax(0,76px) auto 1fr;align-items:center;gap:6px;margin:7px 0;padding:4px 5px 4px 6px;border-radius:29px;background:var(--inset)}
+.set{display:grid;grid-template-columns:24px minmax(0,76px) auto minmax(0,76px) auto 1fr;align-items:center;gap:6px;margin:4px 0;padding:4px 0}
 .set:has(> input:only-of-type){grid-template-columns:24px minmax(0,76px) auto 1fr}
 .set .n{color:var(--muted);font-size:15px;font-weight:500;text-align:center}
 .pr-mark{color:var(--keto);font-weight:700;font-size:13px}
@@ -46,18 +55,17 @@ h1{font-size:1.45rem;line-height:1.15;font-weight:650;letter-spacing:-.025em;mar
 .set .u{color:var(--muted);font-size:13px}
 .chk{justify-self:end;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--muted);background:var(--field);color:transparent;font-size:19px;transition:background .15s,border-color .15s}
 .chk.on{background:var(--keto);border-color:var(--keto);color:var(--field)}
-.set.done{background:var(--green)}
+.set.done{color:var(--muted)}
 .set.done input{background:transparent;border-color:transparent}
-.set.next{outline:2px solid var(--ink);outline-offset:2px}
+.set.next{outline:2px solid var(--ink);outline-offset:2px;border-radius:16px}
 button{font:inherit;cursor:pointer}
 button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .big{width:100%;min-height:52px;padding:13px 16px;border-radius:999px;border:0;background:var(--ink);color:var(--field);font-weight:600;font-size:17px;margin:0 0 8px}
-.alt{background:var(--field);color:var(--text)}
-.card .alt{background:var(--inset)}
+.alt{background:var(--inset);color:var(--text)}
 .ghost{background:none;border:0;color:var(--muted);min-height:44px;padding:8px 0;font-size:14px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 .danger{color:var(--warn)}
 .plates{margin:8px 0 2px}
-#restbar{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;background:var(--field);border-radius:32px;box-shadow:var(--float);padding:14px 18px;text-align:center;display:none;z-index:8}
+#restbar{position:fixed;left:20px;right:20px;bottom:calc(80px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;background:var(--field);border-radius:32px;box-shadow:var(--float);padding:14px 18px;text-align:center;display:none;z-index:8}
 #restbar.on{display:block}
 #restbar .t{font-weight:700;font-size:34px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--orb-text)}
 #restbar .s{display:block;font-size:13px;color:var(--muted);margin-top:6px}
@@ -68,7 +76,7 @@ select{width:100%;min-height:48px;padding:11px 14px;border-radius:16px;border:1p
 .chart text{fill:var(--muted);font-size:9px}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .hist-line{font-size:14.5px;margin:3px 0}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(110px + env(safe-area-inset-bottom));background:var(--text);color:var(--field);padding:11px 18px;border-radius:999px;font-weight:500;font-size:14.5px;z-index:9;box-shadow:var(--float)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(170px + env(safe-area-inset-bottom));background:var(--text);color:var(--field);padding:11px 18px;border-radius:999px;font-weight:500;font-size:14.5px;z-index:9;box-shadow:var(--float)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -85,7 +93,7 @@ select{width:100%;min-height:48px;padding:11px 14px;border-radius:16px;border:1p
 <div id="restbar"></div>
 <script src="../orb.js"></script>
 <script>
-const APP_VERSION='1.4.2'; // bump on every change
+const APP_VERSION='1.5.0'; // bump on every change
 const KEY='gymlog.v1';
 const PLAN={
  A:{name:'Session A',ex:[
@@ -107,6 +115,7 @@ const PLAN={
 const ALL=[].concat(PLAN.A.ex,PLAN.B.ex);
 const REST_SEC=75, SESSION_MIN=45, STEP_KG=2.5, STEP_SEC=5;
 let tab='today', histEx='goblet', rest=null, toastT=null;
+let openEx=null; // exercise opened by hand; null opens the first one with sets left, '' none
 let db=load();
 
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.sessions))return x}catch(e){}return{sessions:[],draft:null}}
@@ -192,7 +201,7 @@ function prefillSets(ex){
 function startSession(type){
   const entries={};
   PLAN[type].ex.forEach(ex=>{entries[ex.id]=prefillSets(ex)});
-  db.draft={type,start:Date.now(),entries};
+  db.draft={type,start:Date.now(),entries};openEx=null;
   save();render();scrollTo(0,0);
 }
 function nextUndone(){
@@ -229,11 +238,11 @@ function renderHero(){
   if(plan){
     const sets=plan.ex.flatMap(ex=>Array.isArray(db.draft.entries[ex.id])?db.draft.entries[ex.id]:[]),n=sets.filter(s=>s.done).length;
     orb={share:sets.length?n/sets.length:0,label:'Sets done',value:n+' of '+sets.length};
-    text='<b>'+plan.name+'<span class="pill" id="elapsed">00:00</span></b><p>Aim for '+SESSION_MIN+' minutes including warm-up.</p>';
+    text='<b>'+plan.name+'<span class="pill" id="elapsed">00:00</span></b><p>Aim for '+SESSION_MIN+' minutes.</p>';
   }else{
     const n=sessionsThisWeek();
     orb={share:n/2,label:'This week',value:n+' of 2'};
-    text='<b>'+PLAN[upNext().next].name+' is next</b><p>'+(inRamp()?'First 2 weeks: go light, stop every set with ~3 reps in the tank.':'Add weight once every set hits the rep target.')+'</p>';
+    text='<b>'+PLAN[upNext().next].name+' is next</b><p>'+(inRamp()?'Go light in the first 2 weeks.':'Add weight once every set hits the target.')+'</p>';
   }
   orb.text=orb.label+': '+orb.value;
   document.getElementById('heroText').innerHTML=text;
@@ -243,8 +252,8 @@ function viewStart(){
   const {last,next,other}=upNext();
   let html='';
   html+='<button class="big" data-act="start" data-type="'+next+'">Start '+PLAN[next].name+'</button>';
-  html+='<button class="big alt" data-act="start" data-type="'+other+'">Start '+PLAN[other].name+'</button>';
-  html+='<div class="card muted small">How a session runs: five minutes of warm-up, then the lifts (the rest timer starts when you tick a set), then about eight minutes of core work and stretching. Roughly '+SESSION_MIN+' minutes in all.</div>';
+  html+='<button class="ghost" style="display:block;margin:0 auto 14px" data-act="start" data-type="'+other+'">Start '+PLAN[other].name+' instead</button>';
+  html+='<details class="card"><summary><b>How a session runs</b></summary><div class="muted">Five minutes of warm-up, then the lifts (the rest timer starts when you tick a set), then about eight minutes of core work and stretching. Roughly '+SESSION_MIN+' minutes in all.</div></details>';
   return html;
 }
 function viewToday(){
@@ -256,9 +265,11 @@ function viewToday(){
   plan.ex.forEach(ex=>{const arr=d.entries[ex.id];while(arr.length<targetSets(ex)){const l=arr[arr.length-1]||{w:'',r:ex.reps};arr.push({w:l.w,r:ex.reps,done:false});fixed=true}});
   if(fixed)save();
   let html='';
+  const undone=plan.ex.find(ex=>d.entries[ex.id].some(s=>!s.done)),current=openEx??undone?.id;
   plan.ex.forEach(ex=>{
+    const n=d.entries[ex.id].filter(s=>s.done).length,of=d.entries[ex.id].length;
     const sets=d.entries[ex.id],last=lastFor(ex.id),sg=suggest(ex);
-    html+='<div class="card"><div class="exh"><b>'+h(ex.n)+'</b><span class="muted small">'+targetSets(ex)+' × '+ex.reps+(ex.t==='sec'?' s':'')+', '+mss(ex.rest||REST_SEC)+' rest</span></div>';
+    html+='<details class="card" data-exc="'+ex.id+'"'+(ex.id===current?' open':'')+'><summary><b>'+h(ex.n)+'</b><span class="small '+(n===of?'full':'muted')+'">'+n+' of '+of+'</span></summary><div class="muted small">'+targetSets(ex)+' × '+ex.reps+(ex.t==='sec'?' s':'')+', '+mss(ex.rest||REST_SEC)+' rest</div>';
     html+=last?'<div class="muted small">Last: '+h(fmtSets(ex,last.sets))+' ('+fmtDate(last.date)+')</div>':'<div class="muted small">First time on this one. Start light.</div>';
     const best=bestOf(histFor(ex.id));
     if(sg&&sg.w!=null&&!d.bumped?.[ex.id])html+='<button class="hint bump'+(sg.deload?' deload':'')+'" data-act="bump" data-ex="'+ex.id+'" data-w="'+sg.w+'">'+h(sg.msg)+'</button>';
@@ -271,9 +282,9 @@ function viewToday(){
       html+='<button class="chk'+(s.done?' on':'')+'" data-act="tick" data-ex="'+ex.id+'" data-i="'+i+'">✓</button></div>';
     });
     if(ex.bar){const cur=(sets.find(x=>!x.done)||sets[0]||{}).w;html+='<div class="muted small plates" id="plates-'+ex.id+'">'+plates(ex,cur)+'</div>'}
-    html+='<button class="ghost" data-act="addset" data-ex="'+ex.id+'">Add a set</button></div>';
+    html+='<button class="ghost" data-act="addset" data-ex="'+ex.id+'">Add a set</button></details>';
   });
-  html+='<button class="big" data-act="finish">Finish session</button><button class="big alt danger" data-act="discard">Discard session</button>';
+  html+='<button class="big" style="margin-top:18px" data-act="finish">Finish session</button><button class="ghost danger" style="display:block;margin:0 auto" data-act="discard">Discard session</button>';
   return html;
 }
 
@@ -296,10 +307,10 @@ function viewHistory(){
   if(!db.sessions.length)return html+'<div class="card muted">No sessions yet.</div>';
   db.sessions.slice().reverse().forEach(s=>{
     if(!PLAN[s.type])return;
-    html+='<div class="card"><div class="row"><b>'+fmtDate(s.date)+', '+PLAN[s.type].name+'</b><span class="muted small">'+s.mins+' min</span></div>';
+    html+='<details class="card"><summary><b>'+fmtDate(s.date)+', '+PLAN[s.type].name+'</b><span class="muted small">'+s.mins+' min</span></summary>';
     const idx=db.sessions.indexOf(s);
     PLAN[s.type].ex.forEach(ex=>{const sets=s.entries[ex.id];if(sets){const best=bestOf(histFor(ex.id,idx)),pr=ex.t==='kg'&&sets.some(x=>isPR(x,best));html+='<div class="hist-line"><span class="muted">'+h(ex.n.replace(/ \(.*\)/,''))+':</span> '+h(fmtSets(ex,sets))+(pr?' <span class="pr-mark">PR</span>':'')+'</div>'}});
-    html+='<button class="ghost danger" data-act="del" data-id="'+s.id+'">Delete</button></div>';
+    html+='<button class="ghost danger" data-act="del" data-id="'+s.id+'">Delete</button></details>';
   });
   return html;
 }
@@ -307,7 +318,7 @@ function viewData(){
   return '<div class="card"><b>Backup</b><div class="muted small" style="margin:4px 0 8px">Data lives only in this browser. Export now and then so a cleared cache does not wipe your history.</div>'
   +'<button class="big" data-act="export">Export JSON</button>'
   +'<button class="big alt" data-act="import">Import JSON</button><input type="file" id="file" accept="application/json" style="display:none">'
-  +'<button class="big alt danger" data-act="reset">Delete all data</button></div>'
+  +'<button class="ghost danger" style="display:block;margin:0 auto" data-act="reset">Delete all data</button></div>'
   +'<div class="muted small" style="text-align:center">Gym Log v'+APP_VERSION+'</div>';
 }
 
@@ -333,19 +344,29 @@ function tick(){
 setInterval(tick,1000);
 
 document.addEventListener('click',e=>{
+  const summary=e.target.closest('details[data-exc]>summary');
+  if(summary){
+    e.preventDefault();
+    const id=summary.parentElement.dataset.exc,top=summary.getBoundingClientRect().top;
+    openEx=summary.parentElement.open?'':id;
+    document.querySelectorAll('details[data-exc]').forEach(d=>{d.open=d.dataset.exc===openEx});
+    scrollBy(0,summary.getBoundingClientRect().top-top); // an exercise closing above must not move the tapped line
+    return;
+  }
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act;
   if(a==='tab'){tab=b.dataset.t;render();scrollTo(0,0)}
   else if(a==='start')startSession(b.dataset.type);
   else if(a==='tick'){
     const s=db.draft.entries[b.dataset.ex][+b.dataset.i];s.done=!s.done;
+    openEx=db.draft.entries[b.dataset.ex].every(x=>x.done)?null:b.dataset.ex;
     if(s.done)rest={end:Date.now()+(exById(b.dataset.ex).rest||REST_SEC)*1000};else rest=null;
     save();render();
     if(s.done)scrollToNext();
   }
   else if(a==='addset'){
     const arr=db.draft.entries[b.dataset.ex],l=arr[arr.length-1]||{w:'',r:''};
-    arr.push({w:l.w,r:l.r,done:false});save();render();
+    openEx=b.dataset.ex;arr.push({w:l.w,r:l.r,done:false});save();render();
   }
   else if(a==='bump'){
     const ex=exById(b.dataset.ex),w=parseFloat(b.dataset.w);
