@@ -20,7 +20,7 @@ test.describe('Medication log', () => {
     expect(meds[0].startedAt).toBe(today());
     expect(meds[0].stoppedAt).toBeNull();
 
-    await page.click('nav button[data-tab="day"]');
+    await page.click('nav.bar [data-tab="day"]');
     await page.fill('#dpick', addDays(today(), -1));
     expect(await page.locator('#v-day button[data-med]').count()).toBe(0);
     await openTab(page, 'set');
@@ -87,13 +87,13 @@ test.describe('Medication log', () => {
     await expect(page.locator('#v-set')).toContainText('Beendet ab');
     expect(await page.locator('#v-set button[data-mdel]').count()).toBe(0);
 
-    await page.click('nav button[data-tab="day"]');
+    await page.click('nav.bar [data-tab="day"]');
     await page.fill('#dpick', addDays(start, 1));
     expect(await page.locator('#v-day button[data-med="medA"]').count()).toBe(2);
     await page.fill('#dpick', stopAt);
     expect(await page.locator('#v-day button[data-med="medA"]').count()).toBe(0);
 
-    await page.click('nav button[data-tab="week"]');
+    await openTab(page, 'week');
     await page.selectOption('#wsel', '1');
     await expect(page.locator('#v-week')).toContainText('Testmed A');
     await expect(page.locator('#v-week')).toContainText('50 %');
@@ -131,7 +131,7 @@ test.describe('Medication log', () => {
       settings: { name: '', start: today(), days: 90, carbGoal: 50, questions: '', lastBackup: null,
         meds: [{ id: 'medA', name: 'Testmed A', dose: '10 mg', category: 'Medikament' }] },
     }));
-    await page.click('nav button[data-tab="day"]');
+    await page.click('nav.bar [data-tab="day"]');
 
     // untouched: no key at all in S.days[today].meds
     let d = await page.evaluate(() => S.days[today()]);
@@ -190,7 +190,7 @@ test.describe('Medication log', () => {
       save();
     }, start);
 
-    await page.click('nav button[data-tab="week"]');
+    await openTab(page, 'week');
     const text = await page.locator('#v-week').textContent();
     expect(text).toContain('Einnahme diese Woche');
     expect(text).toContain('50 %'); // 1 of 2 logged days taken
@@ -219,7 +219,7 @@ test.describe('Medication log', () => {
     expect(result.adherence).toEqual({ taken: 1, logged: 2 });
     expect(result.raw).toEqual([null, 'yes', 1]);
 
-    await page.click('nav button[data-tab="week"]');
+    await openTab(page, 'week');
     await page.selectOption('#wsel', '1');
     await expect(page.locator('#v-week')).toContainText('50 %');
     await expect(page.locator('#v-week')).toContainText('1/2 Tage');
@@ -295,7 +295,7 @@ test.describe('Medication log', () => {
       return { doses, unchanged: JSON.stringify(S.doseChanges) === before };
     });
     expect(result).toEqual({ doses: ['5 mg', '10 mg', '10 mg', '20 mg', '20 mg'], unchanged: true });
-    await page.click('nav button[data-tab="day"]');
+    await page.click('nav.bar [data-tab="day"]');
     await page.fill('#dpick', '2026-09-05');
     await expect(page.locator('#v-day .panel:has(h2:text-is("Medikamente"))')).toContainText('5 mg');
     await page.fill('#dpick', '2026-09-25');
@@ -356,10 +356,10 @@ test.describe('Medication log', () => {
     expect(raw.saved.days[laterLog].meds.medA).toBe(true);
     expect(raw.saved.doseChanges).toHaveLength(1);
     expect(raw.adherence).toEqual({ taken: 1, logged: 1 });
-    await page.click('nav button[data-tab="day"]');
+    await page.click('nav.bar [data-tab="day"]');
     await page.fill('#dpick', laterLog);
     expect(await page.locator('#v-day button[data-med="medA"]').count()).toBe(0);
-    await page.click('nav button[data-tab="week"]');
+    await openTab(page, 'week');
     await page.selectOption('#wsel', '1');
     await expect(page.locator('#v-week')).toContainText('1/1 Tage');
 

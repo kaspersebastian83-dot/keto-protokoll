@@ -118,12 +118,12 @@ test.describe('Milestones on Heute, in the morning check and in the report', () 
     await page.selectOption('#s_goal_step', '2.5');
     expect(await page.evaluate(() => S.settings.goal)).toEqual({ weight: 85.5, step: 2.5 });
     expect(JSON.parse(await page.evaluate(() => localStorage.getItem('ketoProtokoll_v1'))).settings.goal).toEqual({ weight: 85.5, step: 2.5 });
-    await page.click('nav button[data-tab="day"]');
+    await page.click('nav.bar [data-tab="day"]');
     await expect(page.locator('#milestones .ms-tick')).toHaveCount(5); // 95 · 92,5 · 90 · 87,5 · 85,5
     await openTab(page, 'set');
     await page.click('#goalClear');
     expect(await page.evaluate(() => S.settings.goal)).toBeNull();
-    await page.click('nav button[data-tab="day"]');
+    await page.click('nav.bar [data-tab="day"]');
     await expect(page.locator('#milestones')).toHaveCount(0);
   });
 

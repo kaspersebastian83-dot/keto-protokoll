@@ -12,20 +12,25 @@ test.describe('Nav bar fixed height (Part A)', () => {
     expect(await nav()).toEqual({ height: wide.height, overflow: false });
   });
 
-  test('"Mehr" holds Labor, Drucken and Einstellungen, marks them as current and closes again', async ({ page }) => {
+  test('"Mehr" holds Drucken, Einstellungen and Mahlzeit, marks the open one and closes again', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState());
     await page.setViewportSize({ width: 320, height: 800 });
     const more = page.locator('#moreBtn'), menu = page.locator('#moreMenu');
     await expect(menu).toBeHidden();
-    for (const [name, view] of [['Labor', '#v-lab'], ['Drucken', '#v-print'], ['Einstellungen', '#v-set']]) {
+    await expect(menu.locator('a')).toHaveText(['Drucken', 'Einstellungen', 'Mahlzeit']);
+    for (const [name, view] of [['Drucken', '#v-print'], ['Einstellungen', '#v-set']]) {
       await more.click();
       await expect(more).toHaveAttribute('aria-expanded', 'true');
-      await expect(menu.getByRole('tab', { name })).toBeInViewport({ ratio: 1 });
-      await menu.getByRole('tab', { name }).click();
+      await expect(menu.getByRole('link', { name })).toBeInViewport({ ratio: 1 });
+      await menu.getByRole('link', { name }).click();
       await expect(page.locator(view)).toBeVisible();
+      await expect(page.locator('h1')).toHaveText(name);
       await expect(menu).toBeHidden();
       await expect(more).toHaveClass(/\bon\b/);
+      await more.click();
+      await expect(menu.getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
+      await more.click();
     }
     await more.click();
     await page.keyboard.press('Escape');
@@ -37,6 +42,26 @@ test.describe('Nav bar fixed height (Part A)', () => {
     await openTab(page, 'day');
     await expect(more).not.toHaveClass(/\bon\b/);
   });
+
+  test('Verlauf holds Diagramme, Woche and Labor as tabs under the title', async ({ page }) => {
+    await gotoApp(page);
+    await seed(page, blankState());
+    const tabs = page.locator('#subtabs');
+    await expect(tabs).toBeHidden();
+    await page.locator('nav.bar [data-tab="trend"]').click();
+    await expect(page.locator('h1')).toHaveText('Verlauf');
+    await expect(tabs.getByRole('tab')).toHaveText(['Diagramme', 'Woche', 'Labor']);
+    for (const [name, view] of [['Woche', '#v-week'], ['Labor', '#v-lab'], ['Diagramme', '#v-trend']]) {
+      await tabs.getByRole('tab', { name }).click();
+      await expect(page.locator(view)).toBeVisible();
+      await expect(tabs.getByRole('tab', { name })).toHaveAttribute('aria-selected', 'true');
+      await expect(tabs.getByRole('tab', { selected: true })).toHaveCount(1);
+      await expect(page.locator('nav.bar [data-part="verlauf"]')).toHaveAttribute('aria-current', 'page');
+    }
+    await openTab(page, 'day');
+    await expect(tabs).toBeHidden();
+    await expect(page.locator('h1')).toHaveText('Heute');
+  });
 });
 
 test.describe('Removed Literatur tab', () => {
@@ -44,8 +69,7 @@ test.describe('Removed Literatur tab', () => {
     await gotoApp(page);
     await seed(page, { ...blankState(), refRead: { example: true } });
 
-    await expect(page.locator('nav button[role="tab"]')).toHaveCount(6);
-    await expect(page.locator('nav button[data-tab="lit"]')).toHaveCount(0);
+    await expect(page.locator('[data-tab="lit"]')).toHaveCount(0);
     await expect(page.locator('#v-lit')).toHaveCount(0);
     expect(await page.evaluate(() => S.refRead)).toEqual({ example: true });
     expect(await page.evaluate(() => REFERENCES.length)).toBe(13);

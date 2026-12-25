@@ -12,7 +12,7 @@ const row = (page, id) => page.locator(`#historicalComparison [data-compare="${i
 async function openComparison(page, state) {
   await gotoApp(page);
   await seed(page, state);
-  await page.locator('nav button[data-tab="trend"]').click();
+  await page.locator('nav.bar [data-tab="trend"]').click();
 }
 
 test.describe('Historical period comparison', () => {
@@ -58,8 +58,8 @@ test.describe('Historical period comparison', () => {
     await expect(row(page, 'w').locator('.period-side-archive')).toContainText('90 → 88 kg');
     expect(await page.evaluate(() => document.querySelector('#experimentOverview') === window.__overview &&
       document.querySelector('#v-trend .chart') === window.__chart)).toBe(true);
-    await page.locator('nav button[data-tab="day"]').click();
-    await page.locator('nav button[data-tab="trend"]').click();
+    await page.locator('nav.bar [data-tab="day"]').click();
+    await page.locator('nav.bar [data-tab="trend"]').click();
     await expect(page.locator('#historicalArchive')).toHaveValue('0');
   });
 
@@ -171,7 +171,7 @@ test.describe('Historical period comparison', () => {
       .toEqual(['w', 'waist']);
     await seed(page, blankState({ archive: [entry(period(oldStart, 28,
       { [oldStart]: { w: 82 }, [addDays(oldStart, 7)]: { w: 80 } }), addDays(oldStart, 20))] }));
-    await page.locator('nav button[data-tab="trend"]').click();
+    await page.locator('nav.bar [data-tab="trend"]').click();
     await expect(page.locator('#historicalComparisonContent')).toContainText('Für diesen Vergleich liegen noch nicht genügend Wochen mit Daten vor.');
     await expect(page.locator('#historicalComparison .period-compare-row')).toHaveCount(0);
   });
@@ -238,7 +238,7 @@ test.describe('Historical period comparison', () => {
     await page.evaluate(() => localStorage.setItem(RECOVERY_KEY, 'synthetic recovery sentinel'));
     const before = await page.evaluate(() => { window.__savedS = S; return { live: JSON.stringify(S), archive: JSON.stringify(S.archive),
       key: localStorage.getItem(KEY), recovery: localStorage.getItem(RECOVERY_KEY), lastBackup: S.settings.lastBackup }; });
-    await page.locator('nav button[data-tab="trend"]').click();
+    await page.locator('nav.bar [data-tab="trend"]').click();
     await page.locator('#historicalArchive').selectOption('0');
     expect(await page.evaluate(() => ({ sameRef: S === window.__savedS, live: JSON.stringify(S), archive: JSON.stringify(S.archive),
       key: localStorage.getItem(KEY), recovery: localStorage.getItem(RECOVERY_KEY), lastBackup: S.settings.lastBackup })))
@@ -266,7 +266,7 @@ test.describe('Historical period comparison', () => {
       viewArchivedReport = () => { throw new Error('viewArchivedReport called'); };
     });
     try {
-      await page.locator('nav button[data-tab="trend"]').click();
+      await page.locator('nav.bar [data-tab="trend"]').click();
       await expect(row(page, 'w')).toBeVisible();
       await page.locator('#historicalArchive').selectOption('0');
       await expect(row(page, 'w')).toBeVisible();
@@ -307,9 +307,9 @@ test.describe('Historical period comparison', () => {
     await expect(page.locator('#cmpChart')).toContainText('Gewicht');
   });
 
-  test('release and storage metadata remain synchronized at 1.23.0', async ({ page }) => {
+  test('release and storage metadata remain synchronized at 1.24.0', async ({ page }) => {
     await gotoApp(page);
     expect(await page.evaluate(() => ({ version: VERSION, schema: DATA_VERSION, key: KEY, recovery: RECOVERY_KEY })))
-      .toEqual({ version: '1.23.0', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
+      .toEqual({ version: '1.24.0', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
   });
 });

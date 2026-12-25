@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { gotoApp, seed, blankState, today, addDays } = require('./helpers');
+const { gotoApp, seed, blankState, today, addDays, openTab } = require('./helpers');
 
 // Synthetic values only. Start 14 days ago: weeks 1 and 2 are complete, today is day 1 of week 3.
 function twoWeeks(extra = {}) {
@@ -18,7 +18,7 @@ test.describe('Weekly recap on Woche', () => {
   test('shows weekly means, weekly values and the difference to the week before', async ({ page }) => {
     await gotoApp(page);
     await seed(page, twoWeeks());
-    await page.click('nav button[data-tab="week"]');
+    await openTab(page, 'week');
     await page.selectOption('#wsel', '2');
     await expect(page.locator('#weekRecapHeading')).toHaveText('Rückblick Woche 2');
     await expect(page.locator('#weekRecap .fold > .sub')).toContainText('Δ zur Vorwoche');
@@ -38,7 +38,7 @@ test.describe('Weekly recap on Woche', () => {
   test('week 1 has no comparison, a running week says so, and an empty week says there is nothing yet', async ({ page }) => {
     await gotoApp(page);
     await seed(page, twoWeeks());
-    await page.click('nav button[data-tab="week"]');
+    await openTab(page, 'week');
     await page.selectOption('#wsel', '1');
     await expect(page.locator('#weekRecap .fold > .sub')).not.toContainText('Vorwoche');
     await expect(recapRow(page, 'w').locator('.recap-delta')).toHaveText('');
@@ -52,7 +52,7 @@ test.describe('Weekly recap on Woche', () => {
   test('a complete weekly check-in folds away; an incomplete one stays open', async ({ page }) => {
     await gotoApp(page, { defaultView: true });
     await seed(page, twoWeeks());
-    await page.click('nav button[data-tab="week"]');
+    await openTab(page, 'week');
     await page.selectOption('#wsel', '2');
     await expect(page.locator('#weekForm details')).not.toHaveAttribute('open', '');
     await expect(page.locator('#weekForm .fold-hint')).toHaveText('vollständig');
@@ -67,7 +67,7 @@ test.describe('Weekly recap on Woche', () => {
     await page.click('#weekForm summary'); // the user opens it: remembered
     await expect(page.locator('#w_waist')).toBeVisible();
     await page.reload();
-    await page.click('nav button[data-tab="week"]');
+    await openTab(page, 'week');
     await page.selectOption('#wsel', '2');
     await expect(page.locator('#w_waist')).toBeVisible();
   });
@@ -79,7 +79,7 @@ test.describe('Recap updates', () => {
     const state = twoWeeks();
     state.weeks[2] = { waist: 103 };
     await seed(page, state);
-    await page.click('nav button[data-tab="week"]');
+    await openTab(page, 'week');
     await page.selectOption('#wsel', '2');
     await expect(page.locator('#weekForm .fold-hint')).toHaveText('1 von 5');
     await page.fill('#w_waist', '102,5');
@@ -109,11 +109,11 @@ test.describe('Recap card on Heute', () => {
     await expect(card.locator('.recap-row').nth(0)).toHaveText(/Gewicht\s*Ø\s*Δ −1 kg/);
     await expect(card.locator('.recap-row').nth(1)).toHaveText(/Blutdruck sys\s*Ø\s*Δ −4 mmHg/);
     await card.locator('[data-open-recap]').click();
-    await expect(page.locator('nav button[data-tab="week"]')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#subtabs [data-tab="week"]')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#wsel')).toHaveValue('2');
     await expect(page.locator('#weekRecap')).toBeInViewport();
     await expect(page.locator('#weekRecap .recap-list')).toBeVisible();
-    await page.click('nav button[data-tab="day"]');
+    await page.click('nav.bar [data-tab="day"]');
     await expect(card).toHaveCount(0);
     await page.reload();
     await expect(card).toHaveCount(0);

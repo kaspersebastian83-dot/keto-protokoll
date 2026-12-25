@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { gotoApp, seed, blankState, today, addDays } = require('./helpers');
+const { gotoApp, seed, blankState, today, addDays, openTab } = require('./helpers');
 
 // Synthetic values only.
 function weights(values, extra = {}) {
@@ -21,7 +21,7 @@ test.describe('7-day weight mean', () => {
   test('the weight chart shows single readings as dots and the mean as a line, on screen and in print', async ({ page }) => {
     await gotoApp(page);
     await seed(page, weights([92, 91.6, 91.8, 91.2, 91, 90.8, 90.6, 90.4]));
-    await page.click('nav button[data-tab="trend"]');
+    await page.click('nav.bar [data-tab="trend"]');
     const chart = page.locator('#fixedCharts figure').first();
     await expect(chart.locator('circle.raw')).toHaveCount(8);
     await expect(chart.locator('path.avg')).toHaveCount(1);
@@ -63,13 +63,13 @@ test.describe('Event markers', () => {
     expect(await page.evaluate(() => S.days[today()].ev)).toBe('Geburtstag');
     await expect(page.locator('[data-ev="Urlaub"]')).toHaveAttribute('aria-pressed', 'false');
 
-    await page.click('nav button[data-tab="trend"]');
+    await page.click('nav.bar [data-tab="trend"]');
     // Every drawn chart carries the marker (weight, and carbs with its limit line); empty charts draw nothing.
     for (const i of [0, 4]) await expect(page.locator('#fixedCharts figure').nth(i).locator('line.evm')).toHaveCount(1);
     await expect(page.locator('#fixedCharts figure').nth(1).locator('svg')).toHaveCount(0);
     expect(await page.evaluate(() => chartSet().filter(html => html.includes('class="evm"')).length)).toBe(2);
     await expect(page.locator('#fixedCharts figure').first().locator('svg text', { hasText: 'Geburtstag' })).toHaveCount(1);
-    await page.click('nav button[data-tab="week"]');
+    await openTab(page, 'week');
     await expect(page.locator('#weekRecap')).toContainText('Geburtstag');
     expect(await page.evaluate(() => reportHTML())).toContain('<b>Ereignisse:</b>');
   });
@@ -105,13 +105,13 @@ test.describe('Within the agreed limits', () => {
       { id: 'bp', label: 'Blutdruck', days: 4, within: 2 },
       { id: 'g', label: 'Blutzucker', days: 3, within: 2 },
     ]); // pulse has a value but no agreed limit: not counted
-    await page.click('nav button[data-tab="trend"]');
+    await page.click('nav.bar [data-tab="trend"]');
     await expect(page.locator('#limitsPanel [data-limit="bp"]')).toContainText('2 von 4');
     await expect(page.locator('#limitsPanel [data-limit="bp"] .recap-delta')).toHaveText('50 %');
     await expect(page.locator('#limitsPanel')).toContainText('mit dem Arzt vereinbarten Grenzen');
     const tops = await page.evaluate(() => ['#experimentSummary', '#limitsPanel'].map(s => document.querySelector(s).getBoundingClientRect().top));
     expect(tops[0]).toBeLessThan(tops[1]);
-    await page.click('nav button[data-tab="week"]');
+    await openTab(page, 'week');
     await expect(page.locator('#weekRecap [data-limit="g"]')).toHaveText('Blutzucker 2 von 3 Tagen (67 %)');
     expect(await page.evaluate(() => reportHTML())).toContain('Innerhalb der vereinbarten Grenzen: Blutdruck an 2 von 4 Tagen (50 %)');
   });
@@ -133,7 +133,7 @@ test.describe('Within the agreed limits', () => {
     state.settings.alerts = blankState().settings.alerts;
     state.settings.alertHistory = [{ date: null, value: blankState().settings.alerts }];
     await seed(page, state);
-    await page.click('nav button[data-tab="trend"]');
+    await page.click('nav.bar [data-tab="trend"]');
     await expect(page.locator('#limitsPanel')).toHaveCount(0);
     expect(await page.evaluate(() => reportHTML())).not.toContain('Innerhalb der vereinbarten Grenzen');
   });

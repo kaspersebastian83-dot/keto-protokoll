@@ -18,7 +18,7 @@ test.describe('Fixed chart readability', () => {
     await seed(page, state);
     const before = await page.evaluate(() => ({ live: JSON.stringify(S), key: localStorage.getItem(KEY),
       recovery: localStorage.getItem(RECOVERY_KEY) }));
-    await page.locator('nav button[data-tab="trend"]').click();
+    await page.locator('nav.bar [data-tab="trend"]').click();
 
     await expect(fixed(page)).toHaveCount(7);
     expect(await fixed(page).locator('.chart-title').allTextContents()).toEqual(titles);
@@ -45,7 +45,7 @@ test.describe('Fixed chart readability', () => {
     expect(await page.evaluate(() => ({ live: JSON.stringify(S), key: localStorage.getItem(KEY),
       recovery: localStorage.getItem(RECOVERY_KEY) }))).toEqual(before);
     expect(await page.evaluate(() => ({ version: VERSION, schema: DATA_VERSION, key: KEY, recovery: RECOVERY_KEY })))
-      .toEqual({ version: '1.23.0', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
+      .toEqual({ version: '1.24.0', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
   });
 
   test('screen presentation preserves observation and goal geometry, BP values, and non-color series distinction', async ({ page }) => {
@@ -56,7 +56,7 @@ test.describe('Fixed chart readability', () => {
       days: { [start]: { w: 0, k: 1, c: 0, sys1: 120, dia1: 80, sys2: 130, dia2: 84 },
         [change]: { w: 80, k: 1.5, c: 40, sys1: 122, dia1: 78 } },
     }));
-    await page.locator('nav button[data-tab="trend"]').click();
+    await page.locator('nav.bar [data-tab="trend"]').click();
     const geometry = await page.evaluate(() => {
       const parse = html => new DOMParser().parseFromString(html, 'text/html');
       const paths = doc => [...doc.querySelectorAll('svg path')].map(el => el.getAttribute('d'));
@@ -100,7 +100,7 @@ test.describe('Fixed chart readability', () => {
   test('empty, goal-only, and sparse charts state exactly what is drawn with accessible SVG descriptions', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState());
-    await page.locator('nav button[data-tab="trend"]').click();
+    await page.locator('nav.bar [data-tab="trend"]').click();
     await expect(fixed(page).nth(0)).toContainText('Noch keine Messwerte.');
     await expect(fixed(page).nth(0).locator('svg')).toHaveCount(0);
     await expect(fixed(page).nth(4)).toContainText('Noch keine Messwerte. Der hinterlegte Zielverlauf wird angezeigt.');
@@ -110,7 +110,7 @@ test.describe('Fixed chart readability', () => {
     const start = addDays(today(), -8);
     await seed(page, blankState({ settings: { ...blankState().settings, start, days: 21 },
       days: { [start]: { w: 0, c: 0 }, [addDays(start, 7)]: { g: 95 } } }));
-    await page.locator('nav button[data-tab="trend"]').click();
+    await page.locator('nav.bar [data-tab="trend"]').click();
     await expect(fixed(page).nth(0).locator('circle')).toHaveCount(1);
     await expect(fixed(page).nth(0).locator('.chart-meta')).toContainText('1 dargestellter Wert');
     await expect(fixed(page).nth(1).locator('circle')).toHaveCount(1);
@@ -124,7 +124,7 @@ test.describe('Fixed chart readability', () => {
     await expect(fixed(page).nth(3).locator('svg')).toHaveCount(0);
     await seed(page, blankState({ settings: { ...blankState().settings, start, days: 21 },
       days: { [start]: { w: 0 }, [addDays(start, 7)]: { w: 80 } } }));
-    await page.locator('nav button[data-tab="trend"]').click();
+    await page.locator('nav.bar [data-tab="trend"]').click();
     await expect(fixed(page).nth(0).locator('circle')).toHaveCount(2);
     await expect(fixed(page).nth(0).locator('.chart-meta')).toContainText('2 dargestellte Werte');
     await expect(page.locator('#experimentSummary .summary-row')).toHaveCount(0);

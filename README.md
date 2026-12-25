@@ -6,19 +6,21 @@ with a printable weekly fridge sheet and a report for discussion with a doctor.
 
 ## Areas
 
-The app has four areas that share one switcher, one installation, one offline cache and one backup file:
+The app has four areas that share one bar at the bottom (Heute, Essen, Training, Verlauf, Mehr), one installation,
+one offline cache and one backup file:
 
 | Area | Page | Storage key |
 |---|---|---|
-| Protokoll | `index.html` | `ketoProtokoll_v1` |
+| Protokoll: Heute, Verlauf (Diagramme, Woche, Labor), Drucken, Einstellungen | `index.html` | `ketoProtokoll_v1` |
 | Essen: week plan, Sunday prep, recipes, shopping list with prices and budget | `essen/index.html`, data in `essen-daten.js` | `ketoEssen_v1` |
-| Gym: copy of [gym-log](https://github.com/kaspersebastian83-dot/gym-log) 1.4.2 | `gym/index.html` | `gymlog.v1` |
-| Mahlzeit: copy of [mahlzeit](https://github.com/kaspersebastian83-dot/mahlzeit) | `mahlzeit/index.html` | `mahlzeit.v1` |
+| Training: copy of [gym-log](https://github.com/kaspersebastian83-dot/gym-log) 1.4.2, in German here | `gym/index.html` | `gymlog.v1` |
+| Mahlzeit, under Mehr: copy of [mahlzeit](https://github.com/kaspersebastian83-dot/mahlzeit) | `mahlzeit/index.html` | `mahlzeit.v1` |
 
 Gym and Mahlzeit keep their original storage keys. In the same browser on the same GitHub Pages address they
 therefore continue with the data of the standalone apps. Apps on an iPhone home screen each have their own storage,
-so there the data has to be moved by export and import. The copies differ from the originals only in the
-switcher, the icon and manifest paths, the service worker registration and, for Mahlzeit, the removed Google Fonts request.
+so there the data has to be moved by export and import (Training → Daten reads the file of the standalone app).
+The copies differ from the originals in the shared bar and look, the German wording of Training, the icon and
+manifest paths, the service worker registration and, for Mahlzeit, the removed Google Fonts request.
 
 To change the meal plan, edit `WEEK`, `RECIPES`, `PREP` and `SHOP` in `essen-daten.js`.
 
@@ -60,7 +62,8 @@ In the [Dropbox App Console](https://www.dropbox.com/developers/apps) that app n
 
 ## Structure
 
-- `bereiche.css` – the shared look of every page: font, colours for light and dark, area switcher, orb and link rows
+- `bereiche.css` – the shared look of every page: font, colours for light and dark, bar at the bottom, tabs under the title, orb and link rows
+- `leiste.js` – fills the bar at the bottom, the same on every page
 - `orb.js` – draws the ribbed orb that shows progress on Heute, in the week plan, in Gym and in Mahlzeit
 - `sync.js`, `sync-merge.js` – the optional Dropbox sync: sign-in and transfer, and combining two copies of the data
 - `fonts/` – Inter, served locally (SIL Open Font License, `fonts/OFL.txt`)

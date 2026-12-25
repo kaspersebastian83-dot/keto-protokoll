@@ -33,7 +33,7 @@ test.describe('Backup reminder escalation (Part B)', () => {
       settings: { name: '', start: today(), days: 90, carbGoal: 50, questions: '', lastBackup: addDays(today(), -7), meds: [] },
       days: sixLoggedDays(),
     }));
-    await page.click('nav button[data-tab="day"]');
+    await page.click('nav.bar [data-tab="day"]');
 
     await expect(page.locator('#nudge')).toBeVisible();
     await expect(page.locator('#nudge')).toContainText('Letztes Backup vor 7 Tagen');
@@ -46,7 +46,7 @@ test.describe('Backup reminder escalation (Part B)', () => {
       settings: { name: '', start: today(), days: 90, carbGoal: 50, questions: '', lastBackup: addDays(today(), -14), meds: [] },
       days: sixLoggedDays(),
     }));
-    await page.click('nav button[data-tab="day"]');
+    await page.click('nav.bar [data-tab="day"]');
 
     await expect(page.locator('#nudge')).toBeHidden();
     await expect(page.locator('#backupWarn')).toBeVisible();
@@ -59,7 +59,7 @@ test.describe('Backup reminder escalation (Part B)', () => {
       settings: { name: '', start: today(), days: 90, carbGoal: 50, questions: '', lastBackup: null, meds: [] },
       days: sixLoggedDays(),
     }));
-    await page.click('nav button[data-tab="day"]');
+    await page.click('nav.bar [data-tab="day"]');
 
     await expect(page.locator('#backupWarn')).toBeVisible();
     await expect(page.locator('#backupWarn')).toContainText('Noch kein Backup gemacht');
@@ -71,7 +71,7 @@ test.describe('Backup reminder escalation (Part B)', () => {
       settings: { name: '', start: today(), days: 90, carbGoal: 50, questions: '', lastBackup: addDays(today(), -14), meds: [] },
       days: sixLoggedDays(),
     }));
-    await page.click('nav button[data-tab="day"]');
+    await page.click('nav.bar [data-tab="day"]');
     await expect(page.locator('#backupWarn')).toBeVisible();
 
     const [download] = await Promise.all([
@@ -90,7 +90,7 @@ test.describe('Backup reminder escalation (Part B)', () => {
       settings: { name: '', start: today(), days: 90, carbGoal: 50, questions: '', lastBackup: addDays(today(), -14), meds: [] },
       days: sixLoggedDays(),
     }));
-    await page.click('nav button[data-tab="day"]');
+    await page.click('nav.bar [data-tab="day"]');
     await expect(page.locator('#backupWarn')).toBeVisible();
 
     await page.click('#backupWarnDismiss');
@@ -100,13 +100,13 @@ test.describe('Backup reminder escalation (Part B)', () => {
 
     // Still today: reloading keeps the dismissal in effect.
     await page.reload();
-    await page.click('nav button[data-tab="day"]');
+    await page.click('nav.bar [data-tab="day"]');
     await expect(page.locator('#backupWarn')).toHaveCount(0);
 
     // Simulate the dismissal having been recorded on a prior day: it must not carry over.
     await page.evaluate(() => { S.settings.backupWarnDismissed = addDays(today(), -1); save(); });
     await page.reload();
-    await page.click('nav button[data-tab="day"]');
+    await page.click('nav.bar [data-tab="day"]');
     await expect(page.locator('#backupWarn')).toBeVisible();
   });
 });

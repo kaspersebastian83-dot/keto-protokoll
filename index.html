@@ -19,13 +19,11 @@ html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
 body{margin:0;background-color:var(--paper);color:var(--text);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
 /* Inter widens hyphens with tabular figures, so only number columns use them. */
 table,input,.recap-value,.recap-delta,.summary-delta,.summary-range,.tt-value{font-variant-numeric:tabular-nums}
-.wrap{max-width:680px;margin:0 auto;padding:0 20px 64px}
-.top{margin:0 -20px 12px}
-header h1{font-weight:650;font-size:1.9rem;line-height:1.15;color:var(--text);margin:6px 0 2px;letter-spacing:-.025em}
-.overview{margin:12px 0 4px}
-.overview.empty{margin:0}
-.overview .orb{max-width:178px}
-.daytoggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:-6px 0 0;padding:0;border:0;background:none;font:inherit;font-size:.95rem;color:var(--muted);text-align:left;cursor:pointer}
+.wrap{max-width:680px;margin:0 auto;padding:0 20px 120px}
+.top{margin:0 -20px 4px}
+.overview{margin:4px 0 14px}
+.overview.empty{grid-template-columns:minmax(0,1fr)}
+.daytoggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:-14px 0 0;padding:0;border:0;background:none;font:inherit;font-size:.95rem;color:var(--muted);text-align:left;cursor:pointer}
 .daytoggle::after{content:"";width:7px;height:7px;flex:none;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
 .daytoggle[aria-expanded="true"]::after{transform:rotate(225deg)}
 body:not(.strip-open) .strip,body:not(.strip-open) .daynav.quiet{display:none}
@@ -42,19 +40,6 @@ body:not(.strip-open) .strip,body:not(.strip-open) .daynav.quiet{display:none}
 .strip .today{outline:2px solid var(--ink);outline-offset:1.5px}
 .strip .cur{border:2px solid var(--s2)}
 .strip .alert-dot{position:absolute;top:-2px;right:-2px;width:6px;height:6px;border-radius:50%;background:var(--warn)}
-nav{display:flex;gap:2px;padding:5px;margin-bottom:16px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:5;border-radius:999px;background:var(--field);box-shadow:var(--float)}
-.dock{display:contents}
-nav #moreBtn.on{color:var(--ink);font-weight:600}
-.more-menu{position:absolute;z-index:6;right:0;top:calc(100% + 8px);min-width:200px;padding:6px;border-radius:24px;background:var(--field);box-shadow:var(--float)}
-.more-menu button{flex-direction:row;justify-content:flex-start;gap:12px;width:100%;padding:8px 14px;border-radius:18px;font-size:1rem}
-.more-menu button[aria-selected="true"]{background:var(--pill)}
-nav button{flex:1 1 0;min-width:52px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;padding:5px 7px;font:inherit;font-size:.68rem;font-weight:500;line-height:1.2;color:var(--muted);cursor:pointer;border-radius:999px;white-space:nowrap;transition:background-color .2s,color .2s}
-nav button svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-nav button{position:relative;z-index:1}
-nav button[aria-selected="true"]{color:var(--ink);font-weight:600}
-/* Soft pill behind the selected tab. It slides between tabs. */
-.nav-lens{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:0;border-radius:999px;pointer-events:none;opacity:0;background:var(--pill);transition:transform .4s cubic-bezier(.3,1.1,.45,1),width .4s cubic-bezier(.3,1.1,.45,1),opacity .2s}
-.nav-lens.on{opacity:1}
 /* No boxes: sections sit on the page and are only divided by a hairline. */
 .panel{padding:20px 0;border-bottom:1px solid var(--sep)}
 .panel .panel{padding:0 0 18px;border:0}
@@ -289,7 +274,7 @@ path.avg{stroke-width:2.6}
 #status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 32px);background:var(--text);color:var(--field);padding:10px 18px;border-radius:999px;font-size:.9rem;font-weight:500;box-shadow:var(--float);opacity:0;transition:opacity .2s;pointer-events:none;z-index:6}
 #status.show{opacity:1}
 [hidden]{display:none!important}
-@media (max-width:540px){.row{grid-template-columns:1fr 140px}.strip{grid-template-columns:repeat(15,1fr)}header h1{font-size:1.45rem}}
+@media (max-width:540px){.row{grid-template-columns:1fr 140px}.strip{grid-template-columns:repeat(15,1fr)}}
 @media (max-width:330px){.overview-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:450px){.summary-range{white-space:nowrap}.summary-basis{grid-column:1/-1;grid-row:3;text-align:left}}
 @media (max-width:450px){
@@ -303,15 +288,10 @@ path.avg{stroke-width:2.6}
  #v-day .bp-line b{flex:1 1 100%;min-width:0}
  #v-day .bp-line .inp{flex:1 1 100%}
  #v-day .bp-line input{flex:1 1 0;min-width:0}
- #v-day .weekly-checkin-card .btn{width:100%}
+ #v-day .weekly-checkin-card .btn{width:calc(100% - 34px)}
 }
-@media (max-width:700px){
- html{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
- .wrap{padding-bottom:112px}
- .more-menu{top:auto;bottom:calc(100% + 8px)}
- nav{position:fixed;top:auto;left:20px;right:20px;bottom:calc(8px + env(safe-area-inset-bottom,0px));margin:0}
- #status{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-}
+html{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));scroll-padding-top:calc(52px + env(safe-area-inset-top,0px))}
+#status{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .tt-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tt-head h2{margin:0}
@@ -361,6 +341,23 @@ path.avg{stroke-width:2.6}
 .tt-picker button{min-height:44px}
 .tt-note{font-size:.75rem;margin-top:8px}
 .mc-launch{margin:4px 0 12px}
+.mc-launch[hidden]{display:none}
+/* The day as a path: one mark per step, joined by a line. Green is done, blue is next. */
+.mark{display:none}
+.path .step{position:relative;padding-top:4px;padding-bottom:4px;border-bottom:0}
+.path .mark{display:block;position:relative;z-index:1;flex:none;box-sizing:border-box;width:22px;height:22px;margin-right:4px;border:2px solid var(--soft);border-radius:50%;background:var(--paper)}
+.path [data-state="next"] .mark{border-color:var(--ink);background:var(--ink);box-shadow:inset 0 0 0 4px var(--paper)}
+.path [data-state="done"] .mark{border-color:var(--keto);background:var(--keto)}
+.path [data-state="done"] .mark::after{content:"";position:absolute;left:4.5px;top:4.5px;width:9px;height:5px;border-left:2px solid var(--paper);border-bottom:2px solid var(--paper);transform:rotate(-45deg)}
+.path .step::after{content:"";position:absolute;left:10px;top:43px;bottom:-21px;width:2px;background:var(--soft)}
+.path .step[data-state="done"]::after{background:var(--keto)}
+.path>.step:last-child::after,.path .step:has(>details[open])::after{display:none}
+.step-row{display:flex;align-items:center;gap:8px;min-height:56px;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.step-row h2{margin:0}
+a.step-row::after{content:"";flex:none;width:8px;height:8px;margin-right:6px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg)}
+a.step-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
+.path .weekly-checkin-card{padding-bottom:16px}
+.path .weekly-checkin-card>p,.path .weekly-checkin-card>.btn{margin-left:34px}
 .mc-launch .btn{flex:1;min-height:48px}
 .morning-check h2{font-size:1.5rem;margin:2px 0 2px;color:var(--text)}
 .morning-check .mc-inputs{display:flex;align-items:center;justify-content:center;gap:10px;margin:22px 0 10px;min-height:64px}
@@ -515,29 +512,14 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 <body>
 <div class="wrap">
  <div class="top">
- <div class="areas" role="navigation" aria-label="Bereiche"><a href="index.html" aria-current="page">Protokoll</a><a href="essen/index.html">Essen</a><a href="gym/index.html">Gym</a><a href="mahlzeit/index.html">Mahlzeit</a></div>
  <header>
-  <h1>Keto-Protokoll</h1>
+  <h1 id="title">Heute</h1>
   <button type="button" class="daytoggle" id="stripToggle" aria-expanded="false" aria-controls="strip"><span id="hsub"></span><span class="vh">, andere Tage zeigen</span></button>
   <p class="nudge" id="nudge" hidden></p>
  </header>
  <div class="strip" id="strip" aria-label="Übersicht aller Tage"></div>
- <section class="overview" id="overview" aria-label="Heute im Überblick" hidden><div class="orb"></div></section>
  </div>
- <nav>
-  <span class="nav-lens" id="navLens" aria-hidden="true"></span>
-  <div class="dock" role="tablist" aria-label="Protokoll">
-   <button role="tab" data-tab="day" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16" rx="4"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="12" cy="14.7" r="1.4" fill="currentColor"/></svg><span>Heute</span></button>
-   <button role="tab" data-tab="week" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="16" rx="4"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 14.7h9"/></svg><span>Woche</span></button>
-   <button role="tab" data-tab="trend" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17l5.5-5.5 4 4L21 7M15.5 7H21v5.5"/></svg><span>Verlauf</span></button>
-  </div>
-  <button type="button" id="moreBtn" aria-expanded="false" aria-controls="moreMenu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg><span>Mehr</span></button>
-  <div class="more-menu" id="moreMenu" role="tablist" aria-label="Mehr" hidden>
-   <button role="tab" data-tab="lab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6.2L4.8 18.3A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.6-2.7L14 9.2V3M7.6 15h8.8"/></svg><span>Labor</span></button>
-   <button role="tab" data-tab="print" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8V3.5h10V8M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v6.5H7z"/></svg><span>Drucken</span></button>
-   <button role="tab" data-tab="set" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Einstellungen</span></button>
-  </div>
- </nav>
+ <div class="tabs" id="subtabs" role="tablist" aria-label="Verlauf" hidden><button type="button" role="tab" data-tab="trend">Diagramme</button><button type="button" role="tab" data-tab="week">Woche</button><button type="button" role="tab" data-tab="lab">Labor</button></div>
  <main>
   <section id="v-day"></section>
   <section id="v-week" hidden></section>
@@ -548,6 +530,7 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
   <section id="v-gi" hidden></section>
  </main>
 </div>
+<nav class="bar" data-here="heute" data-root="" aria-label="Bereiche"></nav>
 <div id="status" role="status" aria-live="polite"></div>
 <dialog id="carbCalc" class="carb-dialog" aria-labelledby="carbCalcTitle" aria-describedby="carbCalcHelp">
  <h2 id="carbCalcTitle">KH berechnen</h2>
@@ -589,6 +572,7 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 <div id="print"></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
+<script src="leiste.js"></script>
 <script src="orb.js"></script>
 <script src="essen-daten.js"></script>
 <script src="sync-merge.js"></script>
@@ -598,7 +582,7 @@ const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
 const GYM_KEY='gymlog.v1',MAHLZEIT_KEY='mahlzeit.v1'; // owned by gym/ and mahlzeit/
 const CORRUPT_PREFIX='ketoProtokoll_corrupt_';
-const VERSION='1.23.0'; // keep in sync with package.json, package-lock.json, and sw.js
+const VERSION='1.24.0'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
@@ -1211,22 +1195,29 @@ function saveUi(){try{localStorage.setItem(UI_KEY,JSON.stringify(ui))}catch(e){}
 /* Heute shows one line per section. Opening one closes the others, unless "Alles aufklappen" (ui.dayAll) is on. */
 const DAY_SECTIONS=['due','plan','meds','diary','more'];
 const dayOpen=new Set(ui.dayAll===true?DAY_SECTIONS:[]);
-const dayFold=(id,title,body,attrs='')=>`<div class="panel" ${attrs}><details class="fold" data-day="${id}"${dayOpen.has(id)?' open':''}><summary><h2>${title}</h2><span class="fold-hint" data-hint="${id}"></span></summary>${body}</details></div>`;
+// A step of the day's path carries a mark: done, next or still open (set in renderOverview).
+const MARK='<span class="mark" aria-hidden="true"></span>';
+const dayFold=(id,title,body,attrs='')=>`<div class="panel step" data-step="${id}" ${attrs}><details class="fold" data-day="${id}"${dayOpen.has(id)?' open':''}><summary>${MARK}<h2>${title}</h2><span class="fold-hint" data-hint="${id}"></span></summary>${body}</details></div>`;
+// The bar at the bottom names the part; the tabs under the title name the views of "Verlauf".
+const PART={day:'heute',gi:'heute',trend:'verlauf',week:'verlauf',lab:'verlauf',print:'drucken',set:'einstellungen'};
+const TITLE={heute:'Heute',verlauf:'Verlauf',drucken:'Drucken',einstellungen:'Einstellungen'};
+const HASH={heute:'day',verlauf:'trend',woche:'week',labor:'lab',drucken:'print',einstellungen:'set'}; // links from the other parts
 const foldAttr=id=>`data-fold="${id}"${ui.open&&ui.open[id]===true?' open':''}`;
 function applyStripToggle(){
- const visible=curTab==='day'||curTab==='week',toggle=$('#stripToggle');
+ const visible=curTab==='day',toggle=$('#stripToggle');
  toggle.hidden=!visible;toggle.setAttribute('aria-expanded',ui.strip===true?'true':'false');
  document.body.classList.toggle('strip-open',ui.strip===true);
 }
 function renderHead(){
  const st=S.settings,t=today(),i=diffDays(st.start,t)+1;
+ $('#title').textContent=curTab==='day'&&curDate!==t?fd(curDate,{day:'numeric',month:'long'}):TITLE[PART[curTab]];
  $('#hsub').textContent=(st.name?st.name+', ':'')+(i<1?`Start am ${fd(st.start,{day:'numeric',month:'long'})}`:i>N()?`Zeitraum abgeschlossen (${N()} Tage)`:`Tag ${i} von ${N()}, Woche ${Math.ceil(i/7)}`);
  let h='';
  for(let k=0;k<N();k++){const ds=addDays(st.start,k),d=S.days[ds];const n=d?['w','g','k','sys','c'].filter(f=>d[f]!=null).length:0;
   const flagged=d&&hasAlertsSet(ds)&&checkAlerts(d,ds).length>0;
   h+=`<button type="button" data-date="${ds}" class="${n>=4?'done':n?'part':''}${ds===t?' today':''}${ds===curDate&&curTab==='day'?' cur':''}" title="Tag ${k+1}, ${fd(ds)}" aria-label="Tag ${k+1}, ${fd(ds)}${flagged?', außerhalb vereinbarter Grenze':''}">${flagged?'<span class="alert-dot"></span>':''}</button>`}
  $('#strip').innerHTML=h;
- $('#strip').hidden=curTab!=='day'&&curTab!=='week';
+ $('#strip').hidden=curTab!=='day';
  applyStripToggle();
  renderOverview();
  const nd=$('#nudge');
@@ -1405,7 +1396,7 @@ morningCheckDialog.addEventListener('close',()=>{
  if(curTab==='day'){renderDay();renderHead()}
  if(mcSaveFailed)status('Speichern fehlgeschlagen – bitte Backup exportieren');
  else if(mcSaved)status(mcSaved===1?'1 Messung gespeichert':`${mcSaved} Messungen gespeichert`);
- const launcher=$('#morningCheckOpen')||mcLauncher;if(launcher&&launcher.isConnected)launcher.focus();
+ const launcher=$('#morningCheckOpen')||$('#nextAct button')||mcLauncher;if(launcher&&launcher.isConnected)launcher.focus();
 });
 
 /* ---------- day ---------- */
@@ -1586,7 +1577,6 @@ function updateTodayProgress(d){
  const due=dueMeasurementIds(curDate),extra=MEASUREMENT_IDS.filter(id=>!due.includes(id));
  progress.textContent=todayProgressText(d,due);
  renderOverview();
- const launch=$('#morningCheckLaunch');if(launch)launch.hidden=!due.some(id=>!measurementComplete(id,d));
  const summary=$('#todayExtraSummary');if(summary)summary.innerHTML=extraSummaryText(d,extra);
 }
 function commitmentMilestones(length){
@@ -1662,22 +1652,20 @@ function renderDay(){
  let h=`${corruptWarnHTML()}${alertHits.length?alertPanelHTML(alertHits,curDate):''}${showBackupWarn?backupWarnHTML():''}<div class="daynav${curDate===today()?' quiet':''}"><div class="datebar"><button type="button" class="btn" data-nav="-1" aria-label="Vorheriger Tag">‹</button><input type="date" id="dpick" value="${curDate}" aria-label="Datum"><button type="button" class="btn" data-nav="1" aria-label="Nächster Tag">›</button>${curDate!==today()?'<button type="button" class="btn" data-nav="0">Heute</button>':''}</div>
  <p class="sub" style="margin-bottom:12px">${fd(curDate,{weekday:'long',day:'numeric',month:'long'})}${inR?`, Tag ${i+1}`:', außerhalb des Zeitraums'}</p></div>`;
  const isToday=curDate===today();
- // On today every section is a fold; other days keep the plain form.
+ // On today every section is a fold and a step of the day's path; other days keep the plain form.
  const section=(id,title,body,attrs)=>isToday?dayFold(id,title,body,attrs):`<div class="panel" ${attrs||''}><h2>${title}</h2>${body}</div>`;
- if(isToday)h+='<div class="daylist">';
+ if(isToday)h+=`<section class="hero overview" id="overview" aria-label="Heute im Überblick"><div class="orb"></div><div id="nextText" aria-live="polite"></div></section><div class="btns mc-launch" id="nextAct"></div>`;
+ let morning;
  if(quick){
   const due=dueMeasurementIds(curDate),extra=MEASUREMENT_IDS.filter(id=>!due.includes(id));
-  const openDue=due.some(id=>!measurementComplete(id,d));
-  h=h.replace(/<div class="daylist">$/,`<div class="btns mc-launch" id="morningCheckLaunch"${openDue?'':' hidden'}><button type="button" class="btn primary" id="morningCheckOpen">Morgen-Check starten</button></div>$&`);
-  h+=dayFold('due','Messungen',`<p class="vh" id="todayProgress" aria-live="polite" aria-atomic="true">${todayProgressText(d,due)}</p>
+  morning=dayFold('due','Messungen',`<p class="vh" id="todayProgress" aria-live="polite" aria-atomic="true">${todayProgressText(d,due)}</p>
   ${due.map(id=>`<div class="today-measurement" data-today-measurement="${id}">${todayMeasurementBody(id,d)}</div>`).join('')}
   ${extra.length?`<details class="today-extra" id="todayExtra"><summary id="todayExtraSummary">${extraSummaryText(d,extra)}</summary>${extra.map(id=>measurementInputHTML(id,d)).join('')}</details>`:''}`,'id="todayDue"');
  }else{
-  h+=`<div class="panel"><h2>Morgens, nüchtern</h2>${MEASUREMENT_IDS.map(id=>measurementInputHTML(id,d)).join('')}</div>`;
+  morning=`<div class="panel"><h2>Morgens, nüchtern</h2>${MEASUREMENT_IDS.map(id=>measurementInputHTML(id,d)).join('')}</div>`;
  }
- if(isToday)h+=`<div id="dayPlanSlot">${dayPlanHTML()}</div>`;
  const medHTML=meds.length?section('meds','Medikamente',`${meds.map(m=>{const v=(d.meds||{})[m.id];return `<div class="row"><div class="lbl"><b>${esc(m.name)}</b><small>${esc(medDoseOnDate(m,curDate))}${m.category?' · '+esc(m.category):''}</small></div><div class="seg" role="group" aria-label="${esc(m.name)}">${[['1','Genommen'],['0','Nicht genommen']].map(([k,l])=>{const on=(k==='1'&&v===true)||(k==='0'&&v===false);return `<button type="button" data-med="${m.id}" data-mv="${k}" class="${on?'on':''}" aria-pressed="${on}">${l}</button>`}).join('')}</div></div>`}).join('')}`):'';
- h+=`${quick?medHTML:''}${section('diary','Über den Tag',`
+ const diaryHTML=section('diary','Über den Tag',`
   ${numRow('c','Kohlenhydrate',`grob geschätzt, Limit ${carbGoalOnDate(curDate)} g`,'g',d,'numeric',plausMsg('c',d))}
  ${scaleRow('en','Energie','1 schlapp, 5 topfit',d)}
  ${scaleRow('hu','Hunger','1 kaum, 5 stark',d)}
@@ -1686,22 +1674,23 @@ function renderDay(){
  ${commitmentSummaryHTML()}
  <div class="row wide"><div class="lbl"><b>Beschwerden</b><small>antippen, was heute auffiel</small></div><div class="chips">${SYMS.map(s=>{const on=(d.sym||[]).includes(s);return `<button type="button" data-sym="${esc(s)}" class="${on?'on':''}" aria-pressed="${on}">${s}</button>`}).join('')}</div></div>
  <div class="row wide event-row"><label for="f_ev"><b>Ereignis</b><small>erscheint als Markierung in den Diagrammen</small></label><input id="f_ev" type="text" data-t="ev" maxlength="40" autocomplete="off" placeholder="z. B. Urlaub" value="${esc(d.ev)}"><div class="chips" role="group" aria-label="Ereignis vorschlagen">${EVENT_CHIPS.map(e=>`<button type="button" data-ev="${esc(e)}" class="${d.ev===e?'on':''}" aria-pressed="${d.ev===e}">${esc(e)}</button>`).join('')}</div></div>
- <div class="row wide"><label for="f_note"><b>Notiz</b><small>optional</small></label><textarea id="f_note" data-t="note">${esc(d.note)}</textarea></div>`)}
- ${quick?'':medHTML}`;
- if(isToday){
-  const recapWeek=quick?recapCardWeek(curDate):null;
-  h+=dayFold('more','Fortschritt',`${recapWeek?recapCardHTML(recapWeek):''}${quick?todayTrendHTML()+milestonesHTML():''}${commitmentTodayHTML()}<div class="area-links" id="areaLinks"></div>`,'id="dayMore"')+
-   `</div><button type="button" class="quiet-btn" id="dayAll" aria-pressed="${ui.dayAll===true}">${ui.dayAll===true?'Alles zuklappen':'Alles aufklappen'}</button>`;
- }
- if(quick){
-  const dueWeek=weeklyCheckinDueWeek(curDate);
+ <div class="row wide"><label for="f_note"><b>Notiz</b><small>optional</small></label><textarea id="f_note" data-t="note">${esc(d.note)}</textarea></div>`);
+ if(!isToday)h+=morning+diaryHTML+medHTML;
+ else{
+  // In the order of the day: morning, medication, meals, training, evening, and once a week the check-in.
+  const recapWeek=quick?recapCardWeek(curDate):null,dueWeek=quick?weeklyCheckinDueWeek(curDate):null;
+  let week='';
   if(dueWeek!==null){
    const {completed,total}=weeklyCheckinProgress(dueWeek);
-   h+=`<div class="panel weekly-checkin-card"><h2>Wochen-Check-in</h2>
+   week=`<div class="panel step weekly-checkin-card" data-step="week" data-week="${dueWeek}"><div class="step-row">${MARK}<h2>Wochen-Check-in</h2></div>
     <p class="sub">${dueWeek===weekOf(curDate)?'Zeit für den Wochen-Check-in.':`Woche ${dueWeek} nachtragen.`}</p>
     <p>Woche ${dueWeek} · ${completed} von ${total} Wochenwerten erfasst</p>
     <button type="button" class="btn" data-open-week="${dueWeek}">Wochen-Check-in öffnen</button></div>`;
   }
+  h+=`${quick?'':morning}<div class="daylist path">${quick?morning:''}${medHTML}<div id="dayPlanSlot">${dayPlanHTML()}</div>
+   <div class="panel step" data-step="gym"><a class="step-row" data-row="gym" href="gym/index.html">${MARK}<h2>Training</h2><span class="fold-hint" data-hint="gym"></span></a></div>
+   ${diaryHTML}${week}</div>
+   <div class="daylist">${dayFold('more','Fortschritt',`${recapWeek?recapCardHTML(recapWeek):''}${quick?todayTrendHTML()+milestonesHTML():''}${commitmentTodayHTML()}<div class="area-links" id="areaLinks"></div>`,'id="dayMore"')}</div><button type="button" class="quiet-btn" id="dayAll" aria-pressed="${ui.dayAll===true}">${ui.dayAll===true?'Alles zuklappen':'Alles aufklappen'}</button>`;
  }
  $('#v-day').innerHTML=h;
  renderOverview(); // fills the status of each section
@@ -1714,9 +1703,9 @@ function readArea(key){try{const v=JSON.parse(localStorage.getItem(key));return 
 function gymStatus(){
  const gym=readArea(GYM_KEY),sessions=Array.isArray(gym?.sessions)?gym.sessions.filter(s=>plainObject(s)&&typeof s.date==='string'&&!isNaN(new Date(s.date))):[];
  const monday=addDays(today(),1-isoWeekday(today())),n=sessions.filter(s=>iso(new Date(s.date))>=monday).length;
- if(plainObject(gym?.draft))return {value:'Läuft gerade',share:n/2,text:'Einheit läuft'};
- const next=sessions.at(-1)?.type==='A'?'B':'A';
- return {value:`${n} von 2`,note:`dann ${next}`,share:n/2,text:`${n} von 2 diese Woche, weiter mit ${next}`};
+ if(plainObject(gym?.draft))return {value:'Läuft gerade',share:n/2,text:'Einheit läuft',done:false};
+ const next=sessions.at(-1)?.type==='A'?'B':'A',trained=sessions.some(s=>iso(new Date(s.date))===today());
+ return {value:`${n} von 2`,note:`dann ${next}`,share:n/2,text:`${n} von 2 diese Woche, weiter mit ${next}`,done:trained||n>=2};
 }
 const MAHLZEIT_GOALS=[7,30,90,365]; // milestones of the Mahlzeit area
 function mahlzeitStatus(){
@@ -1725,23 +1714,54 @@ function mahlzeitStatus(){
  const n=dates.length?diffDays(dates.at(-1),today()):0;
  return {value:n===1?'1 Tag':`${n} Tage`,share:n/(MAHLZEIT_GOALS.find(goal=>goal>n)||n),text:n===1?'1 Tag ohne':`${n} Tage ohne`};
 }
-// One orb at the top of today, and one short status per section. Only counts what is already stored or ticked.
+// The head of today: the orb, the next step with one button, and one short status per step of the path.
+// Only counts what is already stored or ticked.
 function renderOverview(){
- const box=$('#overview');if(!box)return;
- box.hidden=curTab!=='day'||curDate!==today();if(box.hidden)return;
+ const box=$('#overview');if(!box)return; // only on today
  const d=S.days[today()]||{},i=diffDays(S.settings.start,today()),due=i>=0&&i<N()?dueMeasurementIds(today()):[];
  const done=due.filter(id=>measurementComplete(id,d)).length;
- const meals=window.KetoPlan?KetoPlan.dayPlan(today()).meals.length:0,eaten=window.KetoPlan?KetoPlan.eatenOn(today()).slots.length:0;
- const meds=S.settings.meds.filter(m=>medAppliesOnDate(m,today())),diary=['c','en','hu','plan'];
+ const plan=window.KetoPlan?KetoPlan.dayPlan(today()).meals:[],ate=window.KetoPlan?KetoPlan.eatenOn(today()).slots:[];
+ const meals=plan.length,eaten=ate.length;
+ const meds=S.settings.meds.filter(m=>medAppliesOnDate(m,today())),taken=meds.filter(m=>d.meds?.[m.id]!=null).length;
+ const diary=['c','en','hu','plan'],noted=diary.filter(f=>d[f]!=null).length;
+ const gym=gymStatus(),mahlzeit=mahlzeitStatus(),weekCard=$('#v-day [data-step="week"]');
+ const week=weekCard?weeklyCheckinProgress(+weekCard.dataset.week):null;
  const count=(n,of)=>of?[`${n} von ${of}`,n===of]:['',false];
- const hints={due:due.length?count(done,due.length):['keine geplant',false],plan:count(eaten,meals),meds:count(meds.filter(m=>d.meds?.[m.id]!=null).length,meds.length),
-  diary:count(diary.filter(f=>d[f]!=null).length,diary.length),more:[progressNews(),true]};
+ const hints={due:due.length?count(done,due.length):['keine geplant',false],plan:count(eaten,meals),meds:count(taken,meds.length),
+  diary:count(noted,diary.length),gym:[gym.value,gym.done],more:[progressNews(),true]};
  for(const [id,[text,full]] of Object.entries(hints)){const el=$(`[data-hint="${id}"]`);if(el){el.textContent=text;el.classList.toggle('full',full)}}
- const gym=gymStatus(),mahlzeit=mahlzeitStatus(),links=$('#areaLinks');
- if(links)links.innerHTML=[['gym','gym/index.html','Training',gym],['mahlzeit','mahlzeit/index.html','Ohne Fast Food',mahlzeit]].map(([id,href,label,x])=>`<a class="pr" data-row="${id}" href="${href}" aria-label="${label}: ${x.text}"><span>${label}</span><b>${x.value}</b></a>`).join('');
+ $('[data-row="gym"]')?.setAttribute('aria-label',`Training: ${gym.text}`);
+ const links=$('#areaLinks');
+ if(links)links.innerHTML=`<a class="pr" data-row="mahlzeit" href="mahlzeit/index.html" aria-label="Ohne Fast Food: ${mahlzeit.text}"><span>Ohne Fast Food</span><b>${mahlzeit.value}</b></a>`;
  const total=due.length+meals,ready=done+eaten,orb=box.querySelector('.orb');
  orb.hidden=!window.Orb||!total;box.classList.toggle('empty',orb.hidden);
  if(!orb.hidden)Orb.show(orb,{share:ready/total,label:'Heute',value:`${Math.round(ready/total*100)} %`,text:`Heute ${ready} von ${total} erledigt, Messungen und Mahlzeiten zusammen`});
+ // The path: [done so far, of]. Training is never demanded, it only shows its state.
+ const progress={due:[done,due.length],meds:[taken,meds.length],plan:[eaten,meals],diary:[noted,diary.length],week:week?[week.completed,week.total]:[0,0]};
+ const steps=[...document.querySelectorAll('#v-day .path [data-step]')].map(el=>el.dataset.step).filter(id=>progress[id]?.[1]);
+ const open=steps.filter(id=>progress[id][0]<progress[id][1]);
+ // The next step is the first open one from where the user already is, so a skipped step does not block the day.
+ const reached=Math.max(-1,...steps.map((id,n)=>progress[id][0]>0?n:-1));
+ const next=open.find(id=>steps.indexOf(id)>=reached)||open[0]||null;
+ document.querySelectorAll('#v-day .path [data-step]').forEach(el=>{
+  const id=el.dataset.step,p=progress[id];
+  el.dataset.state=id===next?'next':(id==='gym'?gym.done:p&&p[1]&&p[0]===p[1])?'done':'';
+ });
+ const meal=plan.find(m=>!ate.includes(m.slot)),left=due.length-done;
+ const NEXT={
+  due:()=>['Morgen-Check',left===1?'1 Messung steht an.':`${left} Messungen stehen an.`,'<button type="button" class="btn primary" id="morningCheckOpen">Morgen-Check starten</button>'],
+  meds:()=>['Medikamente',`${taken} von ${meds.length} eingetragen.`,'<button type="button" class="btn primary" data-next-open="meds">Medikamente eintragen</button>'],
+  plan:()=>[`${meal.label}: ${esc(meal.name)}`,`${eaten} von ${meals} Mahlzeiten gegessen.`,`<button type="button" class="btn primary" data-next-meal="${meal.slot}">Als gegessen abhaken</button>`],
+  diary:()=>['Über den Tag','Kohlenhydrate, Energie, Hunger und Plan festhalten.','<button type="button" class="btn primary" data-next-open="diary">Tag eintragen</button>'],
+  week:()=>['Wochen-Check-in',`Die Wochenwerte für Woche ${weekCard.dataset.week} fehlen noch.`,`<button type="button" class="btn primary" data-open-week="${weekCard.dataset.week}">Wochenwerte eintragen</button>`]
+ };
+ const [title,text,act]=next?NEXT[next]():['Für heute ist alles erledigt.',gym.done?'':`Training: ${gym.text}.`,''];
+ const sig=title+text+act,head=$('#nextText'),slot=$('#nextAct');
+ if(head.dataset.sig!==sig){ // unchanged: keep the button, and with it the focus
+  const focused=slot.contains(document.activeElement);
+  head.dataset.sig=sig;head.innerHTML=`<b>${title}</b>${text?`<p>${text}</p>`:''}`;slot.innerHTML=act;slot.hidden=!act;
+  if(focused)(slot.querySelector('button')||head).focus?.();
+ }
 }
 // News that would otherwise stay unseen inside the closed section "Fortschritt".
 function progressNews(){
@@ -1762,7 +1782,14 @@ function dayPlanHTML(){
  ${carbs}
  ${plan.evening.length?`<p class="plan-evening"><b>Heute Abend für morgen.</b> ${plan.evening.map(esc).join('. ')}.</p>`:''}
  ${plan.prep?'<div class="btns"><a class="btn" href="essen/index.html#vorkochen">Vorkochen für die Woche</a></div>':''}
- ${shopRowHTML()}`,'id="dayPlan"').replace('class="panel"','class="panel day-plan"');
+ ${shopRowHTML()}`,'id="dayPlan"').replace('class="panel step"','class="panel step day-plan"');
+}
+// Opens one step of today and brings it into view, from the button at the top.
+function openDaySection(id){
+ if(ui.dayAll!==true)dayOpen.clear();dayOpen.add(id);
+ document.querySelectorAll('#v-day details[data-day]').forEach(f=>{f.open=dayOpen.has(f.dataset.day)});
+ const fold=$(`#v-day details[data-day="${id}"]`);if(!fold)return;
+ fold.scrollIntoView({block:'start'});fold.querySelector('summary').focus({preventScroll:true});
 }
 function refreshDayPlan(){
  const slot=$('#dayPlanSlot');if(!slot){renderOverview();return}
@@ -2038,6 +2065,11 @@ $('#v-day').addEventListener('click',e=>{
   return;
  }
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.nextOpen){openDaySection(b.dataset.nextOpen);return}
+ if(b.dataset.nextMeal){
+  const meal=KetoPlan.dayPlan(today()).meals.find(m=>m.slot===b.dataset.nextMeal);
+  status(KetoPlan.toggleMeal(today(),b.dataset.nextMeal)?`${meal?meal.label:'Mahlzeit'} abgehakt`:'Speichern nicht möglich');refreshDayPlan();return;
+ }
  if(b.id==='dayAll'){
   ui.dayAll=ui.dayAll!==true;saveUi();dayOpen.clear();if(ui.dayAll)DAY_SECTIONS.forEach(id=>dayOpen.add(id));
   renderDay();renderHead();$('#dayAll').focus();return;
@@ -3454,27 +3486,30 @@ $('#importFile').addEventListener('change',e=>{
 
 /* ---------- tabs ---------- */
 const R={day:renderDay,week:renderWeek,lab:renderLab,trend:renderTrend,print:renderPrint,set:renderSet,gi:renderGi};
-function placeNavLens(animate=true){
- const lens=$('#navLens'),tab=document.querySelector('nav button[aria-selected="true"]'),button=tab?.closest('#moreMenu')?$('#moreBtn'):tab;
- if(!lens)return;
- if(!button||!button.offsetWidth){lens.classList.remove('on');return}
- animate=animate&&lens.classList.contains('on'); // first placement: no slide in from the left
- if(!animate)lens.style.transition='none';
- lens.style.width=button.offsetWidth+'px';
- lens.style.transform=`translateX(${button.offsetLeft}px)`;
- lens.classList.add('on');
- if(!animate){void lens.offsetWidth;lens.style.transition=''}
+function show(tab){
+ curTab=tab;const part=PART[tab];
+ window.Leiste?.set(part);window.Leiste?.menu(false);
+ $('#subtabs').hidden=part!=='verlauf';
+ document.querySelectorAll('#subtabs [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
+ Object.keys(R).forEach(k=>$('#v-'+k).hidden=k!==tab);R[tab]();renderHead();
 }
-function show(tab){curTab=tab;document.querySelectorAll('nav [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));$('#moreBtn').classList.toggle('on',['lab','print','set'].includes(tab));moreMenu(false);Object.keys(R).forEach(k=>$('#v-'+k).hidden=k!==tab);R[tab]();renderHead();placeNavLens()}
-window.addEventListener('resize',()=>placeNavLens(false));
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>placeNavLens(false));
 $('#stripToggle').addEventListener('click',()=>{ui.strip=ui.strip!==true;saveUi();applyStripToggle()});
-// "Mehr" holds the tabs that are not needed every day.
-function moreMenu(open){$('#moreMenu').hidden=!open;$('#moreBtn').setAttribute('aria-expanded',String(open))}
-$('#moreBtn').addEventListener('click',()=>moreMenu($('#moreMenu').hidden));
-document.addEventListener('click',e=>{if(!e.target.closest('nav'))moreMenu(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#moreMenu').hidden){moreMenu(false);$('#moreBtn').focus()}});
-document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const changed=b.dataset.tab!==curTab;show(b.dataset.tab);if(changed)window.scrollTo(0,0)});
+function openTab(e){
+ const b=e.target.closest('[data-tab]');if(!b)return;
+ e.preventDefault();const changed=b.dataset.tab!==curTab;
+ if(b.dataset.tab==='day'&&!changed&&curDate!==today())curDate=today(); // "Heute" always leads back to today
+ show(b.dataset.tab);if(changed)window.scrollTo(0,0);
+}
+document.querySelector('nav.bar').addEventListener('click',openTab);
+$('#subtabs').addEventListener('click',openTab);
+// A link from another part names its view in the address (index.html#verlauf). The name is taken out again,
+// so a reload starts on Heute as before.
+function hashTab(){
+ const tab=HASH[location.hash.slice(1)];if(!tab)return null;
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ return tab;
+}
+window.addEventListener('hashchange',()=>{const tab=hashTab();if(tab){flushPendingEdit();show(tab);window.scrollTo(0,0)}}); // keep what is being typed: the view is drawn again
 $('#strip').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;curDate=b.dataset.date;show('day')});
 $('#nudge').addEventListener('click',e=>{
  const id=e.target.dataset.section;if(!id)return;
@@ -3559,6 +3594,7 @@ async function checkStorage(){
  if(curTab==='set')renderSet();
 }
 checkStorage();
+{const tab=hashTab();if(tab&&tab!=='day')show(tab)} // opened from another part; down here every view can render
 
 /* Registers sw.js for offline support. Only takes effect over HTTPS (e.g. GitHub
    Pages) — 'serviceWorker' is undefined under file://, so this silently no-ops

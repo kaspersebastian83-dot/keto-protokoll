@@ -13,7 +13,7 @@ const metric = (page, id) => page.locator(`#historicalComparison [data-compare="
 async function open(page, live) {
   await gotoApp(page);
   await seed(page, live);
-  await page.locator('nav button[data-tab="trend"]').click();
+  await page.locator('nav.bar [data-tab="trend"]').click();
 }
 
 test.describe('Historical comparison visualization', () => {
@@ -256,7 +256,7 @@ test.describe('Historical comparison visualization', () => {
     const empty = period(start);
     empty.archive = [archive(period(old))];
     await seed(page, empty);
-    await page.locator('nav button[data-tab="trend"]').click();
+    await page.locator('nav.bar [data-tab="trend"]').click();
     await expect(page.locator('#historicalComparisonContent')).toContainText('noch nicht genügend Wochen mit Daten');
     await expect(page.locator('#historicalComparisonContent .comparison-value-track')).toHaveCount(0);
   });
@@ -267,7 +267,7 @@ test.describe('Historical comparison visualization', () => {
     live.archive = [archive(period(start, entries(start, 'w', [84, 82, 80])))];
     await open(page, live);
     expect(await page.evaluate(() => ({ version: VERSION, schema: DATA_VERSION, key: KEY, recovery: RECOVERY_KEY })))
-      .toEqual({ version: '1.23.0', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
+      .toEqual({ version: '1.24.0', schema: 7, key: 'ketoProtokoll_v1', recovery: 'ketoProtokoll_recovery_v1' });
     const report = await page.evaluate(() => reportHTML());
     expect(report).not.toContain('comparison-value-track');
     expect(report).not.toContain('historicalComparison');

@@ -404,7 +404,7 @@ The 1–5 buttons for Energie and Hunger are replaced by a draggable bar (`role=
 - The user found the app overwhelming, so every screen shows less at once. Nothing was removed: each function is one tap further in. Keep it that way when adding features: a new section starts closed and shows one short status.
 - Heute shows the orb, the Morgen-Check button and one line per section (Messungen, Mahlzeiten, Medikamente, Über den Tag, Fortschritt) with its count. Opening a section closes the others; "Alles aufklappen" keeps them all open (`ui.dayAll`, device only). Seit Start, Etappenziele, the commitment, the weekly recap card, Training and Mahlzeit are in Fortschritt, which names news in its status.
 - Agreed-limit alerts, unreadable data and the backup reminder are never folded away.
-- The tab bar has Heute, Woche, Verlauf and Mehr (Labor, Drucken, Einstellungen). The day line in the header opens the day grid and the date picker.
+- The tab bar had Heute, Woche, Verlauf and Mehr (Labor, Drucken, Einstellungen); 1.24.0 replaced it with one bar for all parts. The day line in the header opens the day grid and the date picker.
 - Verlauf lists the charts with their change and opens the weight chart; all sections in Einstellungen start closed. The choice is kept per device.
 - Essen, Gym: later days, storage notes, prices, past sessions and the exercises that are not next start closed. Prices in the shopping list appear on request; the total stays once a price is known.
 - Boxes, tints and shadows are gone; sections are divided by a hairline. Only the tab bar floats.
@@ -418,6 +418,16 @@ The 1–5 buttons for Energie and Hunger are replaced by a draggable bar (`role=
 - Heute shows a notice only when the user has to act or nothing was synced for three days. A sync in the last seven days counts as a backup for the backup reminder.
 - A running gym session and view preferences stay on their device. "Alles löschen" disconnects the device and leaves the file and other devices unchanged.
 - Not covered by tests: the real Dropbox service. The tests use a stand-in for its API.
+
+#### One path through the app (1.24.0) — COMPLETE
+
+- The user wanted the app more coherent, with a clear path through each part. Every page now has the same frame: the title names the part, small tabs under the title name its views, and one bar at the bottom (`leiste.js`) leads to Heute, Essen, Training, Verlauf and Mehr (Drucken, Einstellungen, Mahlzeit). The row of area names at the top is gone.
+- Verlauf holds Diagramme, Woche and Labor. Another page reaches a view through the address (`index.html#verlauf`, `#woche`, `#labor`, `#drucken`, `#einstellungen`); the name is removed again, so a reload starts on Heute.
+- Heute is a path in the order of the day: Messungen, Medikamente, Mahlzeiten, Training, Über den Tag and, when due, the Wochen-Check-in. Each step has a mark (green done, blue next). The head names the next step with one button: start the morning check, tick the next meal, open the step. The next step is the first open one from where the user already is, so a skipped step never blocks the day; when all later steps are done, the open earlier one comes back. Training shows its state and is never demanded. Fortschritt is not a step and sits below the path.
+- Essen and Training open the same way: orb, what comes next, one button. Essen's tabs follow the week (Woche, Einkauf, Vorkochen, Rezepte); one or two days before the prep day the week points to the shopping list, and each list ends with a line to the next step.
+- Training is in German like the rest (Einheit, Satz, Wdh., Pause), with a decimal comma for shown weights. Stored data, ids and the export format are unchanged.
+- Mahlzeit keeps its order flow; the order bar appears with the first item and sits above the bar of the app.
+- Keep it that way: a new view becomes a tab of its part, not a new entry in the bar; a new daily task becomes a step of the path with a count.
 
 ### Later possibilities
 

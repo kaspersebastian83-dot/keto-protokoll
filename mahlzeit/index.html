@@ -25,8 +25,7 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--sys-bg);color:var(--label);font-family:var(--font);
   -webkit-font-smoothing:antialiased;letter-spacing:-.01em;overscroll-behavior-y:none}
-.top{position:relative;z-index:31;border-radius:0;padding-bottom:10px}
-.top .areas{margin:0}
+.top{position:relative;z-index:31;border-radius:0;padding-bottom:0}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;text-align:left}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px solid var(--act);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -91,18 +90,20 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 .menuprice{margin:12px 20px 0;font-size:11.5px;line-height:1.4;color:var(--label3)}
 
 /* ── bottom toolbar ────────────────────── */
-.toolbar{position:fixed;left:20px;right:20px;bottom:calc(10px + var(--safe-b));z-index:28;max-width:508px;margin:0 auto;
+.toolbar{position:fixed;left:20px;right:20px;bottom:calc(74px + var(--safe-b));z-index:28;max-width:508px;margin:0 auto;
   padding:6px;display:flex;gap:6px;align-items:center;background:var(--field);border-radius:99px;box-shadow:var(--float)}
+/* The order bar appears with the first item; the stats are also behind "Bilanz" at the top. */
+.toolbar:has(#cartbtn:disabled){display:none}
 .btn{flex:1;height:50px;border-radius:99px;background:var(--act);color:var(--field);font-size:17px;font-weight:600;
   display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,opacity .12s}
 .btn:active{transform:scale(.975);opacity:.88}
 .btn[disabled]{background:var(--sys-fill);color:var(--label2);transform:none}
 .btn .c{font-size:13px;font-weight:500;opacity:.8}
 .btn.round{flex:0 0 50px;width:50px;background:var(--pill);color:var(--act);font-size:19px}
-.spacer{height:130px}
+.spacer{height:170px}
 
 /* ── toast ─────────────────────────────── */
-.toast{width:max-content;max-width:calc(100vw - 32px);position:fixed;left:50%;transform:translateX(-50%) translateY(10px);bottom:104px;z-index:95;
+.toast{width:max-content;max-width:calc(100vw - 32px);position:fixed;left:50%;transform:translateX(-50%) translateY(10px);bottom:calc(168px + var(--safe-b));z-index:95;
   background:var(--text);color:var(--field);
   padding:12px 18px;border-radius:99px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;
   transition:opacity .25s,transform .25s;box-shadow:var(--float)}
@@ -334,7 +335,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 </head>
 <body>
 <div class="screen">
-  <div class="top"><div class="areas" role="navigation" aria-label="Bereiche"><a href="../index.html">Protokoll</a><a href="../essen/index.html">Essen</a><a href="../gym/index.html">Gym</a><a href="index.html" aria-current="page">Mahlzeit</a></div></div>
+  <div class="top"></div>
   <nav class="nav" id="nav"><span class="t">Mahlzeit</span><button class="r" id="navstats">Bilanz</button></nav>
   <div class="sheettop">
     <h1 class="largetitle" id="lt">Mahlzeit</h1>
@@ -349,6 +350,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
   <button class="btn" id="cartbtn" disabled><span>Bestellen</span><span class="c" id="cartsum"></span></button>
   <button class="btn round" id="statsbtn" aria-label="Bilanz"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V11M10 19V5M16 19v-6M22 19H2"/></svg></button>
 </div>
+<nav class="bar" data-here="mahlzeit" data-root="../" aria-label="Bereiche"></nav>
 <div class="toast" id="toast"></div>
 
 <section class="confirm" id="confirm" role="dialog" aria-modal="true" aria-labelledby="confirmtitle" aria-describedby="confirmsub">
@@ -435,6 +437,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
   <button class="destruct" id="resetall">Alle Daten löschen</button>
 </div></div>
 
+<script src="../leiste.js"></script>
 <script src="../orb.js"></script>
 <script src="../sync-merge.js"></script>
 <script src="../sync.js"></script>

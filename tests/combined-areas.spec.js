@@ -120,10 +120,10 @@ test('the orb in the other areas follows meals and gym sets', async ({ page }) =
     await expect(orb).toBeHidden();
   }
   await page.goto('/gym/index.html');
-  await expect(orb).toHaveAttribute('aria-label', 'This week: 0 of 2');
-  await page.getByRole('button', { name: /Start Session A/ }).click();
+  await expect(orb).toHaveAttribute('aria-label', 'Diese Woche: 0 von 2');
+  await page.getByRole('button', { name: 'Einheit A starten', exact: true }).click();
   await page.locator('[data-act="tick"]').first().click();
-  await expect(orb).toHaveAttribute('aria-label', 'Sets done: 1 of 17');
+  await expect(orb).toHaveAttribute('aria-label', 'Sätze: 1 von 17');
   await page.goto('/mahlzeit/index.html');
   await expect(orb).toHaveAttribute('aria-label', '0 Tage ohne Fast Food');
 });
@@ -141,7 +141,8 @@ test('Sunday links to the prep steps and has no carbohydrate button', async ({ p
   await page.locator('#dayPlan input').first().check();
   await expect(page.locator('#planCarbs')).toHaveCount(0);
   await page.getByRole('link', { name: 'Vorkochen für die Woche' }).click();
-  await expect(page.locator('h1')).toHaveText('Vorkochen am Sonntag');
+  await expect(page.locator('.tabs [aria-selected="true"]')).toHaveText('Vorkochen');
+  await expect(page.locator('#view h2').first()).toHaveText('Vorkochen am Sonntag');
   await page.locator('[data-prep="0"]').check();
   await expect(page.locator('#prepCount')).toHaveText('1 von 10');
   await page.reload();
@@ -274,18 +275,26 @@ test.describe('Backup with all areas', () => {
   });
 });
 
-test('the switcher reaches every area, without errors, third-party requests or sideways scrolling', async ({ page, context, baseURL }) => {
+test('the bar at the bottom reaches every part, without errors, third-party requests or sideways scrolling', async ({ page, context, baseURL }) => {
   const errors = [], foreign = [];
   page.on('pageerror', e => errors.push(e.message));
   context.on('request', r => { const u = new URL(r.url()); if (/^http/.test(u.protocol) && u.origin !== new URL(baseURL).origin) foreign.push(r.url()); });
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 800 });
     await gotoApp(page);
-    for (const [name, path] of [['Essen', 'essen'], ['Gym', 'gym'], ['Mahlzeit', 'mahlzeit'], ['Protokoll', '']]) {
-      await page.locator('.areas').getByRole('link', { name, exact: true }).click();
-      await expect(page).toHaveURL(new RegExp(`/${path ? path + '/' : ''}index\\.html$`));
-      await expect(page.locator('.areas [aria-current="page"]')).toHaveText(name);
+    for (const [name, path, title] of [['Essen', 'essen/', 'Essen'], ['Training', 'gym/', 'Training'], ['Mahlzeit', 'mahlzeit/', 'Mahlzeit'], ['Verlauf', '', 'Verlauf'], ['Essen', 'essen/', 'Essen'], ['Heute', '', 'Heute']]) {
+      const bar = page.locator('nav.bar');
+      await expect(bar.locator('>a')).toHaveText(['Heute', 'Essen', 'Training', 'Verlauf']); // the same on every page
+      if (name === 'Mahlzeit') await bar.locator('#moreBtn').click();
+      await bar.getByRole('link', { name, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`/${path}index\\.html$`));
+      await expect(page.locator('h1').first()).toHaveText(title);
+      await expect(page.locator('nav.bar [aria-current="page"]')).toHaveText(name);
+      await expect(page.locator('nav.bar #moreMenu')).toBeHidden();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const box = await page.locator('nav.bar').boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
     }
     await page.goto('/essen/index.html#einkauf');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -297,7 +306,7 @@ test('the switcher reaches every area, without errors, third-party requests or s
 test('all areas open offline after one visit to the protocol', async ({ page, context, browserName }) => {
   await gotoApp(page);
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
-  const pages = [['/essen/index.html#einkauf', 'Einkaufsliste'], ['/gym/index.html', /Gym Log/], ['/mahlzeit/index.html', /Mahlzeit/]];
+  const pages = [['/essen/index.html#einkauf', 'Essen'], ['/gym/index.html', 'Training'], ['/mahlzeit/index.html', /Mahlzeit/]];
   if (browserName === 'webkit') { // see pwa.spec.js: no offline navigation in Playwright WebKit
     for (const [url] of pages) expect(await page.evaluate(async u => !!(await caches.match(u)), url)).toBe(true);
     return;
@@ -314,16 +323,18 @@ test('all areas open offline after one visit to the protocol', async ({ page, co
 
 test('a gym session and a Mahlzeit decision logged in the combined app show up on Heute', async ({ page }) => {
   await page.goto('/gym/index.html');
-  await page.getByRole('button', { name: /Start Session A/ }).click();
+  await page.getByRole('button', { name: 'Einheit A starten', exact: true }).click();
   await page.locator('[data-act="tick"]').first().click();
   await page.goto('/index.html');
-  await page.locator('#dayMore summary').first().click();
+  const training = page.locator('#v-day [data-step="gym"]');
   await expect(page.getByRole('link', { name: 'Training: Einheit läuft', exact: true })).toBeVisible();
+  await expect(training).toHaveAttribute('data-state', '');
   await page.goto('/gym/index.html');
-  await page.getByRole('button', { name: 'Finish session' }).click();
+  await page.getByRole('button', { name: 'Einheit beenden' }).click();
+  await expect(page.locator('.tabs [aria-selected="true"]')).toHaveText('Fortschritt');
   await page.goto('/index.html');
-  await page.locator('#dayMore summary').first().click();
   await expect(page.getByRole('link', { name: 'Training: 1 von 2 diese Woche, weiter mit B', exact: true })).toBeVisible();
+  await expect(training).toHaveAttribute('data-state', 'done'); // trained today
   await put(page, 'mahlzeit.v1', { ...MAHLZEIT, start: addDays(today(), -3), relapses: [today()] });
   await page.reload();
   await page.locator('#dayMore summary').first().click();
@@ -336,7 +347,7 @@ test.describe('Calm default view', () => {
     await gotoApp(page, { defaultView: true });
     await seed(page, blankState({ settings: { ...blankState().settings, start: addDays(today(), -3), lastBackup: today(), meds: [{ id: 'm1', name: 'Testmed A', dose: '10 mg', category: 'Medikament' }] } }));
     const sections = page.locator('#v-day details[data-day]'), open = page.locator('#v-day details[data-day][open]');
-    await expect(sections.locator('h2')).toHaveText(['Messungen', 'Mahlzeiten', 'Medikamente', 'Über den Tag', 'Fortschritt']);
+    await expect(sections.locator('h2')).toHaveText(['Messungen', 'Medikamente', 'Mahlzeiten', 'Über den Tag', 'Fortschritt']); // in the order of the day
     await expect(open).toHaveCount(0);
     await expect(page.locator('#morningCheckOpen')).toBeInViewport();
     await expect(page.locator('#f_c')).toBeHidden();
@@ -401,13 +412,13 @@ test.describe('Calm default view', () => {
 
   test('a gym session shows one exercise at a time and moves on when it is done', async ({ page }) => {
     await page.goto('/gym/index.html');
-    await page.getByRole('button', { name: 'Start Session B instead' }).click();
+    await page.getByRole('button', { name: 'Lieber Einheit B starten' }).click();
     const open = page.locator('details[data-exc][open]');
     await expect(open).toHaveAttribute('data-exc', 'legpress');
     for (let i = 0; i < 3; i++) await page.locator(`#set-legpress-${i} .chk`).click();
     await expect(open).toHaveCount(1);
     await expect(open).toHaveAttribute('data-exc', 'ohp');
-    await expect(page.locator('[data-exc="legpress"] summary')).toContainText('3 of 3');
+    await expect(page.locator('[data-exc="legpress"] summary')).toContainText('3 von 3');
     await page.locator('[data-exc="lat"] summary').click(); // any other machine can come first
     await expect(open).toHaveAttribute('data-exc', 'lat');
     await page.locator('#set-lat-0 .chk').click();

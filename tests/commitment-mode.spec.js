@@ -30,7 +30,7 @@ test.describe('90-day Commitment Mode', () => {
     await page.locator('#s_commit_reason').blur();
     await page.locator('#s_commit_enabled').check();
     await expect(page.locator('#s_commit_enabled')).toBeChecked();
-    await page.locator('nav button[data-tab="day"]').click();
+    await page.locator('nav.bar [data-tab="day"]').click();
     await expect(page.locator('#commitmentToday')).toContainText('Synthetic reason');
     await openTab(page, 'set');
     await page.locator('#s_commit_enabled').uncheck();
@@ -70,7 +70,7 @@ test.describe('90-day Commitment Mode', () => {
     await openTab(page, 'set');
     await page.locator('#s_days').fill('20');
     await page.locator('#s_days').blur();
-    await page.locator('nav button[data-tab="day"]').click();
+    await page.locator('nav.bar [data-tab="day"]').click();
     await expect(page.locator('#commitmentToday')).toContainText('Tag 1 von 20');
     expect(await page.evaluate(() => commitmentMilestones(N()).map(m => m.day))).toEqual([5, 7, 10, 15, 20]);
   });
@@ -83,7 +83,7 @@ test.describe('90-day Commitment Mode', () => {
       await page.locator('#s_days').blur();
       expect(await page.evaluate(() => S.settings.days)).toBe(20);
       await expect(page.locator('#s_days')).toHaveValue('20');
-      await page.locator('nav button[data-tab="day"]').click();
+      await page.locator('nav.bar [data-tab="day"]').click();
       await expect(page.locator('#commitmentToday')).toContainText('Tag 1 von 20');
     }
     for (const bad of ['Infinity', '1e309', Infinity, NaN]) {
@@ -196,7 +196,7 @@ test.describe('90-day Commitment Mode', () => {
     }
     await page.locator('#s_start').fill(addDays(today(), -4));
     await page.locator('#s_start').blur();
-    await page.locator('nav button[data-tab="day"]').click();
+    await page.locator('nav.bar [data-tab="day"]').click();
     await expect(page.locator('#commitmentToday')).toContainText('Tag 5 von 90');
     await expect(page.locator('[data-plan="t"]')).toHaveText('Teils');
     await expect(page.locator('#commitmentToday')).not.toContainText('Größtenteils');
@@ -320,7 +320,7 @@ test.describe('90-day Commitment Mode', () => {
     await page.locator('#s_commit_enabled').check();
     await page.locator('#s_commit_statement').fill('Synthetic new statement');
     await page.locator('#s_commit_statement').blur();
-    await page.locator('nav button[data-tab="day"]').click();
+    await page.locator('nav.bar [data-tab="day"]').click();
     await page.locator('[data-plan="t"]').click();
     await openTab(page, 'set');
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#exp').click()]);
