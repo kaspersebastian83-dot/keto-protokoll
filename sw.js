@@ -2,7 +2,7 @@
 //
 // Keep CACHE_NAME's version synchronized with index.html, package.json, and
 // package-lock.json so each release replaces the old service-worker cache.
-const CACHE_NAME = 'keto-protokoll-v1.22.0';
+const CACHE_NAME = 'keto-protokoll-v1.23.0';
 
 const PRECACHE_URLS = [
   './index.html',
@@ -12,6 +12,8 @@ const PRECACHE_URLS = [
   './bereiche.css',
   './fonts/inter-latin.woff2',
   './orb.js',
+  './sync-merge.js',
+  './sync.js',
   './essen-daten.js',
   './essen/index.html',
   './gym/index.html',
@@ -39,6 +41,8 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
+  // Back from the Dropbox sign-in: the address holds a one-time code and must not end up in the cache.
+  if (new URL(event.request.url).searchParams.has('code')) return;
 
   event.respondWith(
     caches.match(event.request).then(cached => {

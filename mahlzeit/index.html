@@ -436,6 +436,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 </div></div>
 
 <script src="../orb.js"></script>
+<script src="../sync-merge.js"></script>
+<script src="../sync.js"></script>
 <script>
 /* Nährwerte: gerundete Richtwerte nach Herstellerangaben DE. */
 /* p values for new products are reference prices, not official national prices. */
@@ -538,7 +540,7 @@ S.height=normalizedHeight(S.height);S.sex=normalizedSex(S.sex);S.activity=normal
 S.relapses=normalizeRelapses(S.relapses);
 S.start=validDate(S.start)?S.start:today();
 S.msDone=Array.isArray(S.msDone)?[...new Set(S.msDone.filter(d=>MS.some(m=>m.d===d)))]:[];
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));window.KetoSync?.changed('mahlzeit');}catch(e){}}
 if(loadedState)save();
 const FLOW=Object.freeze({
   BROWSING:'BROWSING',CART_REVIEW:'CART_REVIEW',CONFIRMATION:'CONFIRMATION',RED_ROOM:'RED_ROOM',CRAVING_WAIT:'CRAVING_WAIT',
@@ -985,6 +987,15 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   switch(flow.state){case FLOW.BROWSING:['#menusheet','#trigsheet','#statssheet','#setsheet'].forEach(i=>closeSheet(i));break;case FLOW.CART_REVIEW:closeCart();break;}
 });
+// Values that came in from another device, or a change made in another tab. The order in progress stays.
+function adopt(){
+  let p;try{p=JSON.parse(localStorage.getItem(KEY));}catch(e){return;}
+  if(!p||typeof p!=='object'||Array.isArray(p))return;
+  S=Object.assign(S,p);S.relapses=normalizeRelapses(S.relapses);S.start=validDate(S.start)?S.start:today();updatePill();
+}
+addEventListener('ketosync:applied',e=>{if(e.detail.areas.includes('mahlzeit'))adopt();});
+addEventListener('storage',e=>{if(e.key===KEY||e.key===null)adopt();});
+addEventListener('pageshow',e=>{if(e.persisted)adopt();});
 renderTabs();renderList();updateBar();updatePill();
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('../sw.js').catch(()=>{})}catch(e){}}
 </script>

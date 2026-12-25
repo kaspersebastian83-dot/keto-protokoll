@@ -108,7 +108,8 @@ function load(){
 // Reads the newest stored state, applies one change and writes it back. Returns false when storage fails.
 function update(change){
  const state=load();change(state);
- try{localStorage.setItem(KEY,JSON.stringify(normalize(state)));return true}catch(e){return false}
+ try{localStorage.setItem(KEY,JSON.stringify(normalize(state)))}catch(e){return false}
+ root.KetoSync?.changed('essen');return true;
 }
 
 /* ---------- plan ---------- */

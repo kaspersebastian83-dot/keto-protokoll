@@ -124,6 +124,8 @@ form.add .field{flex:1}
 <div id="status" role="status" aria-live="polite"></div>
 <script src="../orb.js"></script>
 <script src="../essen-daten.js"></script>
+<script src="../sync-merge.js"></script>
+<script src="../sync.js"></script>
 <script>
 const K=window.KetoPlan,$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -257,6 +259,7 @@ const typing=()=>document.activeElement instanceof HTMLInputElement&&document.ac
 const refresh=()=>{if(typing())return;const y=scrollY;render();scrollTo(0,y)};
 addEventListener('storage',e=>{if(e.key===K.KEY||e.key===null)refresh()});
 addEventListener('pageshow',e=>{if(e.persisted)refresh()});
+addEventListener('ketosync:applied',e=>{if(e.detail.areas.includes('essen'))refresh()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tab==='woche'&&renderedDate!==iso(new Date()))refresh()});
 addEventListener('hashchange',route);
 route();

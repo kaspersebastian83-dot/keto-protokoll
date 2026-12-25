@@ -39,18 +39,30 @@ it silently, no PWA install prompt and no offline support in that case.
 
 ## Data & privacy
 
-- All entries live **only in the browser's localStorage** on the device you use.
-  Nothing is sent anywhere, and nothing ends up in this repository.
+- All entries live in the browser's localStorage on the device you use, and nothing ends up in this repository.
+  Nothing is sent anywhere unless you connect your own Dropbox (see below).
 - Backup import can keep a browser-local recovery snapshot of the state that existed immediately before import. This remains local and is separate from exported backups.
-- Phone and PC have separate storage. Use *Einstellungen → Backup speichern / laden* to move data between devices.
+- Phone and PC have separate storage. Connect Dropbox on both, or use *Einstellungen → Backup speichern / laden*, to move data between devices.
 - Backups (`*.json`) and exports (`*.csv`) are git-ignored on purpose. Keep them out of the repo.
 - localStorage is tied to the exact URL/origin. Opening the file locally and via GitHub Pages
   means two separate data stores. Pick one per device.
+
+## Dropbox sync
+
+*Einstellungen → Abgleich mit Dropbox* keeps all four areas the same on every device. The data is one file in the
+app's own folder in your Dropbox, in the format of a backup file. It is not encrypted beyond what Dropbox does itself.
+
+The app signs in with the Dropbox app whose public key is `APP_KEY` in `sync.js` ("Keto Abgleich", separate from The Stacks).
+In the [Dropbox App Console](https://www.dropbox.com/developers/apps) that app needs
+
+- the redirect URI `https://kaspersebastian83-dot.github.io/keto-protokoll/`
+- the permissions `files.content.read` and `files.content.write`
 
 ## Structure
 
 - `bereiche.css` – the shared look of every page: font, colours for light and dark, area switcher, orb and link rows
 - `orb.js` – draws the ribbed orb that shows progress on Heute, in the week plan, in Gym and in Mahlzeit
+- `sync.js`, `sync-merge.js` – the optional Dropbox sync: sign-in and transfer, and combining two copies of the data
 - `fonts/` – Inter, served locally (SIL Open Font License, `fonts/OFL.txt`)
 - `index.html` – the protocol (HTML, CSS, vanilla JS)
 - `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` – PWA install + offline support
@@ -75,7 +87,8 @@ it silently, no PWA install prompt and no offline support in that case.
 - Tracking periods: extend an active period, archive a period, start a new period, regenerate archived reports, and compare the current period descriptively with an archived period
 - Curated literature references are included in the doctor report
 - Print: weekly A4 landscape fridge sheet, final doctor report, and saving as PDF through the browser print dialog
-- Data safety: local-only storage, JSON backup and restore, browser-local recovery around backup import, CSV export, schema migration, backup reminders, and persistent-storage request where supported
+- Optional sync of all areas between devices through your own Dropbox
+- Data safety: local storage, JSON backup and restore, browser-local recovery around backup import, CSV export, schema migration, backup reminders, and persistent-storage request where supported
 - Installable PWA: home-screen installation, offline support, and GitHub Pages compatibility
 - Automated Playwright regression tests
 - GitHub Actions CI

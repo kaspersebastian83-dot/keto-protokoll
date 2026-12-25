@@ -16,7 +16,7 @@ It is a tracking and documentation tool, not a diagnostic system.
 ## Product principles
 
 - privacy first
-- health data stays local
+- health data stays local, unless the user connects their own Dropbox
 - offline capable
 - low-friction daily use
 - mobile friendly
@@ -408,6 +408,16 @@ The 1–5 buttons for Energie and Hunger are replaced by a draggable bar (`role=
 - Verlauf lists the charts with their change and opens the weight chart; all sections in Einstellungen start closed. The choice is kept per device.
 - Essen, Gym: later days, storage notes, prices, past sessions and the exercises that are not next start closed. Prices in the shopping list appear on request; the total stays once a price is known.
 - Boxes, tints and shadows are gone; sections are divided by a hairline. Only the tab bar floats.
+
+#### Dropbox sync (1.23.0) — COMPLETE
+
+- Optional, off by default, in Einstellungen → "Abgleich mit Dropbox". Sign-in runs in the browser without a server or secret (OAuth with PKCE). The app can only reach its own folder in the user's Dropbox.
+- All four areas are kept in one file, `/keto-protokoll.json`, in the format of a backup file. It is not encrypted by the app.
+- `sync-merge.js` compares both copies with the last common version, field by field. Entries of the same day from two devices are combined; if both changed the same value, the later change of that area wins. Entries written into the old round while another device started a new one go into the archive.
+- A sync that would remove many entries asks first. Damaged local data is never sent, and an unreadable or newer file in Dropbox is never overwritten. An upload only succeeds if the file is unchanged since it was read.
+- Heute shows a notice only when the user has to act or nothing was synced for three days. A sync in the last seven days counts as a backup for the backup reminder.
+- A running gym session and view preferences stay on their device. "Alles löschen" disconnects the device and leaves the file and other devices unchanged.
+- Not covered by tests: the real Dropbox service. The tests use a stand-in for its API.
 
 ### Later possibilities
 

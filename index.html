@@ -591,12 +591,14 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 
 <script src="orb.js"></script>
 <script src="essen-daten.js"></script>
+<script src="sync-merge.js"></script>
+<script src="sync.js"></script>
 <script>
 const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
 const GYM_KEY='gymlog.v1',MAHLZEIT_KEY='mahlzeit.v1'; // owned by gym/ and mahlzeit/
 const CORRUPT_PREFIX='ketoProtokoll_corrupt_';
-const VERSION='1.22.0'; // keep in sync with package.json, package-lock.json, and sw.js
+const VERSION='1.23.0'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
@@ -952,10 +954,12 @@ function persistState(state=S){
  if(unsavedCorruptText!=null)return false;
  try{
   // Another tab may have saved since this one last read or wrote: never overwrite that.
-  if(localStorage.getItem(KEY)!==lastPersistedRaw){persistConflict=true;queueMicrotask(adoptExternalChange);return false}
+  if(localStorage.getItem(KEY)!==lastPersistedRaw){persistConflict=true;queueMicrotask(()=>adoptExternalChange());return false}
   const serialized=JSON.stringify(state);
   localStorage.setItem(KEY,serialized);
+  const isNew=serialized!==lastPersistedRaw;
   lastPersistedRaw=serialized;
+  if(isNew)window.KetoSync?.changed('protokoll');
   return true;
  }catch(e){return false}
 }
@@ -1131,6 +1135,9 @@ function daysSinceBackup(){return S.settings.lastBackup?diffDays(S.settings.last
 function backupUrgency(){
  const logged=Object.values(S.days).filter(d=>Object.keys(d).length).length;
  if(logged<5)return 'none';
+ // Dropbox keeps a copy, with older versions, on every sync.
+ const synced=window.KetoSync?.status();
+ if(synced?.connected&&synced.syncedAt&&Date.now()-Date.parse(synced.syncedAt)<7*864e5)return 'none';
  const lb=daysSinceBackup();
  if(lb===null||lb>=14)return 'critical';
  if(lb>=7)return 'warn';
@@ -1173,7 +1180,7 @@ function writeAreas(areas){
   for(const id of Object.keys(areas)){
    // A gym session in progress belongs to this device, not to the backup.
    const data=id==='gym'?{...areas[id],draft:readArea(GYM_KEY)?.draft??null}:areas[id];
-   localStorage.setItem(AREAS[id].key,JSON.stringify(data));
+   localStorage.setItem(AREAS[id].key,JSON.stringify(data));window.KetoSync?.changed(id);
   }
   return true;
  }catch(e){return false}
@@ -1184,6 +1191,7 @@ function restoreAreas(before){
   for(const [id,area] of Object.entries(AREAS)){
    if(typeof before[id]==='string')localStorage.setItem(area.key,before[id]);
    else if(before[id]===null)localStorage.removeItem(area.key);
+   window.KetoSync?.changed(id);
   }
   return true;
  }catch(e){return false}
@@ -1223,7 +1231,10 @@ function renderHead(){
  renderOverview();
  const nd=$('#nudge');
  const remaining=N()-i;
- if(remaining<=7&&remaining>0){
+ const sync=window.KetoSync?.status();
+ if(sync?.urgent){
+  nd.hidden=false;nd.innerHTML=`Der Abgleich mit Dropbox braucht dich. <button type="button" data-section="setSync">Ansehen</button>`;
+ }else if(remaining<=7&&remaining>0){
   nd.hidden=false;nd.innerHTML=`Der aktuelle Zeitraum endet in ${remaining} ${remaining===1?'Tag':'Tagen'} — Zeitraum verlängern oder neuen Durchgang starten? <button type="button" data-section="setPeriod">Zu den Einstellungen</button>`;
  }else if(i>N()){
   nd.hidden=false;nd.innerHTML=`Der aktuelle Zeitraum ist abgeschlossen — Zeitraum verlängern oder neuen Durchgang starten? <button type="button" data-section="setPeriod">Zu den Einstellungen</button>`;
@@ -3059,12 +3070,25 @@ function download(name,text,type){const a=document.createElement('a');a.href=URL
 function alertRow(minK,maxK,label,unit,al){
  return `<div class="row"><label for="al_${minK}"><b>${label}</b><small>${unit}</small></label><div class="inp"><input id="al_${minK}" data-al="${minK}" type="text" inputmode="numeric" placeholder="min" value="${vv(al[minK])}" aria-label="${label}, minimum"><span>–</span><input data-al="${maxK}" type="text" inputmode="numeric" placeholder="max" value="${vv(al[maxK])}" aria-label="${label}, maximum"></div></div>`;
 }
+/* ---------- Dropbox sync (sync.js) ---------- */
+let syncSignInText='';
+function syncPanelHTML(){
+ if(!window.KetoSync)return '';
+ const s=KetoSync.status(),at=s.syncedAt?new Date(s.syncedAt).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+ const hint=!s.connected?'aus':s.syncing?'läuft …':s.problem?'Problem':at||'verbunden';
+ const text=!s.connected?`<p class="sub">Optional. Speichert die Daten aller vier Bereiche als Datei in deiner eigenen Dropbox und hält Handy und Rechner gleich. Deine Gesundheitsdaten liegen dann auch bei Dropbox. Du meldest dich auf jedem Gerät einmal an.</p>`:
+  s.problem?`<p class="sub" role="status">${esc(s.text)}</p>`:`<p class="sub" role="status">${at?`Zuletzt abgeglichen: ${at}.`:'Verbunden.'} Änderungen werden automatisch übertragen.</p>`;
+ const main=!s.connected||s.problem==='auth'?`<button type="button" class="btn primary" id="syncConnect">${s.connected?'Neu verbinden':'Mit Dropbox verbinden'}</button>`:
+  `<button type="button" class="btn" id="syncNow" ${s.syncing?'disabled':''}>Jetzt abgleichen</button>`;
+ return `<div id="setSync" class="panel"><details class="fold" ${foldAttr('setSync')}><summary><h2>Abgleich mit Dropbox</h2><span class="fold-hint">${hint}</span></summary>${text}${!s.connected&&syncSignInText?`<p class="sub" role="alert">${esc(syncSignInText)}</p>`:''}
+ <div class="btns">${main}${s.connected?'<button type="button" class="btn" id="syncOff">Trennen</button>':''}</div></details></div>`;
+}
 function renderSet(){
  const st=S.settings;
  const alertCount=['sysMin','sysMax','diaMin','diaMax','gMin','gMax','pMin','pMax'].filter(k=>st.alerts[k]!=null&&st.alerts[k]!=='').length;
  const recovery=readRecovery();
  const corruptLine=corruptCopies().map(k=>{const at=new Date(k.slice(CORRUPT_PREFIX.length));return `<p class="sub">Unlesbarer Datenstand, aufbewahrt am ${isNaN(at)?'–':at.toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p><div class="btns"><button type="button" class="btn" data-corrupt-download="${esc(k)}">Herunterladen</button><button type="button" class="btn danger" data-corrupt-delete="${esc(k)}">Kopie löschen</button></div>`}).join('');
- const recoveryLine=recovery?`<p class="sub">Lokale Sicherheitskopie vor dem letzten Backup-Laden: ${new Date(recovery.createdAt).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p><div class="btns"><button type="button" class="btn" id="restoreRecovery">Vorherige Daten wiederherstellen</button><button type="button" class="btn danger" id="deleteRecovery">Sicherheitskopie löschen</button></div>`:'';
+ const recoveryLine=recovery?`<p class="sub">Lokale Sicherheitskopie vor dem letzten Backup-Laden oder Abgleich: ${new Date(recovery.createdAt).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p><div class="btns"><button type="button" class="btn" id="restoreRecovery">Vorherige Daten wiederherstellen</button><button type="button" class="btn danger" id="deleteRecovery">Sicherheitskopie löschen</button></div>`:'';
  const scheduleRows=MEASUREMENT_IDS.map(id=>{
   const entry=measurementScheduleEntry(id),label=MEASUREMENT_LABELS[id];
   return `<div class="row"><label for="ms_${id}"><b>${label}</b></label><select id="ms_${id}" data-ms-mode="${id}"><option value="daily" ${entry.mode==='daily'?'selected':''}>Täglich</option><option value="weekdays" ${entry.mode==='weekdays'?'selected':''}>Wochentage</option><option value="optional" ${entry.mode==='optional'?'selected':''}>Optional</option></select>${entry.mode==='weekdays'?`<div class="ms-weekdays" role="group" aria-label="${label}: Wochentage">${ISO_WEEKDAYS.map(([short,long],i)=>`<button type="button" data-ms-id="${id}" data-ms-day="${i+1}" aria-label="${label}, ${long}" aria-pressed="${entry.weekdays.includes(i+1)}">${short}</button>`).join('')}</div>`:''}</div>`;
@@ -3079,9 +3103,10 @@ function renderSet(){
  <div class="row"><label for="s_days"><b>Dauer</b><small>in Tagen</small></label><div class="inp" style="flex-wrap:wrap"><input id="s_days" data-s="days" inputmode="numeric" value="${st.days}" style="flex:1 1 60px"><span class="unit">Tage</span><button type="button" class="btn" data-extend="28" style="padding:5px 8px;font-size:.78rem;white-space:nowrap">+4 Wochen</button><button type="button" class="btn" data-extend="84" style="padding:5px 8px;font-size:.78rem;white-space:nowrap">+12 Wochen</button></div></div>
  <div class="row"><label for="s_carb"><b>Kohlenhydrat-Limit</b><small>wie mit dem Arzt abgesprochen</small></label><div class="inp"><input id="s_carb" data-s="carbGoal" inputmode="numeric" value="${st.carbGoal}"><span class="unit">g/Tag</span></div></div>
  <div class="row"><label for="s_carb_date"><b>Limit gilt ab</b></label><input id="s_carb_date" type="date" value="${today()}" min="${st.start}" max="${today()}"></div></details></div>
- <div id="setBackup" class="panel"><details class="fold" ${foldAttr('setBackup')}><summary><h2>Backup</h2><span class="fold-hint">${st.lastBackup?fd(st.lastBackup,{day:'numeric',month:'short'}):'noch keins'}</span></summary><p class="sub">Die Daten liegen nur in diesem Browser. Sichere sie regelmäßig, und übertrage sie so auch zwischen Handy und Rechner. Das Backup enthält auch Essen, Gym und Mahlzeit.${st.lastBackup?` Letztes Backup: ${fd(st.lastBackup,{day:'numeric',month:'long'})}.`:''}</p>
+ <div id="setBackup" class="panel"><details class="fold" ${foldAttr('setBackup')}><summary><h2>Backup</h2><span class="fold-hint">${st.lastBackup?fd(st.lastBackup,{day:'numeric',month:'short'}):'noch keins'}</span></summary><p class="sub">${window.KetoSync?.status().connected?'Eine Datei zum Aufheben oder Weitergeben.':'Die Daten liegen nur in diesem Browser. Sichere sie regelmäßig, und übertrage sie so auch zwischen Handy und Rechner.'} Das Backup enthält auch Essen, Gym und Mahlzeit.${st.lastBackup?` Letztes Backup: ${fd(st.lastBackup,{day:'numeric',month:'long'})}.`:''}</p>
  <p class="sub" id="storageLine">${storageStatusLine()}</p>
  <div class="btns"><button type="button" class="btn primary" id="exp">Backup speichern</button><button type="button" class="btn" id="imp">Backup laden</button><button type="button" class="btn" id="csv">Tageswerte als CSV</button></div>${recoveryLine}${corruptLine}</details></div>
+ ${syncPanelHTML()}
  <div id="setMeds" class="panel scroll med-settings"><details class="fold" ${foldAttr('setMeds')}><summary><h2>Medikamente</h2><span class="fold-hint">${st.meds.filter(m=>!m.stoppedAt).length||'keine'}</span></summary><p class="sub">Einmal definieren, im Tagesprotokoll täglich abhaken. Bei Wiederaufnahme nach einem Stopp einen neuen Eintrag hinzufügen.</p><table class="labtbl medtbl"><thead><tr><th>Name</th><th>Dosis</th><th>Kategorie</th><th></th><th></th></tr></thead><tbody>
  ${st.meds.map((m,i)=>{const locked=m.stoppedAt||medHasHistory(m.id);return `<tr><td><input data-mi="${i}" data-mk="name" value="${esc(m.name)}" aria-label="Name" placeholder="Name" ${locked?'readonly':''}>${locked?'<small class="sub">Historischer Eintrag</small>':''}${m.stoppedAt?`<small class="sub">Beendet ab ${fd(m.stoppedAt)}</small>`:''}</td><td style="width:100px"><input data-mi="${i}" data-mk="dose" value="${esc(m.dose)}" aria-label="Dosis" placeholder="Dosis" ${locked?'readonly':''}></td><td style="width:150px"><select data-mi="${i}" data-mk="category" aria-label="Kategorie" ${locked?'disabled':''}><option value="Medikament" ${m.category==='Medikament'?'selected':''}>Medikament</option><option value="Nahrungsergänzung" ${m.category==='Nahrungsergänzung'?'selected':''}>Nahrungsergänzung</option></select></td><td style="width:100px">${m.stoppedAt?'':`<button type="button" class="btn" data-mdose="${i}" style="padding:4px 8px;font-size:.85rem">Dosis geändert</button>`}</td><td style="width:36px">${m.stoppedAt?'':`<button type="button" class="btn" data-mdel="${i}" aria-label="${esc(m.name)} beenden oder entfernen" style="padding:4px 8px">✕</button>`}</td></tr>`}).join('')}
  </tbody></table><div class="btns"><button type="button" class="btn" id="medAdd">Medikament hinzufügen</button></div></details></div>
@@ -3099,7 +3124,7 @@ function renderSet(){
  ${alertRow('pMin','pMax','Puls','/min',st.alerts)}
  <div class="row wide"><label for="al_action"><b>Vorgehen bei Überschreitung</b><small>z. B. „Praxis anrufen: 02452 …”, erscheint auf Blatt und Bericht</small></label><input id="al_action" data-al="action" value="${esc(st.alerts.action)}"></div>
  </details></div>
- <div class="panel" id="commitmentSettings"><details class="fold" ${foldAttr('commitmentSettings')}><summary><h2>90-Tage-Commitment</h2><span class="fold-hint">${st.commitment.enabled?'aktiv':'aus'}</span></summary><p class="sub">Optionaler Begleiter für deinen geplanten Zeitraum. Deine Angaben bleiben auf diesem Gerät und in deinen Backups.</p>
+ <div class="panel" id="commitmentSettings"><details class="fold" ${foldAttr('commitmentSettings')}><summary><h2>90-Tage-Commitment</h2><span class="fold-hint">${st.commitment.enabled?'aktiv':'aus'}</span></summary><p class="sub">Optionaler Begleiter für deinen geplanten Zeitraum. Deine Angaben bleiben auf diesem Gerät, in deinen Backups und, falls verbunden, in deiner Dropbox.</p>
  <label class="commitment-toggle" for="s_commit_enabled"><input id="s_commit_enabled" type="checkbox" data-commit="enabled" ${st.commitment.enabled?'checked':''}>Commitment Mode aktivieren</label>
  <div class="row wide"><label for="s_commit_statement"><b>Mein Commitment</b><small>optional · bis 240 Zeichen · bleibt in den Einstellungen</small></label><textarea id="s_commit_statement" data-commit="statement" maxlength="240" rows="3">${esc(st.commitment.statement)}</textarea></div>
  <div class="row wide"><label for="s_commit_reason"><b>Warum ich das mache</b><small>optional · bis 160 Zeichen · kann auf Heute erscheinen</small></label><textarea id="s_commit_reason" data-commit="reason" maxlength="160" rows="2">${esc(st.commitment.reason)}</textarea></div>
@@ -3213,6 +3238,9 @@ $('#v-set').addEventListener('click',e=>{
   schedule[measurement]={mode:'weekdays',weekdays:[...selected].sort((a,b)=>a-b)};
   save();renderSet();return;
  }
+ if(id==='syncConnect'){syncSignInText='';KetoSync.connect();return}
+ if(id==='syncNow'){KetoSync.syncNow();return}
+ if(id==='syncOff'){if(confirm('Dropbox trennen? Die Daten bleiben auf diesem Gerät und in deiner Dropbox, werden aber nicht mehr abgeglichen.'))KetoSync.disconnect();return}
  if(id==='exp'){doExportBackup();renderSet();renderHead()}
  if(id==='imp')$('#importFile').click();
  if(id==='csv'){const f=['w','g','k','sys','dia','p','c','en','hu','plan'];const hd=['Datum','Tag','Gewicht_kg','Blutzucker_mgdl','Ketone_mmolL','RR_sys','RR_dia','Puls','KH_g','Energie','Hunger','Im_Plan','Beschwerden','Notiz'];
@@ -3226,9 +3254,10 @@ $('#v-set').addEventListener('click',e=>{
  if(id==='goalClear'){S.settings.goal=null;save('Ziel entfernt');renderSet();return}
  if(id==='restoreRecovery'){restoreRecovery();return}
  if(id==='deleteRecovery'){deleteRecovery();return}
- if(id==='reset'&&confirm('Wirklich alle Daten löschen? Das lässt sich nicht rückgängig machen.')){
+ if(id==='reset'&&confirm('Wirklich alle Daten löschen? Das lässt sich nicht rückgängig machen.'+(window.KetoSync?.status().connected?' Dropbox wird auf diesem Gerät getrennt; die Datei dort und die anderen Geräte bleiben unverändert.':''))){
   try{localStorage.removeItem(KEY);localStorage.removeItem(RECOVERY_KEY);localStorage.removeItem(UI_KEY);corruptCopies().forEach(k=>localStorage.removeItem(k))}
   catch(e){status('Löschen fehlgeschlagen');return}
+  window.KetoSync?.disconnect();
   unsavedCorruptText=null;ui=loadUi();load();curDate=today();renderAll();status('Gelöscht');return;
  }
  if(id==='medAdd'){S.settings.meds.push({id:uid(),name:'',dose:'',category:'Medikament',startedAt:today(),stoppedAt:null});save();renderSet();const ins=document.querySelectorAll('#v-set input[data-mk="name"]');ins[ins.length-1].focus()}
@@ -3406,7 +3435,7 @@ $('#importFile').addEventListener('change',e=>{
   let data;
   try{data=JSON.parse(reader.result)}catch(err){status('Datei ist kein gültiges JSON-Backup');return}
   const other=backupAreas(plainObject(data)?data.bereiche:null);
-  if(plainObject(data))delete data.bereiche;
+  if(plainObject(data)){delete data.bereiche;delete data.abgleich}
   const result=prepareBackup(data);
   if(result.error==='future'){status('Backup stammt aus einer neueren App-Version — bitte zuerst die App aktualisieren.');return}
   if(result.error==='migration'){status('Backup konnte nicht verarbeitet werden');return}
@@ -3457,7 +3486,7 @@ function fieldSelector(el){
  const attrs=[...el.attributes].filter(a=>a.name.startsWith('data-'));
  return attrs.length?attrs.map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join(''):null;
 }
-function adoptExternalChange(){
+function adoptExternalChange(message='In einem anderen Tab geändert – Daten neu geladen'){
  let current;try{current=localStorage.getItem(KEY)}catch(e){return}
  if(current===lastPersistedRaw)return;
  // Carry over what is being typed right now; its change event then saves it onto the newer data.
@@ -3471,9 +3500,19 @@ function adoptExternalChange(){
   // Some browsers (WebKit) fire no change event for a value set by script, so save it on leaving the field.
   el.addEventListener('blur',()=>{if(pendingEdits.has(el)){pendingEdits.delete(el);el.dispatchEvent(new Event('change',{bubbles:true}))}},{once:true});
  }
- status('In einem anderen Tab geändert – Daten neu geladen');
+ status(message);
 }
 window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null)adoptExternalChange()});
+window.addEventListener('ketosync:applied',e=>{
+ if(e.detail.areas.includes('protokoll'))adoptExternalChange('Von Dropbox übernommen');
+ else if(curTab==='day'&&!pendingEdits.has(document.activeElement)){const y=window.scrollY;show('day');window.scrollTo(0,y)}
+});
+window.addEventListener('ketosync:state',()=>{const el=$('#setSync');if(el&&curTab==='set')el.outerHTML=syncPanelHTML();renderHead()});
+window.addEventListener('ketosync:signin',e=>{
+ syncSignInText=e.detail.ok?'':e.detail.text;
+ ui.open={...(ui.open||{}),setSync:true};saveUi();show('set');
+ $('#setSync').scrollIntoView({block:'center'});status(e.detail.text);
+});
 
 const pendingEdits=new WeakSet();
 const autosaveField=el=>el&&(el instanceof HTMLInputElement||el instanceof HTMLTextAreaElement)&&el.isConnected&&!el.disabled&&!el.readOnly&&el.type!=='file'&&el.closest('#v-day,#v-week,#v-lab,#v-print,#v-set');
