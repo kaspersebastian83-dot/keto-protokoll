@@ -3509,7 +3509,7 @@ function hashTab(){
  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
  return tab;
 }
-window.addEventListener('hashchange',()=>{const tab=hashTab();if(tab){show(tab);window.scrollTo(0,0)}});
+window.addEventListener('hashchange',()=>{const tab=hashTab();if(tab){flushPendingEdit();show(tab);window.scrollTo(0,0)}}); // keep what is being typed: the view is drawn again
 $('#strip').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;curDate=b.dataset.date;show('day')});
 $('#nudge').addEventListener('click',e=>{
  const id=e.target.dataset.section;if(!id)return;
