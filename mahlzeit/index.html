@@ -90,7 +90,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 .menuprice{margin:12px 20px 0;font-size:11.5px;line-height:1.4;color:var(--label3)}
 
 /* ── bottom toolbar ────────────────────── */
-.toolbar{position:fixed;left:20px;right:20px;bottom:calc(74px + var(--safe-b));z-index:28;max-width:508px;margin:0 auto;
+.toolbar{position:fixed;left:20px;right:20px;bottom:calc(80px + var(--safe-b));z-index:28;max-width:508px;margin:0 auto;
   padding:6px;display:flex;gap:6px;align-items:center;background:var(--field);border-radius:99px;box-shadow:var(--float)}
 /* The order bar appears with the first item; the stats are also behind "Bilanz" at the top. */
 .toolbar:has(#cartbtn:disabled){display:none}
@@ -100,10 +100,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 .btn[disabled]{background:var(--sys-fill);color:var(--label2);transform:none}
 .btn .c{font-size:13px;font-weight:500;opacity:.8}
 .btn.round{flex:0 0 50px;width:50px;background:var(--pill);color:var(--act);font-size:19px}
-.spacer{height:170px}
+.spacer{height:176px}
 
 /* ── toast ─────────────────────────────── */
-.toast{width:max-content;max-width:calc(100vw - 32px);position:fixed;left:50%;transform:translateX(-50%) translateY(10px);bottom:calc(168px + var(--safe-b));z-index:95;
+.toast{width:max-content;max-width:calc(100vw - 32px);position:fixed;left:50%;transform:translateX(-50%) translateY(10px);bottom:calc(174px + var(--safe-b));z-index:95;
   background:var(--text);color:var(--field);
   padding:12px 18px;border-radius:99px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;
   transition:opacity .25s,transform .25s;box-shadow:var(--float)}

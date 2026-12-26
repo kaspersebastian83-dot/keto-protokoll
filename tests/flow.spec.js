@@ -269,3 +269,34 @@ test('Mahlzeit shows the order bar only once something is in the cart, above the
   await page.locator('#navstats').click(); // the stats stay reachable with an empty cart
   await expect(page.locator('#statssheet')).toBeVisible();
 });
+
+test.describe('The main parts stand out in the bar', () => {
+  for (const scheme of ['light', 'dark']) {
+    test(`names in the bar are as dark as the text, and the open part is tinted (${scheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.setViewportSize({ width: 320, height: 640 });
+      for (const [url, here] of [['/index.html', 'Heute'], ['/essen/index.html', 'Essen'], ['/gym/index.html', 'Training'], ['/mahlzeit/index.html', 'Mehr']]) {
+        await page.goto(url);
+        await expect(page.locator('nav.bar>a,nav.bar>button')).toHaveCount(5);
+        const bar = await page.evaluate(() => {
+          const text = getComputedStyle(document.documentElement).getPropertyValue('--text').trim().toLowerCase();
+          const hex = c => '#' + c.match(/\d+/g).slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('');
+          return [...document.querySelectorAll('nav.bar>a,nav.bar>button')].map(el => {
+            const cs = getComputedStyle(el), on = el.matches('[aria-current="page"],.on');
+            return { name: el.textContent.trim(), on, asText: hex(cs.color) === text, size: parseFloat(cs.fontSize), weight: +cs.fontWeight,
+              tinted: cs.backgroundColor !== 'rgba(0, 0, 0, 0)', cut: el.scrollWidth > el.clientWidth + 1 };
+          });
+        });
+        expect(bar.filter(b => b.on).map(b => b.name)).toEqual([here]);
+        for (const b of bar) {
+          expect(b.cut, b.name + ' fits').toBe(false);
+          expect(b.size).toBeGreaterThanOrEqual(11.5);
+          expect(b.weight).toBeGreaterThanOrEqual(600);
+          expect(b.asText, b.name + ' in text colour').toBe(!b.on);
+          expect(b.tinted).toBe(b.on);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+      }
+    });
+  }
+});
