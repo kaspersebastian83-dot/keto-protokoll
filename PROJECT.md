@@ -427,6 +427,7 @@ The 1–5 buttons for Energie and Hunger are replaced by a draggable bar (`role=
 - Essen and Training open the same way: orb, what comes next, one button. Essen's tabs follow the week (Woche, Einkauf, Vorkochen, Rezepte); one or two days before the prep day the week points to the shopping list, and each list ends with a line to the next step.
 - Training is in German like the rest (Einheit, Satz, Wdh., Pause), with a decimal comma for shown weights. Stored data, ids and the export format are unchanged.
 - Mahlzeit keeps its order flow; the order bar appears with the first item and sits above the bar of the app.
+- 1.24.1: the user wanted the main categories a bit more highlighted. The names in the bar are larger and in the text colour instead of grey, the open part has a stronger tint (`--here`), the tabs under the title and the section headings are slightly larger and bolder. Still no boxes or extra colours.
 - Keep it that way: a new view becomes a tab of its part, not a new entry in the bar; a new daily task becomes a step of the path with a count.
 
 ### Later possibilities
