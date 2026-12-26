@@ -86,7 +86,7 @@ select{width:100%;min-height:48px;padding:11px 14px;border-radius:16px;border:1p
 <script src="../sync-merge.js"></script>
 <script src="../sync.js"></script>
 <script>
-const APP_VERSION='1.6.0'; // bump on every change
+const APP_VERSION='1.6.1'; // bump on every change
 const KEY='gymlog.v1';
 const PLAN={
  A:{name:'Einheit A',ex:[
@@ -200,7 +200,8 @@ function startSession(type){
 }
 function nextUndone(){
   const d=db.draft;if(!d||!PLAN[d.type])return null;
-  for(const ex of PLAN[d.type].ex){const i=(d.entries[ex.id]||[]).findIndex(s=>!s.done);if(i>=0)return 'set-'+ex.id+'-'+i}
+  const plan=PLAN[d.type].ex,open=plan.find(ex=>ex.id===openEx); // the exercise in progress comes first
+  for(const ex of open?[open,...plan]:plan){const i=(d.entries[ex.id]||[]).findIndex(s=>!s.done);if(i>=0)return 'set-'+ex.id+'-'+i}
   return null;
 }
 function scrollToNext(){
@@ -293,7 +294,10 @@ function chartFor(id){
   const x=i=>P+i*(W-2*P)/(pts.length-1),y=v=>H-P-(v-mn)/rg*(H-2*P);
   let path='M'+pts.map((p,i)=>x(i).toFixed(1)+' '+y(p.v).toFixed(1)).join(' L');
   let s='<svg class="chart" viewBox="0 0 '+W+' '+H+'"><path d="'+path+'"/>';
-  pts.forEach((p,i)=>{s+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(p.v).toFixed(1)+'" r="3.5"/><text x="'+x(i).toFixed(1)+'" y="'+(y(p.v)-8).toFixed(1)+'" text-anchor="middle">'+p.v+'</text>'});
+  const n=pts.length-1,gap=30;let shown=-gap; // with many sessions only the labels that fit
+  pts.forEach((p,i)=>{
+    const label=i===0||i===n||(x(i)-shown>=gap&&x(n)-x(i)>=gap);if(label)shown=x(i);
+    s+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(p.v).toFixed(1)+'" r="3.5"/>'+(label?'<text x="'+x(i).toFixed(1)+'" y="'+(y(p.v)-8).toFixed(1)+'" text-anchor="middle">'+kg(p.v)+'</text>':'')});
   return s+'</svg><div class="muted small">'+(ex.t==='sec'?'Längste Zeit (s)':'Höchstes Gewicht (kg)')+' je Einheit</div>';
 }
 function viewHistory(){
@@ -377,7 +381,7 @@ document.addEventListener('click',e=>{
   else if(a==='import')document.getElementById('file').click();
   else if(a==='reset'){if(confirm('ALLE Einheiten löschen? Das lässt sich nicht rückgängig machen.')){db={sessions:[],draft:null};rest=null;save();render()}}
 });
-document.addEventListener('click',e=>{if(e.target.id==='restbar'){rest=null;tick()}});
+document.addEventListener('click',e=>{if(e.target.closest('#restbar')){rest=null;tick()}});
 document.addEventListener('input',e=>{
   const t=e.target;if(!t.dataset||!t.dataset.k||!db.draft)return;
   db.draft.entries[t.dataset.ex][+t.dataset.i][t.dataset.k]=t.value;save();

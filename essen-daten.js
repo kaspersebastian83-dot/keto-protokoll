@@ -57,7 +57,7 @@ const PREP=[
  'Während der Ofen läuft, die Rind-Blumenkohlreis-Bowl in einer großen Pfanne kochen.',
  'Grüne Bohnen 6–8 Minuten kochen und herausheben, dann 2 Eier 9 Minuten im selben Wasser kochen.',
  'Die Eimuffins anrühren. Wenn die Bleche fertig sind, den Ofen auf 180 °C stellen und die Muffins 20 Minuten backen.',
- 'Die Pfanne auswischen und die doppelte Menge Puten-Zucchini-Pfanne braten.',
+ 'Die Pfanne auswischen und die Puten-Zucchini-Pfanne braten.',
  '2 Gläser Chia-Pudding anrühren und in den Kühlschrank stellen.',
  'Die Salatbox für Dienstag mit Salat, Gurke, Oliven und Feta packen. Thunfisch, Ei und Dressing kommen erst beim Essen dazu.',
  'Alles in Dosen portionieren und mit dem Wochentag beschriften.'

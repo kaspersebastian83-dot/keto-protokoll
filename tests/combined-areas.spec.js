@@ -224,7 +224,7 @@ test.describe('Backup with all areas', () => {
 
     const draft = { type: 'B', start: 5, entries: {} };
     await put(page, 'gymlog.v1', { sessions: [], draft }); await put(page, 'ketoEssen_v1', { ...ESSEN, shop: { ...ESSEN.shop, prices: {} } });
-    expect(await importFile(page, backup)).toContain('Weitere Bereiche: Essen, Gym, Mahlzeit');
+    expect(await importFile(page, backup)).toContain('Weitere Bereiche: Essen, Training, Mahlzeit');
     await expect.poll(async () => (await stored(page, 'gymlog.v1')).sessions.length).toBe(1);
     expect(await stored(page, 'gymlog.v1')).toEqual({ ...GYM, draft });
     expect((await stored(page, 'ketoEssen_v1')).shop.prices).toEqual({ eier: 249 });
@@ -244,7 +244,7 @@ test.describe('Backup with all areas', () => {
     await expect.poll(async () => (await stored(page, 'ketoProtokoll_v1')).settings.name).toBe('Testperson');
     expect(await stored(page, 'gymlog.v1')).toEqual(GYM);
     const message = await importFile(page, { ...state, settings: { ...state.settings, name: 'Zweite' }, bereiche: { gym: { sessions: [{ id: '"><b>' }] }, mahlzeit: MAHLZEIT } });
-    expect(message).toContain('Nicht lesbar, wird ausgelassen: Gym');
+    expect(message).toContain('Nicht lesbar, wird ausgelassen: Training');
     await expect.poll(async () => (await stored(page, 'ketoProtokoll_v1')).settings.name).toBe('Zweite');
     expect(await stored(page, 'gymlog.v1')).toEqual(GYM);
     expect((await stored(page, 'mahlzeit.v1')).saves).toBe(2);

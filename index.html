@@ -582,7 +582,7 @@ const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
 const GYM_KEY='gymlog.v1',MAHLZEIT_KEY='mahlzeit.v1'; // owned by gym/ and mahlzeit/
 const CORRUPT_PREFIX='ketoProtokoll_corrupt_';
-const VERSION='1.24.1'; // keep in sync with package.json, package-lock.json, and sw.js
+const VERSION='1.24.2'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
@@ -1140,7 +1140,7 @@ const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const each=(v,keys,ok)=>keys.every(k=>v[k]===undefined||ok(v[k]));
 const AREAS={
  essen:{label:'Essen',key:'ketoEssen_v1',valid:v=>v.version===1}, // essen-daten.js cleans the rest on every load
- gym:{label:'Gym',key:GYM_KEY,valid:v=>Array.isArray(v.sessions)&&v.sessions.every(s=>plainObject(s)&&finite(s.id)&&finite(s.mins)&&typeof s.date==='string'&&!isNaN(new Date(s.date))&&['A','B'].includes(s.type)&&plainObject(s.entries)&&
+ gym:{label:'Training',key:GYM_KEY,valid:v=>Array.isArray(v.sessions)&&v.sessions.every(s=>plainObject(s)&&finite(s.id)&&finite(s.mins)&&typeof s.date==='string'&&!isNaN(new Date(s.date))&&['A','B'].includes(s.type)&&plainObject(s.entries)&&
   Object.values(s.entries).every(sets=>Array.isArray(sets)&&sets.every(x=>plainObject(x)&&finite(x.w)&&finite(x.r))))},
  mahlzeit:{label:'Mahlzeit',key:MAHLZEIT_KEY,valid:v=>each(v,['log','relapses','msDone'],Array.isArray)&&(v.log||[]).every(plainObject)&&
   each(v,['saves','kcalAvoided','euroSaved','record'],finite)&&each(v,['why','letter','reward'],x=>typeof x==='string')}
@@ -2225,7 +2225,8 @@ $('#v-week').addEventListener('change',e=>{
  const t=e.target;
  if(t.id==='wsel'){curWeek=+t.value;renderWeek();return}
  const w=getWeek(curWeek);
- if(t.dataset.wf){const n=num(t.value);if(t.value.trim()!==''&&n===null){status('Bitte eine Zahl eingeben');return}if(n===null)delete w[t.dataset.wf];else w[t.dataset.wf]=n}
+ if(t.dataset.wf){const n=num(t.dataset.wf==='steps'&&/^\s*\d{1,3}(\.\d{3})+\s*$/.test(t.value)?t.value.replaceAll('.',''):t.value); // Garmin shows 8.500 steps
+  if(t.value.trim()!==''&&n===null){status('Bitte eine Zahl eingeben');return}if(n===null)delete w[t.dataset.wf];else w[t.dataset.wf]=n}
  else if(t.dataset.wt){const v=t.value.trim();if(v)w.note=v;else delete w.note}
  save();
  refreshWeekRecap();
@@ -2418,6 +2419,8 @@ $('#labImportApply').addEventListener('click',()=>{
 /* ---------- charts ---------- */
 const ser=f=>Object.entries(S.days).map(([ds,d])=>[diffDays(S.settings.start,ds),d[f]]).filter(p=>p[1]!=null&&p[0]>=0&&p[0]<N());
 const wser=f=>Object.entries(S.weeks).map(([n,w])=>[(n-1)*7+3,w[f]]).filter(p=>p[1]!=null&&p[0]<N());
+// Room for the longest axis label, so that values like 102,23 are not cut off.
+const axisSpace=(min,lo,hi,dec)=>Math.max(min,8+7*Math.max(fmt(lo,dec).length,fmt(hi,dec).length));
 function chart(title,series,o={}){
  const pts=series.filter(s=>!s.derived).flatMap(s=>s.pts);
  const counts=o.seriesLabels?o.seriesLabels.map((label,i)=>`${label}: ${series[i].pts.length}`).join(' · '):`${pts.length} ${pts.length===1?'dargestellter Wert':'dargestellte Werte'}`;
@@ -2425,11 +2428,11 @@ function chart(title,series,o={}){
  const figureClass=o.screen?'chart chart-fixed':'chart';
  if(!pts.length&&!o.goalSteps)return `<figure class="${figureClass}">${cap}<p class="sub">${o.screen?'Noch keine Messwerte.':'Noch keine Werte.'}</p></figure>`;
  const narrow=!!o.screen&&window.matchMedia('(max-width:600px)').matches;
- const n=N(),W=narrow?360:600,H=o.h||(narrow?190:170),L=narrow?38:44,R=10,T=10,B=22;
+ const n=N(),W=narrow?360:600,H=o.h||(narrow?190:170),R=10,T=10,B=22;
  const ys=series.flatMap(s=>s.pts).map(p=>p[1]);if(o.band)ys.push(...o.band);if(o.goal!=null)ys.push(o.goal);if(o.goalSteps)ys.push(...o.goalSteps.map(p=>p[1]));
  let lo=Math.min(...ys),hi=Math.max(...ys),pad=(hi-lo)*.15;if(!pad)pad=Math.abs(hi)*.05||1;lo-=pad;hi+=pad;
+ const dec=hi-lo<3?2:hi-lo<15?1:0,L=axisSpace(narrow?38:44,lo,hi,dec);
  const X=x=>L+x/(n-1)*(W-L-R),Y=y=>T+(1-(y-lo)/(hi-lo))*(H-T-B);
- const dec=hi-lo<3?2:hi-lo<15?1:0;
  let g='';
  if(o.band)g+=`<rect class="band" x="${L}" width="${W-L-R}" y="${Y(o.band[1]).toFixed(1)}" height="${(Y(o.band[0])-Y(o.band[1])).toFixed(1)}"/>`;
  for(let i=0;i<=4;i+=o.screen?2:1){const y=lo+(hi-lo)*i/4,py=Y(y).toFixed(1);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${py}" y2="${py}"/><text x="${L-6}" y="${+py+4}" text-anchor="end">${fmt(y,dec)}</text>`}
@@ -2548,13 +2551,14 @@ const metricPts=m=>m.src==='day'?ser(m.id):wser(m.id);
 function chart2(labelA,ptsA,unitA,labelB,ptsB,unitB){
  const cap=`<figcaption>${labelA} <span class="sub">(${unitA})</span> / ${labelB} <span class="sub">(${unitB})</span></figcaption>`;
  if(!ptsA.length||!ptsB.length)return `<figure class="chart">${cap}<p class="sub">Für diese Kombination liegen noch keine gemeinsamen Werte vor.</p></figure>`;
- const n=N(),W=600,H=170,L=44,R=44,T=10,B=22;
+ const n=N(),W=600,H=170,T=10,B=22;
  const scaleFor=pts=>{const ys=pts.map(p=>p[1]);let lo=Math.min(...ys),hi=Math.max(...ys),pad=(hi-lo)*.15;if(!pad)pad=Math.abs(hi)*.05||1;lo-=pad;hi+=pad;return {lo,hi}};
  const sa=scaleFor(ptsA),sb=scaleFor(ptsB);
+ const decA=sa.hi-sa.lo<3?2:sa.hi-sa.lo<15?1:0,decB=sb.hi-sb.lo<3?2:sb.hi-sb.lo<15?1:0;
+ const L=axisSpace(44,sa.lo,sa.hi,decA),R=axisSpace(44,sb.lo,sb.hi,decB);
  const X=x=>L+x/(n-1)*(W-L-R);
  const YA=y=>T+(1-(y-sa.lo)/(sa.hi-sa.lo))*(H-T-B);
  const YB=y=>T+(1-(y-sb.lo)/(sb.hi-sb.lo))*(H-T-B);
- const decA=sa.hi-sa.lo<3?2:sa.hi-sa.lo<15?1:0,decB=sb.hi-sb.lo<3?2:sb.hi-sb.lo<15?1:0;
  let g='';
  for(let i=0;i<=4;i++){
   const ya=sa.lo+(sa.hi-sa.lo)*i/4,pya=YA(ya).toFixed(1);
@@ -2798,8 +2802,10 @@ function comparisonSideHTML(row,title,side,visual=''){
   <p>${fmt(row.start,row.digits)} → ${fmt(row.end,row.digits)}${unit} · Δ ${sign}${fmt(Math.abs(rounded),row.digits)}${unit}</p>
   <p class="summary-basis">${row.count} ${row.count===1?'Wert':'Werte'} · ${row.weeks} ${row.weeks===1?'Woche':'Wochen'}</p></div>`;
 }
+// Stored labels keep their ISO dates; only what is shown is German.
+const germanDates=text=>String(text??'').replace(/(\d{4})-(\d{2})-(\d{2})/g,'$3.$2.$1');
 function archiveComparisonLabel(entry,idx){
- if(typeof entry?.label==='string'&&entry.label.trim())return entry.label;
+ if(typeof entry?.label==='string'&&entry.label.trim())return germanDates(entry.label);
  const start=entry?.data?.settings?.start;
  return typeof start==='string'&&validISODate(start)?`Durchgang ab ${fd(start)}`:`Früherer Durchgang ${idx+1}`;
 }
@@ -2828,7 +2834,7 @@ function historicalComparisonHTML(){
  if(!archives.length){selectedArchiveIndex=null;return `<section class="panel historical-comparison" id="historicalComparison" aria-labelledby="historicalComparisonHeading"><details class="fold"><summary><h2 id="historicalComparisonHeading">Mit früherem Durchgang vergleichen</h2></summary><p>Ein Vergleich wird verfügbar, sobald ein früherer Durchgang archiviert wurde.</p></details></section>`}
  if(!Number.isInteger(selectedArchiveIndex)||selectedArchiveIndex<0||selectedArchiveIndex>=archives.length)selectedArchiveIndex=archives.length-1;
  const options=[...archives.keys()].reverse().map(idx=>`<option value="${idx}"${idx===selectedArchiveIndex?' selected':''}>${esc(archiveComparisonLabel(archives[idx],idx))}</option>`).join('');
- return `<section class="panel historical-comparison" id="historicalComparison" aria-labelledby="historicalComparisonHeading"><details class="fold" open><summary><h2 id="historicalComparisonHeading">Mit früherem Durchgang vergleichen</h2></summary>
+ return `<section class="panel historical-comparison" id="historicalComparison" aria-labelledby="historicalComparisonHeading"><details class="fold" ${foldAttr('trendHistory')}><summary><h2 id="historicalComparisonHeading">Mit früherem Durchgang vergleichen</h2></summary>
   <label for="historicalArchive">Früherer Durchgang</label><select id="historicalArchive">${options}</select>
   <div id="historicalComparisonContent">${historicalComparisonContent(selectedArchiveIndex)}</div></details></section>`;
 }
@@ -2985,8 +2991,7 @@ function reportHTML(){
   if(!t)return `<tr><td>${l}</td><td>${u}</td><td class="num">–</td><td class="num">–</td><td class="num">zu wenige Wochen</td></tr>`;
   const xFirst=pairs[0][0],xLast=pairs.at(-1)[0];
   const yFirst=t.a+t.b*xFirst,yLast=t.a+t.b*xLast,dv=yLast-yFirst;
-  const sign=dv>0?'+':dv<0?'−':'±';
-  return `<tr><td>${l}</td><td>${u}</td><td class="num">${fmt(yFirst,d)} <span class="small">(W${xFirst})</span></td><td class="num">${fmt(yLast,d)} <span class="small">(W${xLast})</span></td><td class="num">${sign}${fmt(Math.abs(dv),d)}</td></tr>`;
+  return `<tr><td>${l}</td><td>${u}</td><td class="num">${fmt(yFirst,d)} <span class="small">(W${xFirst})</span></td><td class="num">${fmt(yLast,d)} <span class="small">(W${xLast})</span></td><td class="num">${signedText(dv,d)}</td></tr>`;
  };
  const DR=[['Gewicht','w','kg',1],['Blutzucker nüchtern','g','mg/dl',0],['Ketone','k','mmol/l',2],['Blutdruck systolisch','sys','mmHg',0],['Blutdruck diastolisch','dia','mmHg',0],['Puls','p','/min',0],['Kohlenhydrate','c','g/Tag',0],['Energie (1–5)','en','',1],['Hunger (1–5)','hu','',1]];
  const WR=[['Bauchumfang','waist','cm',1],['Ruhepuls (Garmin)','rhr','/min',0],['Schlaf (Garmin)','sleep','h',1],['Stress (Garmin)','stress','0–100',0],['Schritte (Garmin)','steps','/Tag',0]];
@@ -3011,8 +3016,8 @@ function reportHTML(){
  let wStat;
  const [wfi,wla]=firstLast('w');
  if(wfi&&wla){
-  const d=wla[1]-wfi[1],cls=d>0?'up':d<0?'down':'flat',sign=d>0?'+':d<0?'−':'±';
-  wStat=`<span class="stat-n ${cls}">${sign}${fmt(Math.abs(d),1)} kg</span><span class="stat-l">Gewicht, Woche ${wfi[0]} → Woche ${wla[0]}</span>`;
+  const d=Number((wla[1]-wfi[1]).toFixed(1)),cls=d>0?'up':d<0?'down':'flat';
+  wStat=`<span class="stat-n ${cls}">${signedText(d,1)} kg</span><span class="stat-l">Gewicht, Woche ${wfi[0]} → Woche ${wla[0]}</span>`;
  }else wStat=`<span class="stat-n flat">–</span><span class="stat-l">Gewicht</span>`;
  const [sfi,sla]=firstLast('sys'),[dfi,dla]=firstLast('dia');
  const bpStat=(sfi&&sla&&dfi&&dla)?`<span class="stat-n flat">${fmt(sfi[1],0)}/${fmt(dfi[1],0)} → ${fmt(sla[1],0)}/${fmt(dla[1],0)}</span><span class="stat-l">Blutdruck, mmHg</span>`:`<span class="stat-n flat">–</span><span class="stat-l">Blutdruck, mmHg</span>`;
@@ -3063,10 +3068,10 @@ function reportHTML(){
 // this is advisory only and never disables the print buttons themselves.
 const isStandalone=()=>(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
 const reportViewDialog=$('#reportView');
-let reportViewLauncher=null;
-function openReportView(button){
- reportViewLauncher=button;
- $('#reportViewPage').innerHTML=reportHTML();
+let reportViewLauncher=null,reportViewHTML='';
+function openReportView(button,html=reportHTML()){
+ reportViewLauncher=button;reportViewHTML=html;
+ $('#reportViewPage').innerHTML=html;
  // Screen only: a copy of the unit next to the name, used when the unit column is hidden on narrow screens.
  document.querySelectorAll('#reportViewPage .lab-report-table tbody tr').forEach(row=>{
   const unit=row.cells[1]?.textContent.trim();
@@ -3077,7 +3082,7 @@ function openReportView(button){
  $('#reportViewClose').focus();
 }
 $('#reportViewClose').addEventListener('click',()=>reportViewDialog.close());
-$('#reportViewPrint').addEventListener('click',()=>{reportViewDialog.close();doPrint(reportHTML(),false)});
+$('#reportViewPrint').addEventListener('click',()=>{reportViewDialog.close();doPrint(reportViewHTML,false)});
 reportViewDialog.addEventListener('close',()=>{$('#reportViewPage').innerHTML='';if(reportViewLauncher&&reportViewLauncher.isConnected)reportViewLauncher.focus()});
 function renderPrint(){
  const def=Math.min(nWeeks(),Math.max(1,weekOf(today())));
@@ -3127,7 +3132,7 @@ function renderSet(){
  }).join('');
  const archiveRows=[...Array(S.archive.length).keys()].reverse().map(idx=>{
   const a=S.archive[idx];
-  return `<div class="row"><div class="lbl"><b>${esc(a.label)}</b><small>archiviert am ${fd(a.archivedAt,{day:'numeric',month:'long',year:'numeric'})}</small></div><div class="btns" style="margin-top:0;justify-content:flex-end"><button type="button" class="btn" data-arview="${idx}">Bericht ansehen</button><button type="button" class="btn danger" data-ardel="${idx}">Löschen</button></div></div>`;
+  return `<div class="row"><div class="lbl"><b>${esc(germanDates(a.label))}</b><small>archiviert am ${fd(a.archivedAt,{day:'numeric',month:'long',year:'numeric'})}</small></div><div class="btns" style="margin-top:0;justify-content:flex-end"><button type="button" class="btn" data-arview="${idx}">Bericht ansehen</button><button type="button" class="btn danger" data-ardel="${idx}">Löschen</button></div></div>`;
  }).join('');
  $('#v-set').innerHTML=` <div id="setPeriod" class="panel"><details class="fold" ${foldAttr('setPeriod')}><summary><h2>Zeitraum</h2><span class="fold-hint">${N()} Tage</span></summary>
  <div class="row"><label for="s_name"><b>Name</b><small>erscheint auf Blatt und Bericht</small></label><input id="s_name" data-s="name" value="${esc(st.name)}"></div>
@@ -3135,7 +3140,7 @@ function renderSet(){
  <div class="row"><label for="s_days"><b>Dauer</b><small>in Tagen</small></label><div class="inp" style="flex-wrap:wrap"><input id="s_days" data-s="days" inputmode="numeric" value="${st.days}" style="flex:1 1 60px"><span class="unit">Tage</span><button type="button" class="btn" data-extend="28" style="padding:5px 8px;font-size:.78rem;white-space:nowrap">+4 Wochen</button><button type="button" class="btn" data-extend="84" style="padding:5px 8px;font-size:.78rem;white-space:nowrap">+12 Wochen</button></div></div>
  <div class="row"><label for="s_carb"><b>Kohlenhydrat-Limit</b><small>wie mit dem Arzt abgesprochen</small></label><div class="inp"><input id="s_carb" data-s="carbGoal" inputmode="numeric" value="${st.carbGoal}"><span class="unit">g/Tag</span></div></div>
  <div class="row"><label for="s_carb_date"><b>Limit gilt ab</b></label><input id="s_carb_date" type="date" value="${today()}" min="${st.start}" max="${today()}"></div></details></div>
- <div id="setBackup" class="panel"><details class="fold" ${foldAttr('setBackup')}><summary><h2>Backup</h2><span class="fold-hint">${st.lastBackup?fd(st.lastBackup,{day:'numeric',month:'short'}):'noch keins'}</span></summary><p class="sub">${window.KetoSync?.status().connected?'Eine Datei zum Aufheben oder Weitergeben.':'Die Daten liegen nur in diesem Browser. Sichere sie regelmäßig, und übertrage sie so auch zwischen Handy und Rechner.'} Das Backup enthält auch Essen, Gym und Mahlzeit.${st.lastBackup?` Letztes Backup: ${fd(st.lastBackup,{day:'numeric',month:'long'})}.`:''}</p>
+ <div id="setBackup" class="panel"><details class="fold" ${foldAttr('setBackup')}><summary><h2>Backup</h2><span class="fold-hint">${st.lastBackup?fd(st.lastBackup,{day:'numeric',month:'short'}):'noch keins'}</span></summary><p class="sub">${window.KetoSync?.status().connected?'Eine Datei zum Aufheben oder Weitergeben.':'Die Daten liegen nur in diesem Browser. Sichere sie regelmäßig, und übertrage sie so auch zwischen Handy und Rechner.'} Das Backup enthält auch Essen, Training und Mahlzeit.${st.lastBackup?` Letztes Backup: ${fd(st.lastBackup,{day:'numeric',month:'long'})}.`:''}</p>
  <p class="sub" id="storageLine">${storageStatusLine()}</p>
  <div class="btns"><button type="button" class="btn primary" id="exp">Backup speichern</button><button type="button" class="btn" id="imp">Backup laden</button><button type="button" class="btn" id="csv">Tageswerte als CSV</button></div>${recoveryLine}${corruptLine}</details></div>
  ${syncPanelHTML()}
@@ -3163,8 +3168,8 @@ function renderSet(){
  <div class="row wide"><label for="s_commit_rule"><b>Mit meinem Arzt vereinbart</b><small>optional · bis 240 Zeichen · nur deine eigene Formulierung, keine automatische Auswertung</small></label><textarea id="s_commit_rule" data-commit="agreedRule" maxlength="240" rows="2">${esc(st.commitment.agreedRule)}</textarea></div></details></div>
  <div id="setRound" class="panel"><details class="fold" ${foldAttr('setRound')}><summary><h2>Neuer Durchgang</h2></summary><p class="sub">Archiviert den aktuellen Zeitraum vollständig (Tageswerte, Wochenwerte, Labor, Dosisänderungen) und beginnt heute neu. Laufende Medikamente werden unverändert übernommen.</p>
  <div class="btns"><button type="button" class="btn primary" id="newRound">Neuen Durchgang starten</button></div></details></div>
- ${S.archive.length?`<div class="panel"><h2>Frühere Durchgänge</h2><p class="sub">Nur der Bericht lässt sich aus einem früheren Durchgang erneut drucken.</p>${archiveRows}</div>`:''}
- <div id="setReset" class="panel"><details class="fold" ${foldAttr('setReset')}><summary><h2>Alles löschen</h2></summary><p class="sub">Entfernt alle Einträge des Protokolls aus diesem Browser. Essen, Gym und Mahlzeit bleiben erhalten.</p><div class="btns"><button type="button" class="btn danger" id="reset">Alle Daten löschen</button></div></details></div>
+ ${S.archive.length?`<div class="panel"><h2>Frühere Durchgänge</h2><p class="sub">Den Bericht eines früheren Durchgangs kannst du ansehen und drucken.</p>${archiveRows}</div>`:''}
+ <div id="setReset" class="panel"><details class="fold" ${foldAttr('setReset')}><summary><h2>Alles löschen</h2></summary><p class="sub">Entfernt alle Einträge des Protokolls aus diesem Browser. Essen, Training und Mahlzeit bleiben erhalten.</p><div class="btns"><button type="button" class="btn danger" id="reset">Alle Daten löschen</button></div></details></div>
  <p class="sub" style="text-align:center">Keto-Protokoll v${VERSION}</p>`;
 }
 /* Device-only view preferences (which sections are open). No health data; not part of backups. */
@@ -3331,8 +3336,8 @@ $('#v-set').addEventListener('click',e=>{
   if(!confirm(`Der aktuelle Zeitraum (${fd(S.settings.start,{day:'numeric',month:'long',year:'numeric'})} bis ${fd(end,{day:'numeric',month:'long',year:'numeric'})}) wird archiviert und bleibt über 'Frühere Durchgänge' einsehbar. Ein neuer Durchgang beginnt heute. Fortfahren?`))return;
   startNewRound();
  }
- else if(b.dataset.arview!=null)viewArchivedReport(+b.dataset.arview);
- else if(b.dataset.ardel!=null){const a=S.archive[+b.dataset.ardel];if(!confirm(`"${a.label}" endgültig löschen?`))return;S.archive.splice(+b.dataset.ardel,1);save('Entfernt');renderSet()}
+ else if(b.dataset.arview!=null)viewArchivedReport(+b.dataset.arview,b);
+ else if(b.dataset.ardel!=null){const a=S.archive[+b.dataset.ardel];if(!confirm(`"${germanDates(a.label)}" endgültig löschen?`))return;S.archive.splice(+b.dataset.ardel,1);save('Entfernt');renderSet()}
 });
 function startNewRound(){
  const t=today(),end=addDays(S.settings.start,N()-1);
@@ -3356,7 +3361,7 @@ function startNewRound(){
  renderAll();
  status('Neuer Durchgang gestartet');
 }
-function viewArchivedReport(idx){
+function viewArchivedReport(idx,button){
  const entry=S.archive[idx];if(!entry)return;
  const live=S;
  let html;
@@ -3364,7 +3369,7 @@ function viewArchivedReport(idx){
   S=entry.data;
   html=reportHTML();
  }finally{S=live}
- doPrint(html,false);
+ openReportView(button,html);
 }
 const plainObject=value=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&Object.getPrototypeOf(value)===Object.prototype;
 const optionalDate=value=>value==null||value===''||validISODate(value);
@@ -3441,7 +3446,7 @@ function restoreRecovery(){
  if(!recovery){status('Keine gültige Sicherheitskopie gefunden');renderSet();return}
  if(!confirm('Vorherige Daten wiederherstellen? Die aktuellen Browserdaten werden ersetzt.'))return;
  if(!replaceLiveState(recovery.prepared,'Wiederherstellen fehlgeschlagen – aktuelle Daten bleiben erhalten'))return;
- if(!restoreAreas(recovery.areas)){renderAll();status('Protokoll wiederhergestellt, Essen, Gym oder Mahlzeit nicht vollständig');return}
+ if(!restoreAreas(recovery.areas)){renderAll();status('Protokoll wiederhergestellt, Essen, Training oder Mahlzeit nicht vollständig');return}
  let removed=true;
  try{localStorage.removeItem(RECOVERY_KEY)}catch(e){removed=false}
  renderAll();
@@ -3477,7 +3482,7 @@ $('#importFile').addEventListener('change',e=>{
   if(!createRecovery(other.areas)){status('Sicherheitskopie konnte nicht erstellt werden – Backup nicht geladen');return}
   if(!replaceLiveState(result.prepared,'Backup konnte nicht gespeichert werden – aktuelle Daten bleiben erhalten'))return;
   const areasWritten=writeAreas(other.areas);
-  renderAll();status(areasWritten?'Backup geladen':'Protokoll geladen, Essen, Gym oder Mahlzeit nicht vollständig');
+  renderAll();status(areasWritten?'Backup geladen':'Protokoll geladen, Essen, Training oder Mahlzeit nicht vollständig');
  }finally{input.value=''}};
  reader.onerror=()=>{status('Backup-Datei konnte nicht gelesen werden');input.value=''};
  reader.onabort=()=>{status('Backup-Laden abgebrochen');input.value=''};
@@ -3565,8 +3570,22 @@ function flushPendingEdit(){
 }
 window.addEventListener('pagehide',flushPendingEdit);
 document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='hidden')flushPendingEdit();
+ if(document.visibilityState==='hidden')flushPendingEdit();else followNewDay();
 });
+// The app often stays open overnight. When it comes back on a new day, Heute moves on, so new values are not saved
+// to the day before. An older day or week opened on purpose stays open.
+let seenDay=today();
+function followNewDay(){
+ const t=today(),was=seenDay;if(t===was)return;
+ flushPendingEdit();
+ if(autosaveField(document.activeElement))document.activeElement.blur(); // while the old day is still set: redrawing a focused field fires its change event again
+ seenDay=t;
+ if(curDate===was){if(morningCheckDialog.open)morningCheckDialog.close();curDate=t}
+ if(curWeek===Math.min(nWeeks(),Math.max(1,weekOf(was))))curWeek=Math.min(nWeeks(),Math.max(1,weekOf(t)));
+ if(['day','week','trend'].includes(curTab))show(curTab);else renderHead();
+}
+window.addEventListener('focus',followNewDay);
+window.addEventListener('pageshow',followNewDay);
 
 load();renderAll();
 

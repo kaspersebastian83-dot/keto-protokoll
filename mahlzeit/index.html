@@ -258,7 +258,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 .anatomycopy p{margin:8px 0 0;font-size:14px;color:rgba(255,255,255,.72);line-height:1.45}
 .anatomylabel{display:block;margin-top:14px;padding-top:11px;border-top:1px solid rgba(255,255,255,.1);font-size:10px;font-weight:700;letter-spacing:.09em;line-height:1.35;color:#C98272;text-transform:uppercase}
 .anatomynav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px}
-.anatomynav button{width:44px;height:44px;border:1px solid rgba(255,255,255,.22);border-radius:50%;color:#fff;font-size:21px}
+.anatomynav button{width:44px;height:44px;border:1px solid rgba(255,255,255,.22);border-radius:50%;color:#fff;font-size:21px;text-align:center}
 .anatomynav button:disabled{color:var(--lbl3);border-color:rgba(255,255,255,.08)}
 .anatomystatus{min-width:40px;text-align:center;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--lbl2)}
 .decision{min-height:82dvh;padding:clamp(62px,12vh,104px) 0 0;display:flex;flex-direction:column;justify-content:center}
@@ -593,7 +593,7 @@ const tap=ms=>{try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}};
 let activeCat=0;
 const renderTabs=()=>{$('#tabs').innerHTML=MENU.map((c,i)=>`<button role="tab" aria-selected="${i===activeCat}" data-i="${i}">${c.cat}</button>`).join('');};
 const renderList=()=>{$('#list').innerHTML=`<div class="group">${MENU[activeCat].items.map(it=>
-  `<div class="cell" data-id="${it.id}"><span class="ico">${it.e}</span><span class="tx"><b>${it.n}</b><span>${eur(it.p)} · ${it.kcal} kcal</span></span><span class="cellactions">${MENU_BASE_IDS.has(it.id)?`<button class="menuadd" type="button" data-action="menu" aria-label="${it.n} als Menü zusammenstellen">Als Menü</button>`:''}<button class="quickadd" type="button" data-action="add" aria-label="${it.n} hinzufügen">+</button></span></div>`).join('')}</div><p class="menu-note">Nährwerte sind gerundete Richtwerte nach Herstellerangaben. Preise können je Restaurant und Bestellweg abweichen.</p>`;};
+  `<div class="cell" data-id="${it.id}"><span class="ico">${it.e}</span><span class="tx"><b>${it.n}</b><span>${eur(it.p)} · ${fmt(it.kcal)} kcal</span></span><span class="cellactions">${MENU_BASE_IDS.has(it.id)?`<button class="menuadd" type="button" data-action="menu" aria-label="${it.n} als Menü zusammenstellen">Als Menü</button>`:''}<button class="quickadd" type="button" data-action="add" aria-label="${it.n} hinzufügen">+</button></span></div>`).join('')}</div><p class="menu-note">Nährwerte sind gerundete Richtwerte nach Herstellerangaben. Preise können je Restaurant und Bestellweg abweichen.</p>`;};
 const byId=id=>MENU.flatMap(c=>c.items).find(i=>i.id===id);
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;activeCat=+b.dataset.i;renderTabs();renderList();tap(8);});
 $('#list').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;const cell=b.closest('.cell'),it=cell&&byId(cell.dataset.id);if(!it)return;if(b.dataset.action==='menu'){openMenu(it,b);return;}cart.push(it);updateBar();tap(10);toast(`${it.n} hinzugefügt`);});
@@ -914,7 +914,7 @@ const canOpenSheet=i=>{
 };
 const openSheet=i=>{const sh=$(i);if(!sh||!canOpenSheet(i))return false;if(i!=='#trigsheet')document.querySelectorAll('.sheet.on').forEach(x=>x.classList.remove('on'));if(i!=='#menusheet')menuDraft=null;sh.classList.add('on');syncBodyScroll();return true;};
 const closeSheet=(i,requiredCompletion=false)=>{if(i==='#menusheet'){closeMenu();return true;}const sh=$(i);if(!sh||i==='#trigsheet'&&flow.state===FLOW.REFLECTION&&!requiredCompletion){syncBodyScroll();return false;}sh.classList.remove('on');syncBodyScroll();return true;};
-const renderCart=()=>{$('#cartlist').innerHTML=cart.map((i,ix)=>`<div class="cell"><span class="ico">${i.e}</span><span class="tx"><b>${i.n}</b><span>${eur(i.p)} · ${i.kcal} kcal</span></span><button class="add" data-ix="${ix}" aria-label="entfernen" style="color:var(--bad)">−</button></div>`).join('');};
+const renderCart=()=>{$('#cartlist').innerHTML=cart.map((i,ix)=>`<div class="cell"><span class="ico">${i.e}</span><span class="tx"><b>${i.n}</b><span>${eur(i.p)} · ${fmt(i.kcal)} kcal</span></span><button class="add" data-ix="${ix}" aria-label="entfernen" style="color:var(--bad)">−</button></div>`).join('');};
 const openCart=()=>{if(flow.state!==FLOW.BROWSING)return;renderCart();transitionFlow(FLOW.CART_REVIEW);if(!openSheet('#cartsheet'))transitionFlow(FLOW.BROWSING);};
 const closeCart=()=>{closeSheet('#cartsheet');if(flow.state===FLOW.CART_REVIEW)transitionFlow(FLOW.BROWSING);};
 const showConfirmation=()=>{
@@ -999,6 +999,7 @@ function adopt(){
 addEventListener('ketosync:applied',e=>{if(e.detail.areas.includes('mahlzeit'))adopt();});
 addEventListener('storage',e=>{if(e.key===KEY||e.key===null)adopt();});
 addEventListener('pageshow',e=>{if(e.persisted)adopt();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updatePill();}); // a new day may have begun
 renderTabs();renderList();updateBar();updatePill();
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('../sw.js').catch(()=>{})}catch(e){}}
 </script>

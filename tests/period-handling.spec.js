@@ -284,8 +284,8 @@ test.describe('Period handling', () => {
       return {
         restored: S === liveRef,
         unchanged: JSON.stringify(S) === before,
-        printedHasArchivedName: document.getElementById('print').innerHTML.includes('Archived Name'),
-        printedHasLegacyBP: document.getElementById('print').innerHTML.includes('Blutdruck an 0 Tagen mit zwei Messungen erfasst, an 1 Tagen mit einer.'),
+        printedHasArchivedName: document.getElementById('reportViewPage').innerHTML.includes('Archived Name'),
+        printedHasLegacyBP: document.getElementById('reportViewPage').innerHTML.includes('Blutdruck an 0 Tagen mit zwei Messungen erfasst, an 1 Tagen mit einer.'),
       };
     });
     expect(result.restored).toBe(true);
@@ -410,7 +410,7 @@ test.describe('Period handling', () => {
       const live = S, before = JSON.stringify(S);
       viewArchivedReport(0);
       return { restored: S === live, unchanged: JSON.stringify(S) === before,
-        html: document.getElementById('print').innerHTML };
+        html: document.getElementById('reportViewPage').innerHTML };
     });
     expect(result.restored).toBe(true);
     expect(result.unchanged).toBe(true);
