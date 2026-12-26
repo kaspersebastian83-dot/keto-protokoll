@@ -45,7 +45,7 @@ function blankState(overrides = {}) {
 // so they can reach each control directly; the default (collapsed) state is covered
 // by its own tests, which pass { defaultView: true }.
 const CHARTS = ['w', 'g', 'k', 'sys', 'c', 'rhr', 'waist'].map(id => 'chart-' + id);
-const ALL_OPEN_UI = { dayAll: true, open: { ...Object.fromEntries([...CHARTS, 'setPeriod', 'setBackup', 'setSync', 'setMeds', 'trendSummary', 'trendLimits', 'trendRound', 'trendCompare'].map(id => [id, true])), setSchedule: true, setAlerts: true, commitmentSettings: true, setRound: true, setReset: true, weekForm: true, setGoal: true }, strip: true };
+const ALL_OPEN_UI = { dayAll: true, open: { ...Object.fromEntries([...CHARTS, 'setPeriod', 'setBackup', 'setSync', 'setMeds', 'trendSummary', 'trendLimits', 'trendRound', 'trendCompare', 'trendHistory'].map(id => [id, true])), setSchedule: true, setAlerts: true, commitmentSettings: true, setRound: true, setReset: true, weekForm: true, setGoal: true }, strip: true };
 async function gotoApp(page, { defaultView = false } = {}) {
   if (!defaultView) await page.addInitScript((ui) => {
     try { if (!localStorage.getItem('ketoProtokoll_ui')) localStorage.setItem('ketoProtokoll_ui', JSON.stringify(ui)); } catch (e) {}

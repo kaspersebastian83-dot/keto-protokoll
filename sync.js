@@ -13,7 +13,7 @@ const APP_KEY='vgkfcbvnnth4g82';
 const FILE='/keto-protokoll.json';
 const DATA_VERSION=7; // keep in sync with DATA_VERSION in index.html
 const KEYS={protokoll:'ketoProtokoll_v1',essen:'ketoEssen_v1',gym:'gymlog.v1',mahlzeit:'mahlzeit.v1'};
-const NAMES={protokoll:'Tage im Protokoll',essen:'Einträge in Essen',gym:'Einheiten in Gym',mahlzeit:'Einträge in Mahlzeit'};
+const NAMES={protokoll:'Tage im Protokoll',essen:'Einträge in Essen',gym:'Einheiten im Training',mahlzeit:'Einträge in Mahlzeit'};
 const STATE_KEY='ketoSync_v1',BASE_KEY='ketoSyncBase_v1',SIGN_IN_KEY='ketoSyncSignIn_v1',RECOVERY_KEY='ketoProtokoll_recovery_v1';
 const SIGN_IN_MS=20*60e3,CHANGE_DELAY_MS=2500,RECHECK_MS=180e3,RETRY_MS=45e3,QUIET_MS=15e3,STALE_MS=3*864e5;
 const HOME=new URL('./',document.currentScript.src).href; // also the address Dropbox returns to
