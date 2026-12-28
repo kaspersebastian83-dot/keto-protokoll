@@ -285,9 +285,13 @@ test.describe('Update', () => {
       const ready = new Promise(done => navigator.serviceWorker.addEventListener('controllerchange', done, { once: true }));
       await navigator.serviceWorker.register('/sw.js'); await ready;
     });
+    // Opened again, as after closing the app: WebKit may show a page it still holds in memory once more.
+    const context = page.context();
+    await page.close();
+    const again = await context.newPage();
     for (const path of ['/index.html', '/']) {
-      await page.goto(address + path);
-      await expect(page.locator('p'), path).toHaveText('version 2');
+      await again.goto(address + path);
+      await expect(again.locator('p'), path).toHaveText('version 2');
     }
   });
 });
