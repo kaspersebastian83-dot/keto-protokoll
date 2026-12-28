@@ -86,7 +86,7 @@ select{width:100%;min-height:48px;padding:11px 14px;border-radius:16px;border:1p
 <script src="../sync-merge.js"></script>
 <script src="../sync.js"></script>
 <script>
-const APP_VERSION='1.6.2'; // bump on every change
+const APP_VERSION='1.6.3'; // bump on every change
 const KEY='gymlog.v1';
 const PLAN={
  A:{name:'Einheit A',ex:[
@@ -111,6 +111,10 @@ let tab='today', histEx='goblet', rest=null, toastT=null;
 let openEx=null; // exercise opened by hand; null opens the first one with sets left, '' none
 let db=load();
 
+const plain=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+// The same check as for a backup in the Protokoll (AREAS.gym in ../index.html): one bad session would stop the page from drawing.
+function validSessions(list){return Array.isArray(list)&&list.every(s=>plain(s)&&Number.isFinite(s.id)&&Number.isFinite(s.mins)&&typeof s.date==='string'&&!isNaN(new Date(s.date))&&Object.hasOwn(PLAN,s.type)&&plain(s.entries)&&
+  Object.values(s.entries).every(sets=>Array.isArray(sets)&&sets.every(x=>plain(x)&&Number.isFinite(x.w)&&Number.isFinite(x.r))))}
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.sessions))return x}catch(e){}return{sessions:[],draft:null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));window.KetoSync?.changed('gym')}catch(e){toast('Speichern nicht möglich')}}
 function h(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -161,6 +165,7 @@ function suggest(ex){
     return{msg:allHit?'Letztes Mal jedes Ziel erreicht. Versuch '+(best+STEP_SEC)+' s.':'Ziel: '+ex.reps+' s in jedem Satz.',w:null};
   }
   const top=Math.max(...last.sets.map(s=>s.w));
+  if(!(top>0))return{msg:'Letztes Mal ohne Gewicht gespeichert. Trag heute dein Gewicht ein.',w:null};
   if(allHit)return{msg:'Letztes Mal alle Wiederholungen geschafft. Tippen für '+kg(top+STEP_KG)+' kg.',w:top+STEP_KG};
   const l3=hist.slice(-3);
   if(l3.length===3&&top>0&&l3.every(x=>Math.max(...x.sets.map(s=>s.w))===top&&!hitAll(ex,x.sets))){
@@ -378,7 +383,7 @@ document.addEventListener('click',e=>{
   else if(a==='del'){if(confirm('Diese Einheit löschen?')){db.sessions=db.sessions.filter(s=>String(s.id)!==b.dataset.id);save();render()}}
   else if(a==='export'){
     const blob=new Blob([JSON.stringify(db,null,1)],{type:'application/json'}),u=URL.createObjectURL(blob),l=document.createElement('a');
-    l.href=u;l.download='gym-log-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+    l.href=u;l.download='gym-log-'+new Date().toLocaleDateString('sv')+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
   }
   else if(a==='import')document.getElementById('file').click();
   else if(a==='reset'){if(confirm('ALLE Einheiten löschen? Das lässt sich nicht rückgängig machen.')){db={sessions:[],draft:null};rest=null;save();render()}}
@@ -409,7 +414,7 @@ document.addEventListener('change',e=>{
   if(t.id==='exsel'){histEx=t.value;render()}
   else if(t.id==='file'&&t.files[0]){
     const r=new FileReader();
-    r.onload=()=>{try{const x=JSON.parse(r.result);if(!x||!Array.isArray(x.sessions))throw 0;
+    r.onload=()=>{try{const x=JSON.parse(r.result);if(!x||!validSessions(x.sessions))throw 0;
       if(confirm('Aktuelle Trainingsdaten durch die Datei ersetzen?')){db={sessions:x.sessions,draft:null};save();render();toast('Datei geladen')}}
       catch(err){toast('Keine gültige Trainingsdatei')}};
     r.readAsText(t.files[0]);
