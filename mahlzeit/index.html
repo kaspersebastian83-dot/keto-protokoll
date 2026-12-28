@@ -939,7 +939,7 @@ const returnToCart=()=>{
   cartDismissBlockedUntil=Date.now()+400;
   if(openSheet('#cartsheet'))$('#tobefund').focus();
 };
-document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target!==sh)return;switch(sh.id){case 'cartsheet':if(Date.now()>=cartDismissBlockedUntil)closeCart();break;case 'menusheet':closeMenu();break;case 'statssheet':case 'setsheet':closeSheet('#'+sh.id);break;case 'trigsheet':if(flow.state!==FLOW.REFLECTION)closeSheet('#trigsheet');break;}}));
+document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target!==sh)return;switch(sh.id){case 'cartsheet':if(Date.now()>=cartDismissBlockedUntil)closeCart();break;case 'menusheet':closeMenu();break;case 'statssheet':closeSheet('#statssheet');break;case 'setsheet':$('#setclose').click();break;case 'trigsheet':if(flow.state!==FLOW.REFLECTION)closeSheet('#trigsheet');break;}}));
 $('#cartbtn').onclick=openCart;
 $('#menuclose').onclick=closeMenu;
 $('#cartlist').addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;cart.splice(+b.dataset.ix,1);updateBar();tap(8);if(!cart.length){closeCart();return;}renderCart();});

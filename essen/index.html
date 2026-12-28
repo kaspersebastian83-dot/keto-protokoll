@@ -263,7 +263,9 @@ const refresh=()=>{if(typing())return;const y=scrollY;render();scrollTo(0,y)};
 addEventListener('storage',e=>{if(e.key===K.KEY||e.key===null)refresh()});
 addEventListener('pageshow',e=>{if(e.persisted)refresh()});
 addEventListener('ketosync:applied',e=>{if(e.detail.areas.includes('essen'))refresh()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tab==='woche'&&renderedDate!==iso(new Date()))refresh()});
+const followNewDay=()=>{if(document.visibilityState==='visible'&&tab==='woche'&&renderedDate!==iso(new Date()))refresh()};
+document.addEventListener('visibilitychange',followNewDay);
+setInterval(followNewDay,30000); // the page can also stay on the screen past midnight
 addEventListener('hashchange',route);
 route();
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('../sw.js').catch(()=>{})}catch(e){}}

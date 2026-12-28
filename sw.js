@@ -2,7 +2,7 @@
 //
 // Keep CACHE_NAME's version synchronized with index.html, package.json, and
 // package-lock.json so each release replaces the old service-worker cache.
-const CACHE_NAME = 'keto-protokoll-v1.24.3';
+const CACHE_NAME = 'keto-protokoll-v1.24.4';
 
 const PRECACHE_URLS = [
   './index.html',
@@ -27,7 +27,9 @@ const PRECACHE_URLS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(PRECACHE_URLS))
+      // GitHub Pages lets the browser keep files for ten minutes. 'reload' goes past that copy, so an update
+      // never stores the files of the version before.
+      .then(cache => cache.addAll(PRECACHE_URLS.map(url => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -43,10 +45,13 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   // Back from the Dropbox sign-in: the address holds a one-time code and must not end up in the cache.
-  if (new URL(event.request.url).searchParams.has('code')) return;
+  const url = new URL(event.request.url);
+  if (url.searchParams.has('code')) return;
+  // The address of a folder shows its index.html, which is in the cache under its full name.
+  if (url.origin === self.location.origin && url.pathname.endsWith('/')) url.pathname += 'index.html';
 
   event.respondWith(
-    caches.match(event.request).then(cached => {
+    caches.match(url.href).then(cached => {
       if (cached) return cached;
       return fetch(event.request)
         .then(response => {
