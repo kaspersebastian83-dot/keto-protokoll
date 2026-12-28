@@ -86,7 +86,7 @@ select{width:100%;min-height:48px;padding:11px 14px;border-radius:16px;border:1p
 <script src="../sync-merge.js"></script>
 <script src="../sync.js"></script>
 <script>
-const APP_VERSION='1.6.1'; // bump on every change
+const APP_VERSION='1.6.2'; // bump on every change
 const KEY='gymlog.v1';
 const PLAN={
  A:{name:'Einheit A',ex:[
@@ -190,7 +190,9 @@ function prefillSets(ex){
   const last=lastFor(ex.id),n=targetSets(ex);
   if(!last)return Array.from({length:n},()=>({w:ex.t==='sec'?0:'',r:ex.reps,done:false}));
   const src=last.sets;
-  return Array.from({length:Math.max(n,src.length)},(_,i)=>{const p=src[Math.min(i,src.length-1)];return{w:p.w,r:p.r,done:false}});
+  // A set ticked without a weight was saved as 0: use the nearest weight of that session, or leave it empty.
+  const weight=i=>ex.t==='sec'?src[i].w:src.slice(0,i+1).reverse().concat(src.slice(i+1)).find(s=>s.w>0)?.w??'';
+  return Array.from({length:Math.max(n,src.length)},(_,i)=>{const at=Math.min(i,src.length-1);return{w:weight(at),r:src[at].r,done:false}});
 }
 function startSession(type){
   const entries={};
@@ -382,9 +384,24 @@ document.addEventListener('click',e=>{
   else if(a==='reset'){if(confirm('ALLE Einheiten löschen? Das lässt sich nicht rückgängig machen.')){db={sessions:[],draft:null};rest=null;save();render()}}
 });
 document.addEventListener('click',e=>{if(e.target.closest('#restbar')){rest=null;tick()}});
+// A weight typed into one set also goes into the later open sets that had the same weight or none.
+// Which sets follow is fixed when the field is entered, so half-typed numbers cannot catch another set.
+let followers=[];
+document.addEventListener('focusin',e=>{
+  const t=e.target,num=s=>parseFloat(s.w)||0;followers=[];
+  if(t.dataset?.k!=='w'||!db.draft)return;
+  const sets=db.draft.entries[t.dataset.ex],i=+t.dataset.i,was=num(sets[i]);
+  sets.forEach((s,j)=>{if(j>i&&!s.done&&(!num(s)||num(s)===was))followers.push(j)});
+});
 document.addEventListener('input',e=>{
   const t=e.target;if(!t.dataset||!t.dataset.k||!db.draft)return;
-  db.draft.entries[t.dataset.ex][+t.dataset.i][t.dataset.k]=t.value;save();
+  const sets=db.draft.entries[t.dataset.ex];
+  sets[+t.dataset.i][t.dataset.k]=t.value;
+  if(t.dataset.k==='w')followers.forEach(j=>{
+    if(!sets[j]||sets[j].done)return;
+    sets[j].w=t.value;document.querySelector('#set-'+t.dataset.ex+'-'+j+' input[data-k="w"]').value=t.value;
+  });
+  save();
   const pl=document.getElementById('plates-'+t.dataset.ex);if(pl&&t.dataset.k==='w')pl.textContent=plates(exById(t.dataset.ex),t.value);
 });
 document.addEventListener('change',e=>{
