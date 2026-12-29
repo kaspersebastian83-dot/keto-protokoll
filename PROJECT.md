@@ -436,7 +436,7 @@ The 1–5 buttons for Energie and Hunger are replaced by a draggable bar (`role=
 
 #### Liquid glass (1.25.0) — COMPLETE
 
-- Only what floats is glass: the bar and its menu, the tabs, the summary in Einkauf, the rest timer, the order bar and the dialogs. Lists and values stay flat on the page, as in 1.22.0. A soft blue and green light behind the page gives the glass something to show.
+- Only what floats is glass: the bar and its menu, the tabs, the summary in Einkauf, the rest timer, the order bar and the dialogs. Lists and values stay flat on the page, as in 1.22.0. A soft blue and green light behind the page gives the glass something to show. It is a repeating background of `body`, not a fixed layer: a fixed one doubled the time per frame while scrolling in WebKit without a graphics chip.
 - `.glass` in `bereiche.css` draws it: `::before` is the blurred pane, `::after` the lit rim. The blur must not sit on the element itself, or glass inside glass (the menu in the bar) no longer sees the page.
 - The open part lies under a lens that holds a larger blue copy of the bar. It slides between parts, also across pages (the last position is in `sessionStorage`, key `leiste`), and can be dragged to a part.
 - `glas.js` adds what CSS cannot do: measuring the lens of the tabs, turning the light on the rim while scrolling, and bending the background at the edge. Bending uses an SVG filter in `backdrop-filter`, which only Chromium supports; Safari and Firefox keep blur, light and lens. The React library itself is not used, because the app has no framework or build step.

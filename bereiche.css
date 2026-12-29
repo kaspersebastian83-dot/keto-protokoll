@@ -38,8 +38,9 @@
    ::before trägt die Scheibe und ihre Unschärfe, ::after den hellen Rand. So liegt die Unschärfe nicht auf dem
    Element selbst, und Glas in Glas (das Menü in der Leiste) sieht weiterhin die Seite dahinter.
    glas.js bricht in Chromium zusätzlich den Rand und dreht das Licht beim Scrollen. Idee: rdev/liquid-glass-react. */
-body::before{content:"";position:fixed;z-index:-1;inset:0;height:100vh;height:100lvh;pointer-events:none;
- background:radial-gradient(70% 34% at 8% 24%,var(--wash-a),transparent),radial-gradient(80% 36% at 100% 62%,var(--wash-b),transparent),radial-gradient(90% 30% at 12% 100%,var(--wash-c),transparent),radial-gradient(70% 26% at 96% 102%,var(--wash-b),transparent)}
+/* Weiches Licht hinter der Seite. Es wiederholt sich ohne Naht und scrollt mit: so wandert es unter dem Glas durch, und
+   es braucht keine eigene bildschirmgroße Ebene, die bei jedem Bild neu verrechnet wird. */
+body{background-image:radial-gradient(80% 29% at 4% 30%,var(--wash-a),transparent),radial-gradient(80% 38% at 100% 60%,var(--wash-b),transparent),radial-gradient(75% 22% at 10% 78%,var(--wash-c),transparent);background-size:100% 860px}
 .glass{isolation:isolate;box-shadow:var(--lg-shadow)}
 .glass::before,.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 .glass>*{z-index:1}
@@ -112,10 +113,10 @@ body::before{content:"";position:fixed;z-index:-1;inset:0;height:100vh;height:10
 /* Weniger Transparenz oder mehr Kontrast gewünscht, oder keine Unschärfe möglich: feste Flächen statt Glas */
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
  :root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--lg:var(--field);--lg-mid:var(--field);--lg-strong:var(--field);--clear:var(--inset);--lens:var(--pill)}
- body::before{display:none}
+ body{background-image:none}
  .glass::before,.glass.bends::before{-webkit-backdrop-filter:none;backdrop-filter:none}
  .orb-pill{background:var(--field);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass::before{background:var(--lg-strong)}}
 @media (max-width:360px){.bar>a,.bar>button,.lens-row i{font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){.orb path,.bar,.bar>a,.bar>button,.lens,.lens-row,.tabs.glass::after{transition:none}.bar.press,.bar.press .lens{scale:none}.bar-menu{animation:none}}
-@media print{body::before,.bar,.tabs,.orb{display:none}}
+@media print{body{background-image:none}.bar,.tabs,.orb{display:none}}
