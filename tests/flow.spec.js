@@ -278,13 +278,16 @@ test.describe('The main parts stand out in the bar', () => {
       for (const [url, here] of [['/index.html', 'Heute'], ['/essen/index.html', 'Essen'], ['/gym/index.html', 'Training'], ['/mahlzeit/index.html', 'Mehr']]) {
         await page.goto(url);
         await expect(page.locator('nav.bar>a,nav.bar>button')).toHaveCount(5);
+        await page.waitForTimeout(700); // the tinted lens slides over from the part before
         const bar = await page.evaluate(() => {
           const text = getComputedStyle(document.documentElement).getPropertyValue('--text').trim().toLowerCase();
           const hex = c => '#' + c.match(/\d+/g).slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('');
+          const lens = document.querySelector('nav.bar>.lens'), l = lens.getBoundingClientRect();
+          const here = getComputedStyle(document.documentElement).getPropertyValue('--here').trim().toLowerCase();
           return [...document.querySelectorAll('nav.bar>a,nav.bar>button')].map(el => {
-            const cs = getComputedStyle(el), on = el.matches('[aria-current="page"],.on');
+            const r = el.getBoundingClientRect(), cs = getComputedStyle(el), on = el.matches('[aria-current="page"],.on');
             return { name: el.textContent.trim(), on, asText: hex(cs.color) === text, size: parseFloat(cs.fontSize), weight: +cs.fontWeight,
-              tinted: cs.backgroundColor !== 'rgba(0, 0, 0, 0)', cut: el.scrollWidth > el.clientWidth + 1 };
+              tinted: hex(getComputedStyle(lens).backgroundColor) === here && Math.abs(l.left - r.left) < 1.5 && Math.abs(l.width - r.width) < 1.5, cut: el.scrollWidth > el.clientWidth + 1 };
           });
         });
         expect(bar.filter(b => b.on).map(b => b.name)).toEqual([here]);

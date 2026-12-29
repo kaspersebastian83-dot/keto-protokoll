@@ -2,21 +2,51 @@
    Jede Seite bindet diese Datei vor ihrem eigenen <style> ein. */
 @font-face{font-family:Inter;src:url(fonts/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:light dark;
+ --spring:cubic-bezier(.3,1.32,.48,1);
  --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
  --paper:#FFFFFF;--field:#FFFFFF;--text:#15181C;--muted:#5C6570;--ink:#0A5DC7;--keto:#0B7A53;--ketoBand:#E2F3E9;--s2:#A9501A;--warn:#BC2A22;
  --line:#D3D8DF;--grid:#E9ECF0;--sep:#E9EBEF;--soft:#DDE1E7;--inset:#F6F7F9;--well:#ECEEF2;--pill:#E4EEFC;--here:#D3E4FC;
  --peach:#FCEBDB;--float:0 8px 28px rgba(28,39,60,.10),0 1px 3px rgba(28,39,60,.05);
- --orb-pill:rgba(255,255,255,.78);--orb-text:#0D5668;--orb-rest:.2}
+ --orb-pill:rgba(255,255,255,.78);--orb-text:#0D5668;--orb-rest:.2;
+ --lg:rgba(255,255,255,.62);--lg-mid:rgba(255,255,255,.78);--lg-strong:rgba(255,255,255,.9);--lg-hi:rgba(255,255,255,.95);--lg-lo:rgba(255,255,255,.28);--lg-edge:rgba(20,52,96,.13);
+ --lg-shadow:0 10px 30px rgba(20,48,88,.14),0 2px 6px rgba(20,48,88,.06);--lens:rgba(255,255,255,.82);--clear:rgba(255,255,255,.62);
+ --wash-a:rgba(92,176,246,.20);--wash-b:rgba(64,214,164,.17);--wash-c:rgba(72,130,240,.15);
+ --rim:inset 0 0 0 1px var(--lg-edge),inset 0 1.5px 1px var(--lg-hi),inset 0 -1.5px 1.5px var(--lg-hi),inset 0 -7px 12px rgba(20,72,140,.05);
+ --gloss:inset 0 1.5px 1px rgba(255,255,255,.42),inset 0 -1.5px 1.5px rgba(255,255,255,.20),inset 0 14px 16px -10px rgba(255,255,255,.20),0 6px 16px rgba(10,93,199,.22)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
  --paper:#111418;--field:#16191E;--text:#F2F4F6;--muted:#9DA6B1;--ink:#7DB6FF;--keto:#55D2A0;--ketoBand:#14352A;--s2:#EFA36C;--warn:#F58A80;
  --line:#343A42;--grid:#20252B;--sep:#262B32;--soft:#363C45;--inset:#1F242A;--well:#252A31;--pill:#1C3049;--here:#24426B;
  --peach:#40301F;--float:0 10px 30px rgba(0,0,0,.45);
- --orb-pill:rgba(14,22,28,.72);--orb-text:#D3F3F4;--orb-rest:.26}}
+ --orb-pill:rgba(14,22,28,.72);--orb-text:#D3F3F4;--orb-rest:.26;
+ --lg:rgba(34,41,51,.52);--lg-mid:rgba(28,34,43,.74);--lg-strong:rgba(24,29,36,.9);--lg-hi:rgba(255,255,255,.34);--lg-lo:rgba(255,255,255,.05);--lg-edge:rgba(255,255,255,.09);
+ --lg-shadow:0 12px 32px rgba(0,0,0,.5);--lens:rgba(255,255,255,.15);--clear:rgba(255,255,255,.07);
+ --wash-a:rgba(40,120,196,.26);--wash-b:rgba(24,150,112,.16);--wash-c:rgba(44,92,190,.24);
+ --rim:inset 0 0 0 1px var(--lg-edge),inset 0 1px 1px var(--lg-hi),inset 0 -1px 1px rgba(255,255,255,.12);
+ --gloss:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1.5px 1.5px rgba(255,255,255,.28),0 6px 18px rgba(60,130,230,.20)}}
 :root[data-theme="dark"]{
  --paper:#111418;--field:#16191E;--text:#F2F4F6;--muted:#9DA6B1;--ink:#7DB6FF;--keto:#55D2A0;--ketoBand:#14352A;--s2:#EFA36C;--warn:#F58A80;
  --line:#343A42;--grid:#20252B;--sep:#262B32;--soft:#363C45;--inset:#1F242A;--well:#252A31;--pill:#1C3049;--here:#24426B;
  --peach:#40301F;--float:0 10px 30px rgba(0,0,0,.45);
- --orb-pill:rgba(14,22,28,.72);--orb-text:#D3F3F4;--orb-rest:.26}
+ --orb-pill:rgba(14,22,28,.72);--orb-text:#D3F3F4;--orb-rest:.26;
+ --lg:rgba(34,41,51,.52);--lg-mid:rgba(28,34,43,.74);--lg-strong:rgba(24,29,36,.9);--lg-hi:rgba(255,255,255,.34);--lg-lo:rgba(255,255,255,.05);--lg-edge:rgba(255,255,255,.09);
+ --lg-shadow:0 12px 32px rgba(0,0,0,.5);--lens:rgba(255,255,255,.15);--clear:rgba(255,255,255,.07);
+ --wash-a:rgba(40,120,196,.26);--wash-b:rgba(24,150,112,.16);--wash-c:rgba(44,92,190,.24);
+ --rim:inset 0 0 0 1px var(--lg-edge),inset 0 1px 1px var(--lg-hi),inset 0 -1px 1px rgba(255,255,255,.12);
+ --gloss:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1.5px 1.5px rgba(255,255,255,.28),0 6px 18px rgba(60,130,230,.20)}
+
+/* Glas: nur für das, was über der Seite schwebt (Leiste, Reiter, Menü, Pause, Bestellung, Dialoge).
+   ::before trägt die Scheibe und ihre Unschärfe, ::after den hellen Rand. So liegt die Unschärfe nicht auf dem
+   Element selbst, und Glas in Glas (das Menü in der Leiste) sieht weiterhin die Seite dahinter.
+   glas.js bricht in Chromium zusätzlich den Rand und dreht das Licht beim Scrollen. Idee: rdev/liquid-glass-react. */
+body::before{content:"";position:fixed;z-index:-1;inset:0;height:100vh;height:100lvh;pointer-events:none;
+ background:radial-gradient(70% 34% at 8% 24%,var(--wash-a),transparent),radial-gradient(80% 36% at 100% 62%,var(--wash-b),transparent),radial-gradient(90% 30% at 12% 100%,var(--wash-c),transparent),radial-gradient(70% 26% at 96% 102%,var(--wash-b),transparent)}
+.glass{isolation:isolate;box-shadow:var(--lg-shadow)}
+.glass::before,.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.glass>*{z-index:1}
+.glass::before{z-index:0;background:var(--lg);box-shadow:var(--rim);-webkit-backdrop-filter:blur(7px) saturate(185%);backdrop-filter:blur(7px) saturate(185%)}
+.glass.bends::before{backdrop-filter:var(--lg-bend) blur(3px) saturate(185%)}
+.glass::after{padding:1.5px;background:linear-gradient(var(--lg-angle,125deg),var(--lg-hi),var(--lg-lo) 32%,var(--lg-lo) 66%,var(--lg-hi));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 
 /* Kopf jeder Seite: Titel, Kugel und was als Nächstes ansteht */
 .top{box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 8px) 20px 0}
@@ -28,23 +58,36 @@
 .hero p{margin:4px 0 0;overflow-wrap:anywhere;color:var(--muted);font-size:.95rem;line-height:1.45}
 .hero b{display:block;font-size:1.25rem;font-weight:650;line-height:1.25;letter-spacing:-.015em;overflow-wrap:anywhere}
 
-/* Ansichten eines Bereichs: Textreiter unter dem Titel */
-.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;display:flex;gap:22px;box-sizing:border-box;margin:0 0 14px;border-bottom:1px solid var(--sep);background:var(--paper);font-family:var(--font)}
+/* Ansichten eines Bereichs: gläserne Reiter unter dem Titel. Die Linse (::after) gleitet zum gewählten Reiter, glas.js misst sie aus. */
+.tabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:4;display:flex;box-sizing:border-box;margin:0 -6px 16px;padding:4px;border-radius:999px;font-family:var(--font)}
 .tabs[hidden]{display:none}
-.tabs button{min-height:46px;margin:0 0 -1px;padding:0;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted);font:500 16px/1.2 var(--font);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-.tabs button[aria-selected="true"]{color:var(--text);font-weight:700;border-bottom-color:var(--ink)}
+.tabs button{position:relative;flex:1 1 auto;min-width:0;min-height:44px;margin:0;padding:0 6px;border:0;border-radius:999px;background:none;color:var(--muted);font:550 15.5px/1.2 var(--font);text-align:center;cursor:pointer;white-space:nowrap;transition:color .2s;-webkit-tap-highlight-color:transparent}
+.tabs button[aria-selected="true"]{color:var(--ink);font-weight:700}
 .tabs button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
-@media (max-width:360px){.tabs{gap:15px}.tabs button{font-size:15px}}
+.tabs.glass::after{z-index:0;inset:4px auto 4px 0;width:var(--w,0);padding:0;transform:translateX(var(--x,0));background:var(--lens);box-shadow:var(--rim),0 3px 10px rgba(20,48,88,.12);-webkit-mask:none;mask:none;transition:transform .5s var(--spring),width .5s var(--spring)}
+@media (max-width:360px){.tabs button{padding:0 3px;font-size:14px;letter-spacing:-.01em}}
 
 /* Untere Leiste, auf jeder Seite gleich (leiste.js) */
-.bar{position:fixed;z-index:10;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);box-sizing:border-box;max-width:520px;margin:0 auto;display:flex;gap:2px;padding:5px;border-radius:999px;background:var(--field);box-shadow:var(--float);font-family:var(--font)}
-.bar>a,.bar>button{flex:1 1 0;box-sizing:border-box;min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin:0;padding:6px 2px;border:0;border-radius:999px;background:none;color:var(--text);font:600 12px/1.2 var(--font);text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color .2s,color .2s;-webkit-tap-highlight-color:transparent}
+.bar{position:fixed;z-index:10;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);box-sizing:border-box;max-width:520px;margin:0 auto;display:flex;gap:2px;padding:5px;border-radius:999px;font-family:var(--font);touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:scale .45s var(--spring)}
+.bar>a,.bar>button{position:relative;flex:1 1 0;box-sizing:border-box;min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;margin:0;padding:6px 2px;border:0;border-radius:999px;background:none;color:var(--text);font:600 12px/1.2 var(--font);text-decoration:none;white-space:nowrap;cursor:pointer;transition:color .2s;-webkit-tap-highlight-color:transparent}
 .bar svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.bar>a[aria-current="page"],.bar>button.on{background:var(--here);color:var(--ink);font-weight:700}
-.bar a:focus-visible,.bar button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
-.bar-menu{position:absolute;right:0;bottom:calc(100% + 8px);box-sizing:border-box;min-width:214px;padding:6px;border-radius:24px;background:var(--field);box-shadow:var(--float)}
+.bar>a[aria-current="page"],.bar>button.on{color:var(--ink);font-weight:700}
+/* Linse über dem offenen Bereich. Sie zeigt eine eigene, größere und blaue Kopie der Leiste und gleitet darüber: so vergrößert
+   sie in jedem Browser, auch in Safari, das den Hintergrund nicht brechen kann. leiste.js setzt --x und --w. */
+.bar>.lens{position:absolute;z-index:2;top:5px;bottom:5px;left:0;width:var(--w,0);overflow:hidden;border-radius:999px;background:var(--here);color:var(--ink);pointer-events:none;transform:translateX(var(--x,0));transition:transform .5s var(--spring),scale .4s var(--spring)}
+.lens::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:var(--rim),inset 0 16px 16px -12px var(--lg-hi)}
+.lens-row{position:absolute;top:0;bottom:0;left:0;box-sizing:border-box;display:flex;gap:2px;width:var(--bar,100%);padding:0 5px;transform:translateX(calc(var(--x,0px)*-1));transition:transform .5s var(--spring)}
+.lens-row i{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:700 12px/1.2 var(--font);white-space:nowrap;scale:1.07}
+.lens-row i::after{content:attr(data-name)}
+.bar.still .lens,.bar.still .lens-row,.bar.drag .lens,.bar.drag .lens-row,.tabs.still::after{transition-duration:0s,.4s}
+.bar.press{scale:1.015}
+.bar.press .lens{scale:1.1 1.16}
+.bar a:focus-visible,.bar button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.bar-menu a:focus-visible{outline-offset:-2px}
+.bar-menu{--lg:var(--lg-mid);position:absolute;right:0;bottom:calc(100% + 8px);box-sizing:border-box;min-width:214px;padding:6px;border-radius:26px;transform-origin:88% 100%;animation:glas-auf .32s var(--spring)}
+@keyframes glas-auf{from{opacity:0;scale:.86}}
 .bar-menu[hidden]{display:none}
-.bar-menu a{display:flex;align-items:center;gap:12px;min-height:48px;box-sizing:border-box;padding:8px 14px;border-radius:18px;color:var(--text);font:500 16px/1.2 var(--font);text-decoration:none}
+.bar-menu a{position:relative;display:flex;align-items:center;gap:12px;min-height:48px;box-sizing:border-box;padding:8px 14px;border-radius:18px;color:var(--text);font:500 16px/1.2 var(--font);text-decoration:none}
 .bar-menu a svg{color:var(--muted)}
 .bar-menu a[aria-current="page"]{background:var(--pill);color:var(--ink)}
 .bar-menu a[aria-current="page"] svg{color:var(--ink)}
@@ -55,7 +98,7 @@
 .orb svg{display:block;width:100%;height:100%;overflow:visible;filter:blur(.7px)}
 .orb path{opacity:var(--orb-rest);transition:opacity .5s}
 .orb path.on{opacity:1}
-.orb-pill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:60%;box-sizing:border-box;padding:8px 12px 9px;border-radius:999px;background:var(--orb-pill);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--orb-text);text-align:center;white-space:nowrap}
+.orb-pill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:60%;box-sizing:border-box;padding:8px 12px 9px;border-radius:999px;background:var(--orb-pill);box-shadow:var(--rim);-webkit-backdrop-filter:blur(5px) saturate(160%);backdrop-filter:blur(5px) saturate(160%);color:var(--orb-text);text-align:center;white-space:nowrap}
 .orb-pill small{display:block;font-size:14px;line-height:1.2;font-weight:400}
 .orb-pill b{display:block;font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 
@@ -66,7 +109,13 @@
 .pr b{margin-right:8px;color:var(--muted);font-weight:400;font-size:14px}
 .pr:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
-@media (prefers-reduced-transparency:reduce){.orb-pill{background:var(--field);-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media (max-width:360px){.bar>a,.bar>button{font-size:11.5px}}
-@media (prefers-reduced-motion:reduce){.orb path,.bar>a,.bar>button{transition:none}}
-@media print{.bar,.tabs,.orb{display:none}}
+/* Weniger Transparenz oder mehr Kontrast gewünscht, oder keine Unschärfe möglich: feste Flächen statt Glas */
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ :root,:root:not([data-theme="light"]),:root[data-theme="dark"]{--lg:var(--field);--lg-mid:var(--field);--lg-strong:var(--field);--clear:var(--inset);--lens:var(--pill)}
+ body::before{display:none}
+ .glass::before,.glass.bends::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+ .orb-pill{background:var(--field);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass::before{background:var(--lg-strong)}}
+@media (max-width:360px){.bar>a,.bar>button,.lens-row i{font-size:11.5px}}
+@media (prefers-reduced-motion:reduce){.orb path,.bar,.bar>a,.bar>button,.lens,.lens-row,.tabs.glass::after{transition:none}.bar.press,.bar.press .lens{scale:none}.bar-menu{animation:none}}
+@media print{body::before,.bar,.tabs,.orb{display:none}}

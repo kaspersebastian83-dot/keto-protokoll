@@ -34,7 +34,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 
 /* ── nav bar ───────────────────────────── */
 .nav{position:sticky;top:0;z-index:30;height:44px;margin-bottom:-44px;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.nav.stuck{background:var(--field);border-bottom:1px solid var(--sep)}
+.nav.stuck::before{content:"";position:absolute;z-index:-1;inset:0;border-bottom:1px solid var(--lg-edge);background:var(--lg);-webkit-backdrop-filter:blur(12px) saturate(185%);backdrop-filter:blur(12px) saturate(185%)}
 .nav .t{font-size:17px;font-weight:600;opacity:0;transition:opacity .2s}
 .nav.stuck .t{opacity:1}
 .nav .r{position:absolute;right:20px;min-height:44px;font-size:15px;color:var(--label2);font-weight:500;pointer-events:auto}
@@ -91,15 +91,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 
 /* ── bottom toolbar ────────────────────── */
 .toolbar{position:fixed;left:20px;right:20px;bottom:calc(80px + var(--safe-b));z-index:28;max-width:508px;margin:0 auto;
-  padding:6px;display:flex;gap:6px;align-items:center;background:var(--field);border-radius:99px;box-shadow:var(--float)}
+  padding:6px;display:flex;gap:6px;align-items:center;border-radius:99px}
 /* The order bar appears with the first item; the stats are also behind "Bilanz" at the top. */
+.toolbar>*{position:relative}
 .toolbar:has(#cartbtn:disabled){display:none}
-.btn{flex:1;height:50px;border-radius:99px;background:var(--act);color:var(--field);font-size:17px;font-weight:600;
+.btn{flex:1;height:50px;border-radius:99px;background:var(--act);box-shadow:var(--gloss);color:var(--field);font-size:17px;font-weight:600;
   display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,opacity .12s}
 .btn:active{transform:scale(.975);opacity:.88}
-.btn[disabled]{background:var(--sys-fill);color:var(--label2);transform:none}
+.btn[disabled]{box-shadow:none;background:var(--sys-fill);color:var(--label2);transform:none}
 .btn .c{font-size:13px;font-weight:500;opacity:.8}
-.btn.round{flex:0 0 50px;width:50px;background:var(--pill);color:var(--act);font-size:19px}
+.btn.round{flex:0 0 50px;width:50px;background:var(--pill);box-shadow:var(--rim);color:var(--act);font-size:19px}
 .spacer{height:176px}
 
 /* ── toast ─────────────────────────────── */
@@ -346,11 +347,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
   <div class="spacer"></div>
 </div>
 
-<div class="toolbar">
+<div class="toolbar glass">
   <button class="btn" id="cartbtn" disabled><span>Bestellen</span><span class="c" id="cartsum"></span></button>
   <button class="btn round" id="statsbtn" aria-label="Bilanz"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V11M10 19V5M16 19v-6M22 19H2"/></svg></button>
 </div>
-<nav class="bar" data-here="mahlzeit" data-root="../" aria-label="Bereiche"></nav>
+<nav class="bar glass" data-here="mahlzeit" data-root="../" aria-label="Bereiche"></nav>
 <div class="toast" id="toast"></div>
 
 <section class="confirm" id="confirm" role="dialog" aria-modal="true" aria-labelledby="confirmtitle" aria-describedby="confirmsub">
@@ -438,6 +439,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 </div></div>
 
 <script src="../leiste.js"></script>
+<script src="../glas.js"></script>
 <script src="../orb.js"></script>
 <script src="../sync-merge.js"></script>
 <script src="../sync.js"></script>
