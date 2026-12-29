@@ -48,7 +48,7 @@ body:not(.strip-open) .strip,body:not(.strip-open) .daynav.quiet{display:none}
 .warnpanel,.notepanel{padding:16px;margin-bottom:12px;border:0;border-radius:20px;background:var(--inset)}
 .warnpanel{border:1.5px solid var(--warn)}
 .notepanel p{margin:0;font-size:.95rem}
-.notepanel .btn:not(.primary){border-color:transparent;background:none;padding:8px 10px;color:var(--muted)}
+.notepanel .btn:not(.primary){border-color:transparent;background:none;box-shadow:none;padding:8px 10px;color:var(--muted)}
 .warnpanel p{color:var(--warn);font-weight:600;margin:0 0 10px}
 .warnpanel ul{margin:0 0 10px;padding-left:20px;color:var(--text);font-weight:400}
 .warnpanel li{margin:2px 0}
@@ -95,8 +95,8 @@ textarea{min-height:64px;resize:vertical}
 .carb-entry{flex-wrap:wrap}
 .carb-entry input{flex:1 1 100px}
 .carb-entry .btn{min-height:44px}
-.carb-dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;margin:auto;padding:20px;border:0;border-radius:32px;background:var(--field);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.24)}
-.carb-dialog::backdrop,.lab-import-dialog::backdrop{background:rgba(8,14,24,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.carb-dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;margin:auto;padding:20px;border:0;border-radius:32px;background:var(--field);color:var(--text);box-shadow:var(--rim),0 24px 70px rgba(0,0,0,.24)}
+.carb-dialog::backdrop,.lab-import-dialog::backdrop{background:rgba(8,14,24,.42)}
 .carb-dialog h2{font-size:1.2rem;color:var(--text);margin:0 0 4px}
 .carb-dialog p{overflow-wrap:anywhere}
 .carb-ingredient{border:1px solid var(--soft);border-radius:16px;padding:12px 14px;margin:12px 0;background:var(--well)}
@@ -111,7 +111,7 @@ textarea{min-height:64px;resize:vertical}
 .carb-preview p{margin:3px 0}
 .carb-preview .btn{width:100%;margin-top:8px}
 .carb-dialog .sub{margin:5px 0}
-.lab-import-dialog{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;margin:auto;padding:20px;border:0;border-radius:32px;background:var(--field);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.24)}
+.lab-import-dialog{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;margin:auto;padding:20px;border:0;border-radius:32px;background:var(--field);color:var(--text);box-shadow:var(--rim),0 24px 70px rgba(0,0,0,.24)}
 .lab-import-dialog h2{font-size:1.2rem;color:var(--text);margin:0 0 4px}
 .lab-import-dialog label{display:block;margin:12px 0 4px}
 .lab-import-dialog input[type="date"],.lab-import-dialog textarea,.lab-import-dialog .btn{min-height:44px}
@@ -170,7 +170,8 @@ textarea{min-height:64px;resize:vertical}
 .ms-weekdays button{min-width:44px;min-height:44px;border:1px solid var(--soft);border-radius:12px;background:var(--inset);color:var(--text);font:inherit;cursor:pointer}
 .ms-weekdays button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .badge{display:inline-block;font-size:.78rem;color:var(--keto);background:var(--ketoBand);padding:2px 9px;border-radius:999px;margin:5px 0}
-.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600;}
+.btn:not(.primary){border-color:transparent;background:var(--clear);box-shadow:var(--rim)}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:transparent;font-weight:600;box-shadow:var(--gloss)}
 .btn.danger{color:var(--warn);border-color:var(--warn)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .datebar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
@@ -290,7 +291,7 @@ path.avg{stroke-width:2.6}
  #v-day .bp-line input{flex:1 1 0;min-width:0}
  #v-day .weekly-checkin-card .btn{width:calc(100% - 34px)}
 }
-html{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));scroll-padding-top:calc(52px + env(safe-area-inset-top,0px))}
+html{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));scroll-padding-top:calc(66px + env(safe-area-inset-top,0px))}
 #status{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .tt-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -322,7 +323,7 @@ html{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));scroll-p
 .feel-color{position:absolute;inset:0 -16px;border-radius:999px;background:var(--feel-grad);background-size:100% 100%;transition:clip-path .18s ease-out;}
 .feel.dragging .feel-color,.feel.dragging .feel-thumb{transition:none}
 .feel-thumb{position:absolute;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:#15181C;
- background:#fff;box-shadow:0 3px 10px rgba(28,39,60,.22),0 1px 2px rgba(28,39,60,.16);transition:left .18s ease-out,transform .12s}
+ background:rgba(255,255,255,.88);box-shadow:inset 0 0 0 1px rgba(20,52,96,.10),inset 0 1.5px 1px #fff,inset 0 -1.5px 1.5px #fff,0 3px 10px rgba(28,39,60,.22);transition:left .18s ease-out,transform .12s}
 .feel.dragging .feel-thumb{transform:scale(1.12)}
 .feel.empty .feel-thumb,.feel.empty .feel-color{opacity:0}
 .feel-empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:.82rem;color:var(--muted);pointer-events:none}
@@ -519,7 +520,7 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
  </header>
  <div class="strip" id="strip" aria-label="Übersicht aller Tage"></div>
  </div>
- <div class="tabs" id="subtabs" role="tablist" aria-label="Verlauf" hidden><button type="button" role="tab" data-tab="trend">Diagramme</button><button type="button" role="tab" data-tab="week">Woche</button><button type="button" role="tab" data-tab="lab">Labor</button></div>
+ <div class="tabs glass" id="subtabs" role="tablist" aria-label="Verlauf" hidden><button type="button" role="tab" data-tab="trend">Diagramme</button><button type="button" role="tab" data-tab="week">Woche</button><button type="button" role="tab" data-tab="lab">Labor</button></div>
  <main>
   <section id="v-day"></section>
   <section id="v-week" hidden></section>
@@ -530,7 +531,7 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
   <section id="v-gi" hidden></section>
  </main>
 </div>
-<nav class="bar" data-here="heute" data-root="" aria-label="Bereiche"></nav>
+<nav class="bar glass" data-here="heute" data-root="" aria-label="Bereiche"></nav>
 <div id="status" role="status" aria-live="polite"></div>
 <dialog id="carbCalc" class="carb-dialog" aria-labelledby="carbCalcTitle" aria-describedby="carbCalcHelp">
  <h2 id="carbCalcTitle">KH berechnen</h2>
@@ -573,6 +574,7 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
 <script src="leiste.js"></script>
+<script src="glas.js"></script>
 <script src="orb.js"></script>
 <script src="essen-daten.js"></script>
 <script src="sync-merge.js"></script>
@@ -582,7 +584,7 @@ const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
 const GYM_KEY='gymlog.v1',MAHLZEIT_KEY='mahlzeit.v1'; // owned by gym/ and mahlzeit/
 const CORRUPT_PREFIX='ketoProtokoll_corrupt_';
-const VERSION='1.24.4'; // keep in sync with package.json, package-lock.json, and sw.js
+const VERSION='1.25.0'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
