@@ -34,7 +34,7 @@
  --rim:inset 0 0 0 1px var(--lg-edge),inset 0 1px 1px var(--lg-hi),inset 0 -1px 1px rgba(255,255,255,.12);
  --gloss:inset 0 1.5px 1px rgba(255,255,255,.55),inset 0 -1.5px 1.5px rgba(255,255,255,.28),0 6px 18px rgba(60,130,230,.20)}
 
-/* Glas: nur für das, was über der Seite schwebt (Leiste, Reiter, Menü, Pause, Bestellung, Dialoge).
+/* Glas: nur für das, was über der Seite schwebt (Leiste, Reiter, Menü, Pause, Bestellung).
    ::before trägt die Scheibe und ihre Unschärfe, ::after den hellen Rand. So liegt die Unschärfe nicht auf dem
    Element selbst, und Glas in Glas (das Menü in der Leiste) sieht weiterhin die Seite dahinter.
    glas.js bricht in Chromium zusätzlich den Rand und dreht das Licht beim Scrollen. Idee: rdev/liquid-glass-react. */
