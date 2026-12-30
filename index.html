@@ -173,6 +173,7 @@ textarea{min-height:64px;resize:vertical}
 .btn:not(.primary){border-color:transparent;background:var(--clear);box-shadow:var(--rim)}
 .btn.primary{background:var(--ink);color:var(--paper);border-color:transparent;font-weight:600;box-shadow:var(--gloss)}
 .btn.danger{color:var(--warn);border-color:var(--warn)}
+.btn:disabled{opacity:.45;box-shadow:none;transform:none;cursor:default}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .datebar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .datebar input{flex:1}
@@ -401,7 +402,6 @@ a.step-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-
 details.fold>summary .fold-hint+*{margin-left:0}
 details.fold>summary:has(.fold-hint)::after{margin-left:0}
 #v-set .panel{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 12px)}
-@media (min-width:701px){#v-set .panel{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 84px)}}
 @media (max-width:600px){
  .medtbl,.medtbl tbody{display:block}
  .medtbl thead{display:none}
@@ -584,7 +584,7 @@ const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
 const GYM_KEY='gymlog.v1',MAHLZEIT_KEY='mahlzeit.v1'; // owned by gym/ and mahlzeit/
 const CORRUPT_PREFIX='ketoProtokoll_corrupt_';
-const VERSION='1.25.0'; // keep in sync with package.json, package-lock.json, and sw.js
+const VERSION='1.25.1'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
@@ -1377,7 +1377,7 @@ function morningCheckAdvance(skip){
    values[input.dataset.mc]=n;
   }
   const message=morningCheckWarning(step,values);
-  if(message&&!mcConfirmed){mcConfirmed=true;warn.textContent=`${message} Nochmal bestätigen übernimmt den Wert.`;warn.hidden=false;inputs[0].focus();return}
+  if(message&&!mcConfirmed){mcConfirmed=true;warn.textContent=`${message.replace(/[^.!?]$/,'$&.')} Nochmal bestätigen übernimmt den Wert.`;warn.hidden=false;inputs[0].focus();return}
   const d=getDay(mcDate);
   Object.assign(d,values);
   if(step.id==='bp')recomputeBP(d);
@@ -2678,7 +2678,7 @@ function experimentOverviewHTML(data,asOf=today()){
   <section class="overview-stat"><h3>Zeitraum</h3><p>${status}</p><p class="sub">${fd(range.start,dateFormat)} bis ${fd(range.end,dateFormat)}</p></section>
   <section class="overview-stat"><h3>Tage mit Einträgen</h3><p>${range.elapsed?`${loggedDays} von ${range.elapsed} vergangenen Tagen`:'Noch keine vergangenen Tage.'}</p></section>
   <section class="overview-stat"><h3>Wochen-Check-ins</h3><p>${dueWeeks?`${completedWeeks} von ${dueWeeks} fälligen vollständig`:'Noch kein Wochen-Check-in fällig.'}</p></section>
-  <section class="overview-stat"><h3>Labor</h3><p>${labs.base} Basiswerte · ${labs.end} Abschlusswerte</p></section>
+  <section class="overview-stat"><h3>Labor</h3><p>${labs.base} ${labs.base===1?'Basiswert':'Basiswerte'} · ${labs.end} ${labs.end===1?'Abschlusswert':'Abschlusswerte'}</p></section>
  </div></details></section>`;
 }
 function experimentDataBasisHTML({daily,weekly}){
@@ -3097,7 +3097,7 @@ reportViewDialog.addEventListener('close',()=>{$('#reportViewPage').innerHTML=''
 function renderPrint(){
  const def=Math.min(nWeeks(),Math.max(1,weekOf(today())));
  $('#v-print').innerHTML=`${isStandalone()?'<div class="panel" id="standaloneNote"><p>Falls sich beim Drucken nichts öffnet: Die App vom Home-Bildschirm hat auf dem iPhone einen eigenen Datenspeicher, getrennt von Safari. In Safari wären deine Daten deshalb nicht da.</p><p class="sub">Zum Zeigen in der Praxis reicht „Bericht ansehen“ – das klappt direkt hier. Für Papier: hier „Backup speichern“, die Seite in Safari öffnen, dort „Backup laden“ und drucken. Danach weiter nur in der App eintragen, sonst entstehen zwei getrennte Stände.</p><div class="btns"><button type="button" class="btn" id="printBackup">Backup speichern</button></div></div>':''}<div class="panel"><h2>Kühlschrank-Blatt</h2><p class="sub">Eine Woche auf A4 quer. Leer drucken zum Ausfüllen, oder mit den schon erfassten Werten.</p>
- <div class="row"><label for="pw"><b>Woche</b></label><select id="pw">${Array.from({length:nWeeks()},(_,i)=>{const [a]=weekRange(i+1);return `<option value="${i+1}" ${i+1===def?'selected':''}>Woche ${i+1} (ab ${fd(a)})</option>`}).join('')}</select></div>
+ <div class="row wide"><label for="pw"><b>Woche</b></label><select id="pw">${Array.from({length:nWeeks()},(_,i)=>{const [a]=weekRange(i+1);return `<option value="${i+1}" ${i+1===def?'selected':''}>Woche ${i+1} (ab ${fd(a)})</option>`}).join('')}</select></div>
  <div class="row"><label for="pfill"><b>Erfasste Werte eintragen</b><small>aus: leeres Blatt</small></label><input id="pfill" type="checkbox" style="width:22px;height:22px;justify-self:end"></div>
  <div class="btns"><button type="button" class="btn primary" id="doSheet">Blatt drucken</button></div></div>
  <div class="panel"><h2>Bericht für die Abschlussbesprechung</h2><p class="sub">Überblick, Kurven, Laborwerte vorher und nachher, Beschwerden und Notizen. Im Druckdialog kannst du auch als PDF speichern.</p>
