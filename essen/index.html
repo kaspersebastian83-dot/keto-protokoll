@@ -253,6 +253,15 @@ $('#view').addEventListener('change',e=>{
   refreshSummary();
  }
 });
+// On an iPhone a tap on a button or link leaves the field focused, and Safari then drops a typed price when the list is
+// drawn again or the page is left. So it is saved first, also when the app goes to the background.
+let typedPrice=null;
+const savePrice=()=>{const el=typedPrice;typedPrice=null;if(el?.isConnected)el.dispatchEvent(new Event('change',{bubbles:true}))};
+$('#view').addEventListener('input',e=>{if(e.target.dataset.price||e.target.id==='budget')typedPrice=e.target});
+$('#view').addEventListener('change',e=>{if(e.target===typedPrice)typedPrice=null});
+document.addEventListener('click',e=>{const el=typedPrice;if(el&&e.target.closest?.('button,summary,a')){savePrice();el.blur()}},true);
+addEventListener('pagehide',savePrice);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')savePrice()});
 $('#view').addEventListener('submit',e=>{
  e.preventDefault();
  const name=e.target.elements.name.value.trim();if(!name)return;

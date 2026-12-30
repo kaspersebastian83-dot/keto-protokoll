@@ -88,7 +88,7 @@ select{width:100%;min-height:48px;padding:11px 14px;border-radius:16px;border:1p
 <script src="../sync-merge.js"></script>
 <script src="../sync.js"></script>
 <script>
-const APP_VERSION='1.6.3'; // bump on every change
+const APP_VERSION='1.6.4'; // bump on every change
 const KEY='gymlog.v1';
 const PLAN={
  A:{name:'Einheit A',ex:[
@@ -281,9 +281,9 @@ function viewToday(){
     sets.forEach((s,i)=>{
       const pr=s.done&&ex.t==='kg'&&isPR(s,best);
       html+='<div class="set'+(s.done?' done':'')+'" id="set-'+ex.id+'-'+i+'"><span class="n"'+(pr?' title="Neue Bestleistung"':'')+'>'+(pr?'<span class="pr-mark">PR</span>':(i+1))+'</span>';
-      if(ex.t==='kg')html+='<input type="number" inputmode="decimal" step="0.5" data-ex="'+ex.id+'" data-i="'+i+'" data-k="w" value="'+h(s.w)+'" placeholder="kg"><span class="u">kg</span>';
-      html+='<input type="number" inputmode="numeric" data-ex="'+ex.id+'" data-i="'+i+'" data-k="r" value="'+h(s.r)+'" placeholder="'+(ex.t==='sec'?'s':'Wdh.')+'"><span class="u">'+(ex.t==='sec'?'s':'Wdh.')+'</span>';
-      html+='<button class="chk'+(s.done?' on':'')+'" data-act="tick" data-ex="'+ex.id+'" data-i="'+i+'">✓</button></div>';
+      if(ex.t==='kg')html+='<input type="number" inputmode="decimal" step="0.5" data-ex="'+ex.id+'" data-i="'+i+'" data-k="w" value="'+h(s.w)+'" placeholder="kg" aria-label="Satz '+(i+1)+', Gewicht in kg"><span class="u">kg</span>';
+      html+='<input type="number" inputmode="numeric" data-ex="'+ex.id+'" data-i="'+i+'" data-k="r" value="'+h(s.r)+'" placeholder="'+(ex.t==='sec'?'s':'Wdh.')+'" aria-label="Satz '+(i+1)+', '+(ex.t==='sec'?'Sekunden':'Wiederholungen')+'"><span class="u">'+(ex.t==='sec'?'s':'Wdh.')+'</span>';
+      html+='<button class="chk'+(s.done?' on':'')+'" data-act="tick" data-ex="'+ex.id+'" data-i="'+i+'" aria-label="Satz '+(i+1)+' erledigt" aria-pressed="'+!!s.done+'">✓</button></div>';
     });
     if(ex.bar){const cur=(sets.find(x=>!x.done)||sets[0]||{}).w;html+='<div class="muted small plates" id="plates-'+ex.id+'">'+plates(ex,cur)+'</div>'}
     html+='<button class="ghost" data-act="addset" data-ex="'+ex.id+'">Satz hinzufügen</button></details>';
