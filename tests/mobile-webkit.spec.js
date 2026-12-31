@@ -279,8 +279,8 @@ test.describe('iPhone-sized WebKit smoke checks', () => {
     }
     expect((await page.locator('#todayTrendsEdit').boundingBox()).height).toBeGreaterThanOrEqual(44);
     await page.locator('#morningCheckOpen').tap();
-    await expect(page.locator('#mc_w')).toBeFocused();
-    for (const selector of ['#mc_w', '#mcNext', '#mcSkip', '#mcClose']) {
+    await expect(page.locator('.g-dial')).toBeFocused();
+    for (const selector of ['.g-read', '.g-pad.less', '.g-pad.more', '#mcSound', '#mcNext', '#mcSkip', '#mcClose']) {
       const box = await page.locator(selector).boundingBox();
       expect(box.height, selector).toBeGreaterThanOrEqual(44);
       expect(box.x + box.width, selector).toBeLessThanOrEqual(width);

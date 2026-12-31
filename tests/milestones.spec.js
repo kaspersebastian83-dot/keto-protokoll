@@ -93,6 +93,8 @@ test.describe('Milestones on Heute, in the morning check and in the report', () 
     await page.click('#morningCheckOpen');
     await page.fill('#mc_w', '92,5'); // pulls the 7-day mean to 93,96
     await page.click('#mcNext');
+    await expect(page.locator('#mcSay b')).toHaveText('Etappe erreicht: 94 kg');
+    await page.click('#mcNext');
     for (let i = 0; i < 6; i++) if (await page.locator('#mcSkip').isVisible()) await page.click('#mcSkip');
     await expect(page.locator('#mcTitle')).toHaveText('Etappe erreicht: 94 kg');
     await page.click('#mcNext');

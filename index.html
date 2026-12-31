@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="bereiche.css">
+<link rel="stylesheet" href="geraete.css">
 <style id="pagestyle">@page{size:A4 portrait;margin:12mm}</style>
 <style>
 :root{box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -580,13 +581,27 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
  <div class="btns"><button type="button" class="btn" id="carbCalcClose">Schließen</button></div>
 </dialog>
 <dialog id="morningCheck" class="carb-dialog morning-check" aria-labelledby="mcTitle" aria-describedby="mcHint">
+ <button type="button" class="mc-sound" id="mcSound" aria-pressed="true" aria-label="Klicken der Geräte" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
  <p class="sub" id="mcStep" aria-live="polite"></p>
  <h2 id="mcTitle"></h2>
  <p class="sub" id="mcHint"></p>
  <form id="mcForm" novalidate>
   <div class="mc-inputs" id="mcInputs"></div>
+  <div class="mc-say" id="mcSay" aria-live="polite" hidden></div>
   <p class="hint" id="mcWarn" role="status" hidden></p>
   <div class="btns"><button type="submit" class="btn primary" id="mcNext">Weiter</button><button type="button" class="btn" id="mcSkip">Überspringen</button><button type="button" class="btn" id="mcClose">Beenden</button></div>
+ </form>
+</dialog>
+<dialog id="waistTape" class="carb-dialog morning-check with-device" aria-labelledby="wtTitle" aria-describedby="wtHint">
+ <button type="button" class="mc-sound" id="wtSound" aria-pressed="true" aria-label="Klicken der Geräte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+ <p class="sub" id="wtWeek"></p>
+ <h2 id="wtTitle">Bauchumfang</h2>
+ <p class="sub" id="wtHint">auf Nabelhöhe, morgens</p>
+ <form id="wtForm" novalidate>
+  <div class="mc-inputs device" id="wtInputs"></div>
+  <div class="mc-say" id="wtSay" aria-live="off"></div>
+  <p class="hint" id="wtWarn" role="status" hidden></p>
+  <div class="btns"><button type="submit" class="btn primary" id="wtSave">Eintragen</button><button type="button" class="btn" id="wtClose">Abbrechen</button></div>
  </form>
 </dialog>
 <dialog id="reportView" class="report-view" aria-labelledby="reportViewTitle">
@@ -609,6 +624,7 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 <script src="leiste.js"></script>
 <script src="glas.js"></script>
 <script src="orb.js"></script>
+<script src="geraete.js"></script>
 <script src="essen-daten.js"></script>
 <script src="sync-merge.js"></script>
 <script src="sync.js"></script>
@@ -617,7 +633,7 @@ const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
 const GYM_KEY='gymlog.v1',MAHLZEIT_KEY='mahlzeit.v1'; // owned by gym/ and mahlzeit/
 const CORRUPT_PREFIX='ketoProtokoll_corrupt_';
-const VERSION='1.26.0'; // keep in sync with package.json, package-lock.json, and sw.js
+const VERSION='1.27.0'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
@@ -1345,29 +1361,98 @@ function toggleTodayTrend(id){
 // A guided way to enter the measurements that are due today, one per screen.
 // It writes the same day fields as the form on Heute and shows the same hints.
 const morningCheckDialog=$('#morningCheck');
-let mcSteps=[],mcIndex=0,mcDate=null,mcLauncher=null,mcConfirmed=false,mcSaved=0,mcSaveFailed=false;
+// Weight and blood pressure are set on a device (geraete.js); its inputs hold the values, as the plain fields do.
+// mcPhase: 'edit' while entering, 'pause' between the two readings, 'shown' once a value is saved.
+let mcSteps=[],mcIndex=0,mcDate=null,mcLauncher=null,mcConfirmed=false,mcSaved=0,mcSaveFailed=false,mcDevice=null,mcPhase='edit',mcPrior=null;
+const BP_PAUSE=60;
 const MC_FIELDS={w:['Gewicht','nach dem Aufstehen','kg','decimal'],g:['Blutzucker','vor Frühstück und Kaffee','mg/dl','numeric'],
  k:['Ketone','Blutmessung','mmol/l','decimal'],p:['Puls','vom Blutdruckgerät','/min','numeric']};
 function morningCheckSteps(d,date){
- return dueMeasurementIds(date).filter(id=>!measurementComplete(id,d)).flatMap(id=>{
+ const open=dueMeasurementIds(date).filter(id=>!measurementComplete(id,d)),pulse=!!window.Geraete&&open.includes('bp')&&open.includes('p');
+ return open.filter(id=>!(pulse&&id==='p')).flatMap(id=>{ // the monitor shows the pulse too
   if(id!=='bp'){const [title,hint,unit,mode]=MC_FIELDS[id];return [{id,title,hint,unit,mode,fields:[id]}]}
   return [[1,'sitzend, nach 5 Minuten Ruhe'],[2,'eine Minute nach der ersten Messung']]
    .filter(([n])=>d['sys'+n]==null||d['dia'+n]==null)
-   .map(([n,hint])=>({id:'bp',title:`Blutdruck · ${n}. Messung`,hint,unit:'mmHg',mode:'numeric',fields:['sys'+n,'dia'+n]}));
+   .map(([n,hint])=>({id:'bp',title:`Blutdruck · ${n}. Messung`,hint,unit:'mmHg',mode:'numeric',fields:['sys'+n,'dia'+n],pulse,reading:n}));
  });
+}
+const mcWhen=ds=>ds===addDays(mcDate,-1)?'gestern':'beim letzten Mal';
+function morningCheckScale(){
+ const date=Object.keys(S.days).filter(ds=>ds<mcDate&&typeof S.days[ds].w==='number').sort().at(-1),last=date?S.days[date].w:null;
+ mcPrior=last==null?null:{w:last,when:mcWhen(date)};
+ mcDevice=Geraete.waage($('#mcInputs'),{start:last??80,known:last!=null,goal:milestonePlan()?.next?.value,change:morningCheckChanged,
+  days:Array.from({length:6},(_,i)=>(S.days[addDays(mcDate,i-6)]||{}).w)});
+}
+function morningCheckMonitor(step,d){
+ const second=step.reading===2&&d.sys1!=null&&d.dia1!=null;
+ const date=Object.keys(S.days).filter(ds=>ds<mcDate&&S.days[ds].sys!=null&&S.days[ds].dia!=null).sort().at(-1),day=S.days[date];
+ const [sys,dia,p]=second?[d.sys1,d.dia1,d.p]:day?[day.sys,day.dia,day.p]:[];
+ mcPrior=sys==null?null:{sys,dia,p:step.pulse?p:null,when:second?'':mcWhen(date)};
+ const row=(f,label,name,unit,value,from,min,max)=>({f,label,name,unit,value:d[f]??value??null,from,min,max});
+ mcDevice=Geraete.druck($('#mcInputs'),{title:`${step.reading}. Messung`,change:morningCheckChanged,rows:[
+  row(step.fields[0],'SYS','Systolisch','mmHg',sys,120,50,299),row(step.fields[1],'DIA','Diastolisch','mmHg',dia,80,30,200),
+  ...(step.pulse?[row('p','PULS','Puls','Schlägen pro Minute',p,70,20,250)]:[])]});
+}
+function morningCheckChanged(){
+ if(!mcDevice)return;
+ mcConfirmed=false;$('#mcWarn').hidden=true;
+ if(mcPhase==='shown'){mcPhase='edit';$('#mcForm .btns').classList.remove('saved')}
+ morningCheckTell();
+}
+// The days of the last week on which the measurement was planned or taken: the habit counts, not the number.
+function morningCheckWeek(id){
+ const days=Array.from({length:7},(_,i)=>addDays(mcDate,i-6)).map(ds=>({ds,has:measurementHasData(id,S.days[ds]||{})})).filter(x=>x.has||(x.ds>=S.settings.start&&dueMeasurementIds(x.ds).includes(id)));
+ return days.length<2?'':`<ul class="mc-week" aria-label="An ${days.filter(x=>x.has).length} von ${days.length} vorgesehenen Tagen gemessen">${days.map(x=>`<li${x.has?' class="in"':''}><i></i>${fd(x.ds,{weekday:'short'}).slice(0,2)}</li>`).join('')}</ul>`;
+}
+// Pressing a button takes the focus from a number and renames the button. Safari drops the tap if its text node is replaced meanwhile.
+function renameButton(button,text){const label=button.firstChild;if(label.data!==text)label.data=text}
+// Line under the device and the name of the button.
+function morningCheckTell(){
+ const step=mcSteps[mcIndex],d=S.days[mcDate]||{},last=mcPrior,read=f=>{const v=$('#mc_'+f)?.value.trim();return v?num(v):null};
+ let say='',button=mcIndex===mcSteps.length-1?'Speichern':'Weiter';
+ const more=(delta,when)=>delta===0?`Wie ${when}`:`<b>${fmt(Math.abs(delta),1)} kg</b> ${delta<0?'weniger':'mehr'} als ${when}`;
+ if(mcPhase==='pause'){button='2. Messung jetzt';say=`<p><b>${fmt(d.sys1,0)}/${fmt(d.dia1,0)} eingetragen</b><br><span class="sub">Bleib noch eine Minute ruhig sitzen.</span></p>`}
+ else if(mcPhase==='shown'){
+  button='Weiter';
+  if(step.id==='w'){
+   const avg=weightAvgAt(mcDate),change=weightAvgChange(mcDate),delta=change&&Number(change.delta.toFixed(1));
+   const hit=(milestonePlan()?.milestones||[]).filter(m=>m.reachedOn===mcDate);
+   say=`<p><b>${hit.length?`Etappe erreicht: ${hit.map(m=>`${fmt(m.value,1)} kg`).join(', ')}`:avg==null?`${fmt(d.w,2)} kg eingetragen`:`7-Tage-Mittel ${fmt(avg,1)} kg`}</b>${change?`<br>${delta===0?'wie in der Vorwoche':`${fmt(Math.abs(delta),1)} kg ${delta<0?'weniger':'mehr'} als in der Vorwoche`}`:''}</p>`;
+  }else say=`<p><b>${fmt(d.sys,0)}/${fmt(d.dia,0)} mmHg${step.pulse&&d.p!=null?`, Puls ${fmt(d.p,0)}`:''}</b>${d.sys1!=null&&d.sys2!=null?`<br>aus ${fmt(d.sys1,0)}/${fmt(d.dia1,0)} und ${fmt(d.sys2,0)}/${fmt(d.dia2,0)}`:''}</p>`;
+  say+=morningCheckWeek(step.id);
+ }else if(step.id==='w'){
+  const v=read('w');if(v!=null)button=`${fmt(v,2)} kg eintragen`;
+  say=mcDevice.touched()&&v!=null&&last?`<p>${more(Math.round((v-last.w)*10)/10,last.when)}</p>`:
+   `<p>${last?`Zuletzt ${fmt(last.w,1)} kg.<br>`:''}<span class="sub">Dreh die Scheibe auf deinen Wert.</span></p>`;
+ }else{
+  const sys=read(step.fields[0]),dia=read(step.fields[1]),p=step.pulse?read('p'):null,put=(a,b,c)=>`${fmt(a,0)}/${fmt(b,0)}${c!=null?`, Puls ${fmt(c,0)}`:''}`;
+  if(sys!=null&&dia!=null)button=`${put(sys,dia,p)} eintragen`;
+  say=`<p>${last?`${last.when?last.when==='gestern'?'Gestern':'Zuletzt':'1. Messung'} ${put(last.sys,last.dia,last.p)}<br>`:''}${mcDevice.touched()?'':'<span class="sub">Zahlen ziehen oder antippen.</span>'}</p>`;
+ }
+ const box=$('#mcSay');
+ box.setAttribute('aria-live',mcPhase==='edit'?'off':'polite'); // the device itself speaks while it is moved
+ box.innerHTML=say;
+ renameButton($('#mcNext'),button);
+}
+function morningCheckFocus(){
+ if(mcPhase!=='edit')$('#mcNext').focus();
+ else if(mcDevice)mcDevice.focus(); // not the field: that would open the keyboard over the device
+ else ($('#mcInputs input')||$('#mcNext')).focus();
 }
 function morningCheckOpen(button){
  if(morningCheckDialog.open)return;
  mcDate=curDate;mcLauncher=button;mcIndex=0;mcSaved=0;mcSaveFailed=false;
  mcSteps=morningCheckSteps(S.days[mcDate]||{},mcDate);
  if(!mcSteps.length){status('Für heute ist alles erfasst');return}
- morningCheckRender();morningCheckDialog.showModal();
- $('#mcInputs input')?.focus();
+ morningCheckDialog.showModal();morningCheckRender();morningCheckFocus();
 }
 function morningCheckRender(){
- mcConfirmed=false;
+ mcDevice?.stop();mcDevice=null;mcPhase='edit';mcConfirmed=false;
+ $('#mcSay').innerHTML='';$('#mcForm .btns').classList.remove('saved');
  const warn=$('#mcWarn');warn.hidden=true;warn.textContent='';
  const done=mcIndex>=mcSteps.length,d=S.days[mcDate]||{};
+ const onDevice=!done&&!!window.Geraete&&['w','bp'].includes(mcSteps[mcIndex].id);
+ $('#mcInputs').classList.toggle('device',onDevice);morningCheckDialog.classList.toggle('with-device',onDevice);$('#mcSay').hidden=!onDevice;$('#mcSound').hidden=!onDevice;
  $('#mcSkip').hidden=done;$('#mcClose').hidden=done;
  $('#mcNext').textContent=done?'Fertig':mcIndex===mcSteps.length-1?'Speichern':'Weiter';
  if(done){
@@ -1387,48 +1472,67 @@ function morningCheckRender(){
  $('#mcStep').textContent=`Schritt ${mcIndex+1} von ${mcSteps.length}`;
  $('#mcTitle').textContent=step.title;
  $('#mcHint').textContent=step.hint;
- const bp=step.fields.length===2;
+ if(onDevice){if(step.id==='w')morningCheckScale();else morningCheckMonitor(step,d);morningCheckTell();return}
+ const bp=step.fields.length===2; // plain fields, also for blood pressure if geraete.js did not load
  $('#mcInputs').innerHTML=step.fields.map((f,i)=>`${i?'<span class="mc-slash" aria-hidden="true">/</span>':''}<input id="mc_${f}" data-mc="${f}" type="text" inputmode="${step.mode}" autocomplete="off" enterkeyhint="next" value="${vv(d[f])}" ${bp?`placeholder="${i?'dia':'sys'}" aria-label="${step.title} ${i?'diastolisch':'systolisch'}"`:`aria-label="${step.title}"`}>`).join('')+`<span class="unit">${step.unit}</span>`;
 }
 function morningCheckWarning(step,values){
  if(step.fields.length===2){
   const d={...(S.days[mcDate]||{}),...values};
-  return [bpReadingMsg(values[step.fields[0]],values[step.fields[1]]),step.fields[0]==='sys2'?bpDiffMsg(d):''].filter(Boolean).join(' · ');
+  // A number that only stands there from before must not become today's reading unnoticed.
+  const old=mcDevice?mcDevice.suggested():[],names=old.length>1?`${old.slice(0,-1).join(', ')} und ${old.at(-1)}`:old[0];
+  const same=old.length?`Noch ${mcPrior?.when?'vom letzten Mal':'von der 1. Messung'}: ${names}`:'';
+  return [same,bpReadingMsg(values[step.fields[0]],values[step.fields[1]]),values.p!=null?checkPlausibility('p',values.p,null):'',step.fields[0]==='sys2'?bpDiffMsg(d):''].filter(Boolean).join(' · ');
  }
  const f=step.fields[0];
  return checkPlausibility(f,values[f],f==='w'?prevLoggedValue('w',mcDate):null)||'';
 }
 function morningCheckAdvance(skip){
  if(mcIndex>=mcSteps.length){morningCheckDialog.close();return}
+ if(mcPhase!=='edit'){morningCheckNext();return}
+ mcDevice?.settle();
  const step=mcSteps[mcIndex],inputs=[...document.querySelectorAll('#mcInputs input')],warn=$('#mcWarn');
  const filled=inputs.filter(input=>input.value.trim()!=='');
+ const back=()=>{if(!mcDevice)inputs[0].focus()}; // on a device the finger stays where it is, no keyboard
  if(!skip&&filled.length){
-  const values={};
-  for(const input of inputs){
+  const values={},needed=inputs.filter(input=>!(step.pulse&&input.dataset.mc==='p')||input.value.trim()!==''); // the pulse may stay empty
+  for(const input of needed){
    const n=num(input.value);
-   if(n===null){warn.textContent=filled.length<inputs.length?'Bitte beide Werte eintragen':'Bitte eine Zahl eingeben';warn.hidden=false;input.focus();return}
+   if(n===null){warn.textContent=needed.length>1?'Bitte beide Werte eintragen':'Bitte eine Zahl eingeben';warn.hidden=false;if(!mcDevice)input.focus();return}
    values[input.dataset.mc]=n;
   }
   const message=morningCheckWarning(step,values);
-  if(message&&!mcConfirmed){mcConfirmed=true;warn.textContent=`${message.replace(/[^.!?]$/,'$&.')} Nochmal bestätigen übernimmt den Wert.`;warn.hidden=false;inputs[0].focus();return}
+  if(message&&!mcConfirmed){mcConfirmed=true;warn.textContent=`${message.replace(/[^.!?]$/,'$&.')} Nochmal bestätigen übernimmt den Wert.`;warn.hidden=false;back();return}
   const d=getDay(mcDate);
   Object.assign(d,values);
   if(step.id==='bp')recomputeBP(d);
   if(!save()){
    mcSaveFailed=true;
    warn.textContent='Speichern fehlgeschlagen – bitte Backup exportieren. Der Wert ist nur bis zum Neuladen vorhanden.';
-   warn.hidden=false;inputs[0].focus();return;
+   warn.hidden=false;back();return;
   }
-  mcSaveFailed=false;mcSaved++;
+  mcSaveFailed=false;if(!step.saved)mcSaved++;step.saved=true;warn.hidden=true;
+  if(mcDevice){
+   const next=mcSteps[mcIndex+1];
+   $('#mcSkip').hidden=true;
+   if(step.reading===1&&next?.reading===2){mcPhase='pause';mcDevice.pause(BP_PAUSE,morningCheckNext)}
+   else{mcPhase='shown';$('#mcForm .btns').classList.add('saved');mcDevice.saved(step.id==='w'?d.w:[d.sys,d.dia,step.pulse?d.p:null])}
+   morningCheckTell();morningCheckFocus();return;
+  }
  }
- mcIndex++;morningCheckRender();
- ($('#mcInputs input')||$('#mcNext')).focus();
+ morningCheckNext();
 }
+function morningCheckNext(){mcIndex++;morningCheckRender();morningCheckFocus()}
 $('#mcForm').addEventListener('submit',e=>{e.preventDefault();morningCheckAdvance(false)});
 $('#mcInputs').addEventListener('input',()=>{mcConfirmed=false});
+const deviceSoundButtons=document.querySelectorAll('.mc-sound');
+function deviceSound(){deviceSoundButtons.forEach(b=>b.setAttribute('aria-pressed',String(ui.ton!==false)));window.Geraete?.setSound(ui.ton!==false)}
+deviceSoundButtons.forEach(b=>b.addEventListener('click',()=>{ui.ton=ui.ton===false;saveUi();deviceSound()}));
+deviceSound();
 $('#mcSkip').addEventListener('click',()=>morningCheckAdvance(true));
 $('#mcClose').addEventListener('click',()=>morningCheckDialog.close());
 morningCheckDialog.addEventListener('close',()=>{
+ mcDevice?.stop();mcDevice=null;$('#mcInputs').innerHTML='';
  if(curTab==='day'){renderDay();renderHead()}
  if(mcSaveFailed)status('Speichern fehlgeschlagen – bitte Backup exportieren');
  else if(mcSaved)status(mcSaved===1?'1 Messung gespeichert':`${mcSaved} Messungen gespeichert`);
@@ -2247,13 +2351,14 @@ function recapCardHTML(n){
  ${picks.length?`<p class="sub">Wochenmittel im Vergleich zur Vorwoche</p><ul class="recap-list">${picks.map(x=>`<li class="recap-row"><span class="recap-label">${x.label} <small>Ø</small></span><span></span><b class="recap-delta">Δ ${signedText(x.delta,x.digits)} <small>${x.unit}</small></b></li>`).join('')}</ul>`:''}
  <div class="btns"><button type="button" class="btn primary" data-open-recap="${n}">Rückblick ansehen</button><button type="button" class="btn" data-dismiss-recap="${n}">Ausblenden</button></div></div>`;
 }
+const TAPE_ICON='<svg viewBox="0 0 46 20" aria-hidden="true"><rect x="1" y="2" width="44" height="16" rx="2"/><path d="M12 2v6M17 2v4M22 2v6M27 2v4M32 2v6M37 2v4M42 2v6"/><rect class="g-brass" x="1" y="2" width="6" height="16" rx="1"/></svg>';
 function renderWeek(){
  const w=S.weeks[curWeek]||{},[a,b]=weekRange(curWeek);
  const done=weeklyCheckinComplete(curWeek),open=!done||(ui.open&&ui.open.weekForm===true);
  let h=`<div class="datebar"><button type="button" class="btn" data-wnav="-1" aria-label="Vorherige Woche">‹</button><select id="wsel" aria-label="Woche">${Array.from({length:nWeeks()},(_,i)=>`<option value="${i+1}" ${i+1===curWeek?'selected':''}>Woche ${i+1}</option>`).join('')}</select><button type="button" class="btn" data-wnav="1" aria-label="Nächste Woche">›</button></div>
  <p class="sub" style="margin-bottom:12px">${fd(a,{day:'numeric',month:'long'})} bis ${fd(b,{day:'numeric',month:'long'})}</p>
  <div class="panel" id="weekForm"><details class="fold" data-fold="weekForm"${open?' open':''}><summary><h2>Einmal pro Woche</h2><span class="fold-hint">${done?'vollständig':`${weeklyCheckinProgress(curWeek).completed} von ${WF.length}`}</span></summary><p class="sub">Die Garmin-Werte liest du in Garmin Connect in der Wochenansicht ab.</p>
- ${WF.map(([f,l,hint,u])=>`<div class="row"><label for="w_${f}"><b>${l}</b><small>${hint}</small></label><div class="inp"><input id="w_${f}" data-wf="${f}" type="text" inputmode="decimal" value="${vv(w[f])}"><span class="unit">${u}</span></div></div>`).join('')}
+ ${WF.map(([f,l,hint,u])=>`<div class="row"><label for="w_${f}"><b>${l}</b><small>${hint}</small></label><div class="inp"><input id="w_${f}" data-wf="${f}" type="text" inputmode="decimal" value="${vv(w[f])}"><span class="unit">${u}</span></div>${f==='waist'&&window.Geraete?`<button type="button" class="btn tape-open" data-tape aria-haspopup="dialog">${TAPE_ICON}Maßband anlegen</button>`:''}</div>`).join('')}
  <div class="row wide"><label for="w_note"><b>Wochennotiz</b><small>Wie lief die Woche? Was ist aufgefallen?</small></label><textarea id="w_note" data-wt="note">${esc(w.note)}</textarea></div></details></div>
  ${weekRecapHTML(curWeek)}`;
  $('#v-week').innerHTML=h;
@@ -2269,6 +2374,52 @@ $('#v-week').addEventListener('change',e=>{
  save();
  refreshWeekRecap();
 });
+// The tape measure is another way to fill the field Bauchumfang. It belongs to the week that was open when it was taken out.
+const waistTape=$('#waistTape');
+let wtDevice=null,wtWeek=1,wtPhase='edit',wtPast=[];
+const wtValue=()=>{const t=$('#band_cm').value;return t.trim()===''?null:num(t)};
+function waistTapeOpen(){
+ wtWeek=curWeek;wtPhase='edit';
+ const own=S.weeks[wtWeek]?.waist;
+ wtPast=Object.keys(S.weeks).map(Number).filter(n=>n<wtWeek&&typeof S.weeks[n].waist==='number').sort((a,b)=>a-b).map(n=>({n,v:S.weeks[n].waist}));
+ const last=wtPast.at(-1)?.v,start=own??last;
+ $('#wtWeek').textContent=`Woche ${wtWeek}`;$('#wtWarn').hidden=true;
+ waistTape.showModal();
+ wtDevice=Geraete.band($('#wtInputs'),{start:start??90,known:start!=null,last,first:wtPast[0]?.v,weeks:wtPast.slice(-6).map(x=>x.v),change:waistTapeChanged});
+ waistTapeTell();wtDevice.focus();
+}
+function waistTapeChanged(){if(!wtDevice)return;$('#wtWarn').hidden=true;wtPhase='edit';waistTapeTell()}
+function waistTapeTell(){
+ const v=wtPhase==='shown'?S.weeks[wtWeek].waist:wtValue(),last=wtPast.at(-1),first=wtPast[0],own=S.weeks[wtWeek]?.waist;
+ const name=x=>x.n===wtWeek-1?'letzte Woche':`in Woche ${x.n}`;
+ const diff=x=>{const d=Math.round((v-x.v)*10)/10;return d===0?`Wie ${name(x)}`:`<b>${fmt(Math.abs(d),1)} cm</b> ${d<0?'weniger':'mehr'} als ${name(x)}`};
+ let say='';
+ if(wtPhase==='shown'){
+  say=`<p>${last?diff(last)+(first!==last?`<br>${diff(first)}`:''):`<b>${fmt(v,1)} cm eingetragen</b>`}</p>`;
+  const weeks=Array.from({length:Math.min(7,wtWeek)},(_,i)=>wtWeek-Math.min(7,wtWeek)+1+i),has=n=>S.weeks[n]?.waist!=null;
+  if(weeks.length>1)say+=`<ul class="mc-week" aria-label="In ${weeks.filter(has).length} von ${weeks.length} Wochen gemessen">${weeks.map(n=>`<li${has(n)?' class="in"':''}><i></i>W${n}</li>`).join('')}</ul>`;
+ }else if(wtDevice?.touched()&&v!=null&&last)say=`<p>${diff(last)}</p>`;
+ else say=`<p>${own!=null?`Eingetragen: ${fmt(own,1)} cm<br>`:last?`${last.n===wtWeek-1?'Letzte Woche':`Woche ${last.n}`}: ${fmt(last.v,1)} cm<br>`:''}<span class="sub">Zieh am Band, bis deine Zahl an der Messingkante liegt.</span></p>`;
+ $('#wtSay').setAttribute('aria-live',wtPhase==='shown'?'polite':'off');$('#wtSay').innerHTML=say;
+ renameButton($('#wtSave'),wtPhase==='shown'?'Fertig':v==null?'Eintragen':`${fmt(v,2)} cm eintragen`);
+ $('#wtClose').hidden=wtPhase==='shown';
+}
+$('#wtForm').addEventListener('submit',e=>{
+ e.preventDefault();if(wtPhase==='shown'){waistTape.close();return}
+ wtDevice.settle();
+ const v=wtValue(),warn=t=>{$('#wtWarn').textContent=t;$('#wtWarn').hidden=false};
+ if(v==null){warn('Bitte eine Zahl eingeben');return}
+ if(v<wtDevice.min||v>wtDevice.max){warn(`Das Maßband reicht von ${wtDevice.min} bis ${wtDevice.max} cm`);return}
+ $('#band_cm').blur();
+ getWeek(wtWeek).waist=v;
+ const field=curWeek===wtWeek&&$('#w_waist');if(field)field.value=vv(v);
+ if(!save()){warn('Speichern fehlgeschlagen – bitte Backup exportieren. Der Wert ist nur bis zum Neuladen vorhanden.');return}
+ refreshWeekRecap();
+ wtPhase='shown';wtDevice.saved(v);waistTapeTell();$('#wtSave').focus();
+});
+$('#wtClose').addEventListener('click',()=>waistTape.close());
+waistTape.addEventListener('close',()=>{wtDevice?.stop();wtDevice=null;$('#wtInputs').innerHTML='';$('#v-week [data-tape]')?.focus()});
+$('#v-week').addEventListener('click',e=>{if(e.target.closest('[data-tape]'))waistTapeOpen()});
 function refreshWeekRecap(){
  const recap=$('#weekRecap'),html=weekRecapHTML(curWeek);
  if(recap)recap.outerHTML=html||'';else if(html)$('#weekForm').insertAdjacentHTML('afterend',html);

@@ -1,0 +1,94 @@
+/* Waage, Blutdruckgerät und Maßband (geraete.js). Farben des Gehäuses: Töne der Kugel. */
+:root{--g-a:#62C6E8;--g-b:#1692A6;--g-rim:#0B6D80;--g-shine:#C9F0FB;--g-pad:#0C6374;--g-rib:#0F7386;--g-lit:#4FE0AE;--g-face:#FFFFFF;--g-low:#EAF3F6;--g-needle:#D8321F;--g-lcd:#CFDCD2;--g-seg:#14211B;--g-room:#E3F2F6;--g-yellow:#F7CB45;--g-hem:#C8961A;--g-denim:#274C7D;--g-pocket:#1F4170;--g-leather:#5B3A21}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g-a:#2A7F98;--g-b:#125766;--g-rim:#0A3A45;--g-shine:#5FB0C6;--g-pad:#0B3E49;--g-rib:#10505D;--g-lit:#3CC493;--g-face:#141A1F;--g-low:#1C252B;--g-needle:#FF6B57;--g-lcd:#A9BBB0;--g-room:#1C2A31;--g-yellow:#E3B63A;--g-hem:#A97D14;--g-denim:#1D3A60;--g-pocket:#18314F;--g-leather:#4A301C}}
+:root[data-theme="dark"]{--g-a:#2A7F98;--g-b:#125766;--g-rim:#0A3A45;--g-shine:#5FB0C6;--g-pad:#0B3E49;--g-rib:#10505D;--g-lit:#3CC493;--g-face:#141A1F;--g-low:#1C252B;--g-needle:#FF6B57;--g-lcd:#A9BBB0;--g-room:#1C2A31;--g-yellow:#E3B63A;--g-hem:#A97D14;--g-denim:#1D3A60;--g-pocket:#18314F;--g-leather:#4A301C}
+
+/* Auf niedrigen Bildschirmen wird das Gerät kleiner, damit der Knopf darunter sichtbar bleibt. */
+.geraet{position:relative;width:min(100%,max(236px,(100vh - 344px)*.97));width:min(100%,max(236px,(100dvh - 344px)*.97));margin:0 auto;container-type:inline-size;outline:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.geraet>svg{display:block;width:100%;height:auto;overflow:visible}
+.geraet button{margin:0;padding:0;border:0;color:#fff;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.geraet button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.g-body-a{stop-color:var(--g-a)}.g-body-b{stop-color:var(--g-b)}.g-face-a{stop-color:var(--g-face)}.g-face-b{stop-color:var(--g-low)}
+.g-rim{fill:var(--g-rim)}.g-shine{fill:none;stroke:var(--g-shine);stroke-width:5;stroke-linecap:round}
+
+.g-dial{touch-action:none;cursor:grab;outline:none}
+.g-dial:active{cursor:grabbing}
+.g-focus{fill:none;stroke-width:5}
+.g-dial:focus-visible .g-focus{stroke:var(--ink)}
+.g-t{stroke:var(--text);stroke-width:1.1;opacity:.55}.g-t.half{stroke-width:1.5;opacity:.8}.g-t.full{stroke-width:2.6;opacity:1}
+.g-num{fill:var(--text);font-weight:650;font-size:19px;text-anchor:middle;letter-spacing:-.02em}
+.g-flag{fill:var(--keto)}.g-flagtext{fill:var(--keto);font-weight:600;font-size:13px;text-anchor:middle}
+.g-day{fill:var(--ink)}
+.g-day.now{transform-box:fill-box;transform-origin:center;animation:g-land .5s var(--spring)}
+@keyframes g-land{from{transform:scale(4);opacity:0}}
+.g-needle{stroke:var(--g-needle);stroke-width:2.6;stroke-linecap:round}
+.g-ribs .base{fill:var(--g-pad)}.g-ribs .rib{fill:var(--g-rib);transition:fill .45s}
+.saved .g-ribs .rib{fill:var(--g-lit)}
+.g-read{position:absolute;left:50%;top:32.6%;transform:translateX(-50%);display:flex;align-items:baseline;justify-content:center;gap:1cqw;width:50cqw;color:var(--text);cursor:text}
+.morning-check .mc-inputs .g-read input{flex:none;width:33cqw;min-height:0;padding:0;border:0;border-bottom:2px solid var(--line);border-radius:0;background:none;box-shadow:none;color:inherit;font:650 12.6cqw/1.25 var(--font);letter-spacing:-.04em;text-align:center;-webkit-user-select:text;user-select:text}
+.g-read input:focus{outline:0;border-color:var(--ink)}
+.g-read span{font-size:max(12px,4.8cqw);color:var(--muted)}
+.morning-check .mc-inputs .idle .g-read input{color:var(--muted)}
+.g-pad{position:absolute;top:58.8%;height:36.5%;width:41.6%;border-radius:9cqw;background:none;font-weight:650;font-size:1.3rem;transition:transform .12s}
+.g-pad:active{transform:scale(.97)}
+.g-pad.less{left:7.2%}.g-pad.more{right:7.2%}
+.g-pad span{display:inline-block;padding:5px 14px;border-radius:99px;background:var(--g-pad)}
+
+.g-lcd{fill:var(--g-lcd)}
+.druck text{fill:var(--g-seg);font-size:14px;font-weight:600}
+.g-seg{fill:var(--g-seg);opacity:.055}.g-seg.on{opacity:1}
+.hint .g-seg.on{opacity:.5} /* noch der alte Wert, nicht selbst eingestellt */
+.g-bar{fill:var(--g-seg);opacity:.09}.g-bar.on{opacity:1}
+.g-heart{fill:var(--g-seg);opacity:.12;transform-box:fill-box;transform-origin:center}
+.saved .g-heart{opacity:1;animation:g-beat var(--beat,1s) ease-in-out infinite}
+@keyframes g-beat{0%,45%,100%{transform:scale(1)}18%{transform:scale(1.28)}}
+.paused .g-rows text{opacity:.12}
+.g-line{fill:none}.typing .g-line{fill:var(--g-seg)}
+.g-swipe{position:absolute;left:18%;width:46.5%;touch-action:none;cursor:ns-resize}
+.morning-check .mc-inputs .g-swipe input{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none}
+.g-key{position:absolute;width:13.8%;border-radius:4cqw;background:var(--g-pad);box-shadow:0 3px 0 var(--g-rim);font-size:1.5rem;font-weight:500;line-height:1}
+.g-key:active{transform:translateY(2px);box-shadow:0 1px 0 var(--g-rim)}
+.g-key:disabled{opacity:.45}
+
+/* Das Maßband ist flacher als die Waage und darf deshalb breiter sein. */
+.geraet.band{width:min(100%,max(236px,(100vh - 368px)*1.16));width:min(100%,max(236px,(100dvh - 368px)*1.16))}
+.g-room{fill:var(--g-room)}.g-arm{fill:var(--g-b);opacity:.55}.g-jeans{fill:var(--g-denim)}.g-belt{fill:var(--g-leather)}.g-seam{fill:none;stroke:var(--g-pocket);stroke-width:2}
+.g-tape{touch-action:none;cursor:grab;outline:none}.g-tape:active{cursor:grabbing}
+.g-cloth{fill:var(--g-yellow);stroke:var(--g-hem);stroke-width:1.5}.g-shade{fill:#07323B;opacity:.25}
+.g-tape:focus-visible .g-cloth{stroke:var(--ink);stroke-width:4}
+.g-cm{stroke:#2A2110;stroke-width:1.1}.g-cm.full{stroke-width:1.8}
+.g-tape text{fill:#2A2110;font-weight:700;font-size:19px;text-anchor:end}.g-tape text.ten{fill:#B3200F}
+.g-tape .g-day{fill:#0A5DC7}
+.g-brass{fill:#C9A24A;stroke:#7E5F1C;stroke-width:1.2}.g-edge{stroke:#F3DC9A;stroke-width:2}.g-rivet{fill:#F3DC9A;stroke:#7E5F1C;stroke-width:1}
+.g-ghost{fill:none;stroke:var(--text);stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round;opacity:0;transition:opacity .5s}.saved .g-ghost{opacity:.6}
+.g-print{position:absolute;left:50%;top:9%;transform:translateX(-50%);display:flex;align-items:baseline;justify-content:center;gap:1cqw;color:#fff;cursor:text}
+.morning-check .mc-inputs .g-print input{flex:none;width:33cqw;min-height:0;padding:0;border:0;border-bottom:2px solid rgba(255,255,255,.55);border-radius:0;background:none;box-shadow:none;color:#fff;font:700 12.6cqw/1.2 var(--font);letter-spacing:-.04em;text-align:center;-webkit-user-select:text;user-select:text}
+.g-print input:focus{outline:0;border-color:#fff}.g-print span{font-size:max(12px,4.8cqw)}
+.idle .g-print input{opacity:.72}
+.geraet .g-pocket{position:absolute;bottom:3%;width:23%;height:17%;min-height:44px;border:2px dashed rgba(255,255,255,.55);border-top-style:solid;border-radius:3cqw 3cqw 7cqw 7cqw;background:var(--g-pocket);font-size:1.1rem;font-weight:650}
+.g-pocket:active{transform:translateY(2px)}.g-pocket.less{left:22.5%}.g-pocket.more{right:22.5%}
+
+/* Knopf in der Zeile Bauchumfang */
+.row .tape-open{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px}
+.tape-open svg{width:46px;height:20px;flex:none}
+.tape-open rect{fill:var(--g-yellow);stroke:var(--g-hem);stroke-width:1.5}.tape-open path{stroke:#2A2110;stroke-width:1.6}.tape-open .g-brass{stroke:#7E5F1C}
+
+/* Dialog mit Gerät */
+.morning-check .mc-inputs.device{display:block;margin:8px 0 0;min-height:0}
+/* Titel und Hinweis rücken zusammen, damit das Gerät groß bleibt. */
+.morning-check.with-device{padding:16px 18px}
+.morning-check.with-device .sub{margin:0}
+.morning-check.with-device .btns{margin-top:12px}
+.morning-check .btns.saved .btn.primary{flex:2 1 0}
+.mc-say{min-height:50px;padding-top:12px;text-align:center}
+.mc-say p{margin:0;line-height:1.45}
+.mc-say b{font-weight:650}
+.mc-week{display:flex;justify-content:center;gap:12px;margin:10px 0 0;padding:0;list-style:none;color:var(--muted);font-size:.85rem;line-height:1.2}
+.mc-week i{display:block;box-sizing:border-box;width:14px;height:14px;margin:0 auto 4px;border:2px solid var(--line);border-radius:50%}
+.mc-week .in i{border-color:var(--ink);background:var(--ink)}
+.mc-sound{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mc-sound[hidden]{display:none}
+.mc-sound:focus-visible{outline:2px solid var(--ink)}
+.mc-sound svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mc-sound[aria-pressed="true"] .off,.mc-sound[aria-pressed="false"] .on{display:none}
+@media (prefers-reduced-motion:reduce){.geraet *{animation:none!important;transition:none!important}}

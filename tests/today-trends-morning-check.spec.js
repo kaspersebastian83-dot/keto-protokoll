@@ -103,13 +103,15 @@ test.describe('Morning check', () => {
     await page.click('#morningCheckOpen');
     const dialog = page.locator('#morningCheck');
     await expect(dialog).toBeVisible();
-    await expect(page.locator('#mcStep')).toHaveText('Schritt 1 von 6');
+    await expect(page.locator('#mcStep')).toHaveText('Schritt 1 von 5');
     await expect(page.locator('#mcTitle')).toHaveText('Gewicht');
-    await expect(page.locator('#mc_w')).toBeFocused();
+    await expect(page.locator('.g-dial')).toBeFocused(); // no field, so no keyboard covers the scale
     await page.keyboard.type('82,4');
     await page.keyboard.press('Enter');
     expect(await dayValue(page, 'w')).toBe(82.4);
     expect((await stored(page)).days[today()].w).toBe(82.4);
+    await expect(page.locator('#mcSay')).toContainText('82,4 kg eingetragen');
+    await page.click('#mcNext');
 
     await expect(page.locator('#mcTitle')).toHaveText('Blutzucker');
     await page.click('#mcSkip');
@@ -124,13 +126,15 @@ test.describe('Morning check', () => {
     expect(await dayValue(page, 'sys1')).toBeUndefined();
     await page.fill('#mc_dia1', '82');
     await page.click('#mcNext');
+    await expect(page.locator('#mcNext')).toHaveText('2. Messung jetzt');
+    await page.click('#mcNext');
     await expect(page.locator('#mcTitle')).toHaveText('Blutdruck · 2. Messung');
     await page.fill('#mc_sys2', '126');
     await page.fill('#mc_dia2', '80');
-    await page.click('#mcNext');
-    await expect(page.locator('#mcTitle')).toHaveText('Puls');
-    await expect(page.locator('#mcNext')).toHaveText('Speichern');
     await page.fill('#mc_p', '64');
+    await expect(page.locator('#mcNext')).toHaveText('126/80, Puls 64 eintragen');
+    await page.click('#mcNext');
+    await expect(page.locator('#mcSay')).toContainText('127/81 mmHg, Puls 64');
     await page.click('#mcNext');
 
     await expect(page.locator('#mcTitle')).toHaveText('Check beendet');
@@ -140,7 +144,7 @@ test.describe('Morning check', () => {
     const day = (await stored(page)).days[today()];
     expect(day).toEqual({ w: 82.4, k: 1.2, sys1: 128, dia1: 82, sys2: 126, dia2: 80, sys: 127, dia: 81, p: 64 });
     await expect(page.locator('#todayProgress')).toHaveText('Vorgesehene Messungen: 4 von 5 erfasst');
-    await expect(page.locator('#status')).toHaveText('5 Messungen gespeichert');
+    await expect(page.locator('#status')).toHaveText('4 Messungen gespeichert');
 
     // Only what is still open is asked again.
     await page.click('#morningCheckOpen');
@@ -170,6 +174,7 @@ test.describe('Morning check', () => {
     await page.fill('#mc_w', '82,4'); // corrected: saved without a second confirmation
     await page.click('#mcNext');
     expect(await dayValue(page, 'w')).toBe(82.4);
+    await page.click('#mcNext');
     await page.fill('#mc_g', '20');
     await page.click('#mcNext');
     await expect(page.locator('#mcWarn')).toBeVisible();
@@ -214,7 +219,7 @@ test.describe('Morning check', () => {
     await seed(page, blankState({ settings: { ...base, start: addDays(today(), -5), alerts, alertHistory: [{ date: null, value: alerts }], measurementSchedule: schedule } }));
     const due = await page.evaluate(() => dueMeasurementIds(today()));
     await page.click('#morningCheckOpen');
-    await expect(page.locator('#mcStep')).toHaveText(`Schritt 1 von ${due.includes('bp') ? due.length + 1 : due.length}`);
+    await expect(page.locator('#mcStep')).toHaveText(`Schritt 1 von ${due.length + (due.includes('bp') && !due.includes('p') ? 1 : 0)}`);
     if (due.length === 1) {
       await page.fill('#mc_g', '150');
       await page.click('#mcNext');
