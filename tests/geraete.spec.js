@@ -142,6 +142,20 @@ test('a pulse left over from yesterday is named before it is stored', async ({ p
   expect(await day(page)).toMatchObject({ sys1: 124, dia1: 79, p: 64 });
 });
 
+test('pressing the button keeps its text node, so that Safari does not lose the tap', async ({ page }) => {
+  await open(page, 'bp', 'p');
+  await page.locator('.g-swipe').first().click();
+  await page.keyboard.type('12479'); // the pulse field is open now and still empty
+  await expect(page.locator('#mcNext')).toHaveText('124/79 eintragen');
+  await page.evaluate(() => { window.label = document.querySelector('#mcNext').firstChild; });
+  await page.locator('#mcNext').hover();
+  await page.mouse.down(); // the field loses the focus and shows the old pulse again
+  await expect(page.locator('#mcNext')).toHaveText('124/79, Puls 66 eintragen');
+  expect(await page.evaluate(() => window.label === document.querySelector('#mcNext').firstChild)).toBe(true);
+  await page.mouse.up();
+  await expect(page.locator('#mcWarn')).toContainText('Puls');
+});
+
 test('an implausible reading typed on the monitor is kept after one confirmation', async ({ page }) => {
   await open(page, 'bp');
   await page.locator('.g-swipe').first().click();
@@ -175,16 +189,19 @@ test('the sound is a choice of this device and never part of the health data', a
   expect(await page.evaluate(() => localStorage.getItem('ketoProtokoll_v1'))).not.toContain('"ton"');
 });
 
-test('without geraete.js the morning check falls back to plain fields', async ({ page }) => {
-  await page.context().route('**/geraete.js', r => r.abort());
-  await open(page, 'w', 'bp', 'p');
-  await expect(page.locator('#mcStep')).toHaveText('Schritt 1 von 4');
-  await page.fill('#mc_w', '79');
-  await page.click('#mcNext');
-  await page.fill('#mc_sys1', '120');
-  await page.fill('#mc_dia1', '80');
-  await page.click('#mcNext');
-  expect(await day(page)).toMatchObject({ w: 79, sys1: 120, dia1: 80 });
+test.describe('without the service worker', () => {
+  test.use({ serviceWorkers: 'block' }); // its cache would still deliver the file
+  test('without geraete.js the morning check falls back to plain fields', async ({ page }) => {
+    await page.context().route('**/geraete.js', r => r.abort());
+    await open(page, 'w', 'bp', 'p');
+    await expect(page.locator('#mcStep')).toHaveText('Schritt 1 von 4');
+    await page.fill('#mc_w', '79');
+    await page.click('#mcNext');
+    await page.fill('#mc_sys1', '120');
+    await page.fill('#mc_dia1', '80');
+    await page.click('#mcNext');
+    expect(await day(page)).toMatchObject({ w: 79, sys1: 120, dia1: 80 });
+  });
 });
 
 test('on a small phone the device and its button fit without scrolling', async ({ page }) => {

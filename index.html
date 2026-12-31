@@ -1418,7 +1418,8 @@ function morningCheckTell(){
  const box=$('#mcSay');
  box.setAttribute('aria-live',mcPhase==='edit'?'off':'polite'); // the device itself speaks while it is moved
  box.innerHTML=say;
- $('#mcNext').textContent=button;
+ // Pressing the button takes the focus from a number and renames it. Safari drops the tap if the text node is replaced meanwhile.
+ const label=$('#mcNext').firstChild;if(label.data!==button)label.data=button;
 }
 function morningCheckFocus(){
  if(mcPhase!=='edit')$('#mcNext').focus();
