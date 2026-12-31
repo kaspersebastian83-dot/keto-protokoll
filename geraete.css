@@ -1,7 +1,7 @@
-/* Waage und Blutdruckgerät im Morgen-Check (geraete.js). Farben des Gehäuses: Töne der Kugel. */
-:root{--g-a:#62C6E8;--g-b:#1692A6;--g-rim:#0B6D80;--g-shine:#C9F0FB;--g-pad:#0C6374;--g-rib:#0F7386;--g-lit:#4FE0AE;--g-face:#FFFFFF;--g-low:#EAF3F6;--g-needle:#D8321F;--g-lcd:#CFDCD2;--g-seg:#14211B}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g-a:#2A7F98;--g-b:#125766;--g-rim:#0A3A45;--g-shine:#5FB0C6;--g-pad:#0B3E49;--g-rib:#10505D;--g-lit:#3CC493;--g-face:#141A1F;--g-low:#1C252B;--g-needle:#FF6B57;--g-lcd:#A9BBB0}}
-:root[data-theme="dark"]{--g-a:#2A7F98;--g-b:#125766;--g-rim:#0A3A45;--g-shine:#5FB0C6;--g-pad:#0B3E49;--g-rib:#10505D;--g-lit:#3CC493;--g-face:#141A1F;--g-low:#1C252B;--g-needle:#FF6B57;--g-lcd:#A9BBB0}
+/* Waage, Blutdruckgerät und Maßband (geraete.js). Farben des Gehäuses: Töne der Kugel. */
+:root{--g-a:#62C6E8;--g-b:#1692A6;--g-rim:#0B6D80;--g-shine:#C9F0FB;--g-pad:#0C6374;--g-rib:#0F7386;--g-lit:#4FE0AE;--g-face:#FFFFFF;--g-low:#EAF3F6;--g-needle:#D8321F;--g-lcd:#CFDCD2;--g-seg:#14211B;--g-room:#E3F2F6;--g-yellow:#F7CB45;--g-hem:#C8961A;--g-denim:#274C7D;--g-pocket:#1F4170;--g-leather:#5B3A21}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g-a:#2A7F98;--g-b:#125766;--g-rim:#0A3A45;--g-shine:#5FB0C6;--g-pad:#0B3E49;--g-rib:#10505D;--g-lit:#3CC493;--g-face:#141A1F;--g-low:#1C252B;--g-needle:#FF6B57;--g-lcd:#A9BBB0;--g-room:#1C2A31;--g-yellow:#E3B63A;--g-hem:#A97D14;--g-denim:#1D3A60;--g-pocket:#18314F;--g-leather:#4A301C}}
+:root[data-theme="dark"]{--g-a:#2A7F98;--g-b:#125766;--g-rim:#0A3A45;--g-shine:#5FB0C6;--g-pad:#0B3E49;--g-rib:#10505D;--g-lit:#3CC493;--g-face:#141A1F;--g-low:#1C252B;--g-needle:#FF6B57;--g-lcd:#A9BBB0;--g-room:#1C2A31;--g-yellow:#E3B63A;--g-hem:#A97D14;--g-denim:#1D3A60;--g-pocket:#18314F;--g-leather:#4A301C}
 
 /* Auf niedrigen Bildschirmen wird das Gerät kleiner, damit der Knopf darunter sichtbar bleibt. */
 .geraet{position:relative;width:min(100%,max(236px,(100vh - 344px)*.97));width:min(100%,max(236px,(100dvh - 344px)*.97));margin:0 auto;container-type:inline-size;outline:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -49,6 +49,29 @@
 .g-key{position:absolute;width:13.8%;border-radius:4cqw;background:var(--g-pad);box-shadow:0 3px 0 var(--g-rim);font-size:1.5rem;font-weight:500;line-height:1}
 .g-key:active{transform:translateY(2px);box-shadow:0 1px 0 var(--g-rim)}
 .g-key:disabled{opacity:.45}
+
+/* Das Maßband ist flacher als die Waage und darf deshalb breiter sein. */
+.geraet.band{width:min(100%,max(236px,(100vh - 368px)*1.16));width:min(100%,max(236px,(100dvh - 368px)*1.16))}
+.g-room{fill:var(--g-room)}.g-arm{fill:var(--g-b);opacity:.55}.g-jeans{fill:var(--g-denim)}.g-belt{fill:var(--g-leather)}.g-seam{fill:none;stroke:var(--g-pocket);stroke-width:2}
+.g-tape{touch-action:none;cursor:grab;outline:none}.g-tape:active{cursor:grabbing}
+.g-cloth{fill:var(--g-yellow);stroke:var(--g-hem);stroke-width:1.5}.g-shade{fill:#07323B;opacity:.25}
+.g-tape:focus-visible .g-cloth{stroke:var(--ink);stroke-width:4}
+.g-cm{stroke:#2A2110;stroke-width:1.1}.g-cm.full{stroke-width:1.8}
+.g-tape text{fill:#2A2110;font-weight:700;font-size:19px;text-anchor:end}.g-tape text.ten{fill:#B3200F}
+.g-tape .g-day{fill:#0A5DC7}
+.g-brass{fill:#C9A24A;stroke:#7E5F1C;stroke-width:1.2}.g-edge{stroke:#F3DC9A;stroke-width:2}.g-rivet{fill:#F3DC9A;stroke:#7E5F1C;stroke-width:1}
+.g-ghost{fill:none;stroke:var(--text);stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round;opacity:0;transition:opacity .5s}.saved .g-ghost{opacity:.6}
+.g-print{position:absolute;left:50%;top:9%;transform:translateX(-50%);display:flex;align-items:baseline;justify-content:center;gap:1cqw;color:#fff;cursor:text}
+.morning-check .mc-inputs .g-print input{flex:none;width:33cqw;min-height:0;padding:0;border:0;border-bottom:2px solid rgba(255,255,255,.55);border-radius:0;background:none;box-shadow:none;color:#fff;font:700 12.6cqw/1.2 var(--font);letter-spacing:-.04em;text-align:center;-webkit-user-select:text;user-select:text}
+.g-print input:focus{outline:0;border-color:#fff}.g-print span{font-size:max(12px,4.8cqw)}
+.idle .g-print input{opacity:.72}
+.geraet .g-pocket{position:absolute;bottom:3%;width:23%;height:17%;min-height:44px;border:2px dashed rgba(255,255,255,.55);border-top-style:solid;border-radius:3cqw 3cqw 7cqw 7cqw;background:var(--g-pocket);font-size:1.1rem;font-weight:650}
+.g-pocket:active{transform:translateY(2px)}.g-pocket.less{left:22.5%}.g-pocket.more{right:22.5%}
+
+/* Knopf in der Zeile Bauchumfang */
+.row .tape-open{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px}
+.tape-open svg{width:46px;height:20px;flex:none}
+.tape-open rect{fill:var(--g-yellow);stroke:var(--g-hem);stroke-width:1.5}.tape-open path{stroke:#2A2110;stroke-width:1.6}.tape-open .g-brass{stroke:#7E5F1C}
 
 /* Dialog mit Gerät */
 .morning-check .mc-inputs.device{display:block;margin:8px 0 0;min-height:0}

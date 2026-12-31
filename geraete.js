@@ -1,5 +1,5 @@
-// Waage und Blutdruckgerät im Morgen-Check. Beide sind nur eine andere Art, die Zahl einzugeben:
-// Der Wert steht immer im <input> des Geräts, dort liest ihn der Morgen-Check wie bisher.
+// Waage und Blutdruckgerät im Morgen-Check, Maßband im Wochen-Check-in. Alle sind nur eine andere Art, die Zahl einzugeben:
+// Der Wert steht immer im <input> des Geräts, dort liest ihn die App.
 // Diese Datei speichert nichts und beurteilt keinen Wert. Aussehen: geraete.css.
 (() => {
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -34,6 +34,12 @@ function hold(button,step){
  for(const e of ['pointerup','pointercancel','pointerleave'])button.addEventListener(e,()=>clearTimeout(wait));
  button.addEventListener('contextmenu',e=>e.preventDefault());
  button.addEventListener('click',()=>{if(!held)step();held=false});
+}
+// Wer das Feld antippt, ersetzt die alte Zahl. Safari setzt nach dem Tippen den Cursor und hebt die Auswahl aus "focus" wieder auf.
+function replaceOnTap(input){
+ let fresh=false;
+ input.addEventListener('focus',()=>{fresh=true});input.addEventListener('input',()=>{fresh=false});
+ input.addEventListener('click',()=>setTimeout(()=>{if(fresh&&document.activeElement===input)input.setSelectionRange(0,input.value.length);fresh=false})); // erst danach gilt sie
 }
 // Geschwindigkeit beim Loslassen, aus den letzten 90 ms der Bewegung.
 const speed=(trail,at,pos)=>{const [t0,p0]=trail[0],dt=(at-t0)/1000;return at-trail.at(-1)[0]>70||dt<.01?0:(pos-p0)/dt};
@@ -120,7 +126,7 @@ function waage(host,o){
   else if(/^\d$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){typed=true;input.value='';input.focus()} // eine Ziffer landet gleich im Feld
  });
  hold(el.querySelector('.less'),()=>nudge(-.1));hold(el.querySelector('.more'),()=>nudge(.1));
- input.addEventListener('focus',()=>{if(mode!=='rest')settle();if(!typed)input.select();typed=false});
+ replaceOnTap(input);input.addEventListener('focus',()=>{if(mode!=='rest')settle();if(!typed)input.select();typed=false});
  // Getipptes bleibt, wie es ist; die Scheibe folgt nur.
  input.addEventListener('input',()=>{touch();const v=Number(input.value.trim().replace(',','.'));if(input.value.trim()&&v>=MIN&&v<=MAX)spring(v,12,.7);o.change()});
  // Wer während des Drehens speichert, bekommt den Wert, der gerade dasteht.
@@ -224,5 +230,106 @@ function druck(host,o){
   stop(){clearInterval(timer);endPump();rolls.forEach(cancelAnimationFrame)}
  };
 }
-window.Geraete={waage,druck,setSound(on){ton=on;if(on)wake()}};
+/* ---------- Maßband ----------
+   Das Band liegt um einen Bauch, der Messinganfang bleibt stehen; die Zahl an seiner Kante ist der Umfang.
+   o.start, o.known: wie bei der Waage; o.last: letzter eigener Wert, für die Figur; o.first: erster Wert, später als Umriss
+   o.weeks: frühere Werte als Punkte auf dem Band, ältester zuerst; o.change(): Wert geändert */
+function band(host,o){
+ const id='g'+(++count),MIN=40,MAX=200,X=180,Y=150,R=640,CM=44,DEG=CM/R*180/Math.PI,SPAN=7,FRICTION=5;
+ const at=(a,r)=>[X+r*Math.sin(a*Math.PI/180),Y-R+r*Math.cos(a*Math.PI/180)].map(n=>+n.toFixed(2));
+ const strip=(a,b)=>{const p=(x,r)=>at(x,r).join(' '),i=R-29,u=R+29;return `M${p(a,i)}A${i} ${i} 0 0 0 ${p(b,i)}L${p(b,u)}A${u} ${u} 0 0 1 ${p(a,u)}Z`};
+ function marks(from,to,zero,dots=[]){ // Striche und Zahlen eines Stücks Band, zero liegt an der Messingkante
+  let g='';
+  for(let i=Math.round(from*10);i<=Math.round(to*10);i++){
+   const a=(i/10-zero)*DEG,full=i%10===0,[x1,y1]=at(a,R-29),[x2,y2]=at(a,R-29+(full?24:i%5===0?17:10));
+   g+=`<path class="g-cm${full?' full':''}" d="M${x1} ${y1}L${x2} ${y2}"/>`;
+   if(full&&i>0){const [x,y]=at(a-.45,R+15);g+=`<text class="${i%100===0?'ten':''}" x="${x}" y="${y}" transform="rotate(${(-a).toFixed(2)} ${x} ${y})">${i/10}</text>`}
+  }
+  for(const [v,opacity,r,cls] of dots)if(v!=null&&v>=from&&v<=to){const [x,y]=at((v-zero)*DEG,R+22);g+=`<circle class="g-day${cls}" cx="${x}" cy="${y}" r="${r}" opacity="${opacity}"/>`}
+  return g;
+ }
+ const clamp=v=>Math.min(MAX,Math.max(MIN,v)),round=v=>Math.round(v*10)/10,half=v=>Math.round(v*2)/2,snap=v=>clamp(round(v));
+ const home=snap(o.start),mid=o.last??home;
+ const figure=v=>{const w=112+Math.max(-26,Math.min(26,(v-mid)*5)),l=X-w,r=X+w; // folgt dem Band
+  return `M${X-104} -10C${X-108} 50 ${l} 84 ${l} 150C${l} 190 ${X-112} 210 ${X-116} 320H${X+116}C${X+112} 210 ${r} 190 ${r} 150C${r} 84 ${X+108} 50 ${X+104} -10Z`};
+ const line=(d,u)=>`M${at(d,R-u).join(' ')}L${at(d,R+u).join(' ')}`,rivet=(x,y)=>`<circle class="g-rivet" cx="${x}" cy="${y}" r="2.6"/>`;
+ host.innerHTML=`<div class="geraet band${o.known?' idle':''}"><svg viewBox="0 0 360 310"><defs>
+  <clipPath id="${id}-frame"><rect x="4" y="2" width="352" height="306" rx="46"/></clipPath><clipPath id="${id}-round"><path class="g-body"/></clipPath>
+  <linearGradient id="${id}-shirt"><stop class="g-body-b" offset="0"/><stop class="g-body-a" offset=".3"/><stop class="g-body-a" offset=".72"/><stop class="g-body-b" offset="1"/></linearGradient>
+  <linearGradient id="${id}-turn"><stop offset="0" stop-color="#07323b" stop-opacity=".5"/><stop offset=".14" stop-color="#07323b" stop-opacity="0"/><stop offset=".86" stop-color="#07323b" stop-opacity="0"/><stop offset="1" stop-color="#07323b" stop-opacity=".5"/></linearGradient></defs>
+  <g clip-path="url(#${id}-frame)"><rect class="g-room" width="360" height="310"/>
+   <path class="g-arm" d="M70 -10C40 40 26 100 22 170C20 214 18 250 14 320H-20V-10ZM290 -10C320 40 334 100 338 170C340 214 342 250 346 320H380V-10Z"/>
+   <path class="g-body" fill="url(#${id}-shirt)"/>
+   <g clip-path="url(#${id}-round)">
+    <path class="g-jeans" d="M0 226Q180 254 360 226V320H0Z"/><path class="g-belt" d="M0 226Q180 254 360 226V240Q180 268 0 240Z"/><path class="g-seam" d="M180 254V320"/><circle class="g-rivet" cx="180" cy="247" r="5"/>
+    <g class="g-tape" role="slider" tabindex="0" aria-label="Maßband" aria-valuemin="${MIN}" aria-valuemax="${MAX}">
+     <path class="g-cloth" d="${strip(-20,20)}"/><g class="g-run"></g>
+     <path class="g-shade" d="${strip(0,20)}" transform="translate(0 3)"/><path class="g-cloth" d="${strip(0,20)}"/>${marks(1,8,0)}
+     <path class="g-brass" d="${strip(0,2.1)}"/><path class="g-edge" d="${line(.35,24)}"/>${rivet(...at(1.25,R-14))}${rivet(...at(1.25,R+14))}
+     <rect y="100" width="360" height="92" fill="url(#${id}-turn)"/></g></g>
+   <path class="g-ghost" d="${o.first==null?'':figure(o.first)}"/></g></svg>
+  <label class="g-print"><input id="band_cm" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Bauchumfang in Zentimetern"><span>cm</span></label>
+  <button class="g-pocket less" type="button" aria-label="0,1 cm weniger">−0,1</button><button class="g-pocket more" type="button" aria-label="0,1 cm mehr">+0,1</button></div>`;
+ const el=host.firstElementChild,tape=el.querySelector('.g-tape'),input=el.querySelector('input'),cloth=el.querySelector('.g-run'),bodies=el.querySelectorAll('.g-body');
+ let pos=home,target=home,vel=0,mode='rest',base=null,raf=0,then=0,tick=Math.round(home*2),touched=false,typed=false,now=null,grab=null;
+ function build(){
+  base=Math.round(pos);
+  const dots=o.weeks.map((v,i,all)=>[v,(.85-(all.length-1-i)*.1).toFixed(2),3.6,'']);if(now!=null)dots.push([now,1,5,' now']);
+  cloth.innerHTML=marks(Math.max(MIN,base-SPAN),Math.min(MAX,base+SPAN),base,dots);
+ }
+ const value=()=>mode==='drag'||mode==='coast'?half(pos):target;
+ const write=v=>{input.value=komma(v.toFixed(1))};
+ function paint(){
+  if(base===null||Math.abs(pos-base)>SPAN-5)build();
+  cloth.setAttribute('transform',`rotate(${((pos-base)*DEG).toFixed(3)} ${X} ${Y-R})`);
+  const d=figure(pos);bodies.forEach(b=>b.setAttribute('d',d));
+  const n=Math.round(pos*2);if(n!==tick){if(touched)click(n%2===0);tick=n}
+  tape.setAttribute('aria-valuenow',value());tape.setAttribute('aria-valuetext',komma(value().toFixed(1))+' Zentimeter');
+ }
+ function rest(){pos=target;vel=0;mode='rest';paint()}
+ function run(){if(!raf){then=performance.now();raf=requestAnimationFrame(frame)}}
+ function frame(t){
+  raf=0;if(!el.isConnected)return;
+  const dt=Math.min(.04,Math.max(0,(t-then)/1000));then=t;
+  if(mode==='coast'){pos=target+(pos-target)*Math.exp(-FRICTION*dt);if(Math.abs(target-pos)<.02)rest();write(value());o.change()}
+  else if(mode==='spring'){for(let n=0;n<4;n++){const h=dt/4;vel+=(324*(target-pos)-21.6*vel)*h;pos+=vel*h}
+   if(Math.abs(target-pos)<.005&&Math.abs(vel)<.03)rest()}
+  paint();if(mode==='spring'||mode==='coast')run();
+ }
+ function spring(to){target=to;if(calm.matches)return rest();mode='spring';run()}
+ function touch(){touched=true;el.classList.remove('idle','saved');if(now!=null){now=null;build()}}
+ function nudge(d){const v=snap(value()+d);touch();spring(v);write(v);o.change()}
+ // Nach rechts gezogen wird das Band enger. Ein Zug rastet auf halbe Zentimeter, die Hosentaschen gehen in Zehnteln.
+ tape.addEventListener('pointerdown',e=>{if(e.button||grab)return;input.blur();tape.setPointerCapture(e.pointerId);touch();if(mode==='spring')pos=target;vel=0;
+  target=value();mode='hold';grab={id:e.pointerId,x:e.clientX,trail:[[e.timeStamp,pos]]};write(target);paint();o.change()});
+ tape.addEventListener('pointermove',e=>{if(!grab||e.pointerId!==grab.id)return;
+  if(mode==='hold'){if(Math.abs(e.clientX-grab.x)<3)return;mode='drag'}
+  pos=clamp(pos-(e.clientX-grab.x)*360/el.getBoundingClientRect().width/CM);grab.x=e.clientX;note(grab.trail,e.timeStamp,pos);target=half(pos);write(target);paint();o.change()});
+ const drop=e=>{if(!grab||e.pointerId!==grab.id)return;const v=mode==='drag'?speed(grab.trail,e.timeStamp,pos):0;grab=null;
+  if(Math.abs(v)>1.5&&!calm.matches){target=clamp(half(pos+v/FRICTION));mode='coast';run()}else spring(target);o.change()};
+ tape.addEventListener('pointerup',drop);tape.addEventListener('pointercancel',drop);
+ tape.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+ tape.addEventListener('keydown',e=>{
+  const d={ArrowRight:.1,ArrowUp:.1,ArrowLeft:-.1,ArrowDown:-.1,PageUp:1,PageDown:-1}[e.key];
+  if(d){e.preventDefault();nudge(d)}
+  else if(e.key==='Enter'){e.preventDefault();input.form.requestSubmit()}
+  else if(/^\d$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){typed=true;input.value='';input.focus()}
+ });
+ hold(el.querySelector('.less'),()=>nudge(-.1));hold(el.querySelector('.more'),()=>nudge(.1));
+ replaceOnTap(input);input.addEventListener('focus',()=>{settle();if(!typed)input.select();typed=false});
+ input.addEventListener('input',()=>{touch();const v=Number(input.value.trim().replace(',','.'));if(input.value.trim()&&v>=MIN&&v<=MAX)spring(v);o.change()});
+ function settle(){grab=null;if(mode==='coast'){target=half(pos);write(target)}if(mode!=='rest')rest()}
+
+ if(o.known)write(home);
+ if(!calm.matches&&o.known){pos=clamp(home+3);tick=Math.round(pos*2);spring(home)} // das Band zieht sich zu
+ paint();
+ return {
+  focus:()=>tape.focus({preventScroll:true}),settle,touched:()=>touched,min:MIN,max:MAX,
+  saved(v){settle();touched=false;now=v;pos=target=clamp(v);el.classList.remove('idle');el.classList.add('saved');build();
+   if(!calm.matches){vel=-9;mode='spring';run()}paint()}, // ein letzter kurzer Zug
+  stop(){cancelAnimationFrame(raf);mode='rest'}
+ };
+}
+
+window.Geraete={waage,druck,band,setSound(on){ton=on;if(on)wake()}};
 })();

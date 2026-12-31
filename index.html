@@ -592,6 +592,18 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
   <div class="btns"><button type="submit" class="btn primary" id="mcNext">Weiter</button><button type="button" class="btn" id="mcSkip">Überspringen</button><button type="button" class="btn" id="mcClose">Beenden</button></div>
  </form>
 </dialog>
+<dialog id="waistTape" class="carb-dialog morning-check with-device" aria-labelledby="wtTitle" aria-describedby="wtHint">
+ <button type="button" class="mc-sound" id="wtSound" aria-pressed="true" aria-label="Klicken der Geräte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+ <p class="sub" id="wtWeek"></p>
+ <h2 id="wtTitle">Bauchumfang</h2>
+ <p class="sub" id="wtHint">auf Nabelhöhe, morgens</p>
+ <form id="wtForm" novalidate>
+  <div class="mc-inputs device" id="wtInputs"></div>
+  <div class="mc-say" id="wtSay" aria-live="off"></div>
+  <p class="hint" id="wtWarn" role="status" hidden></p>
+  <div class="btns"><button type="submit" class="btn primary" id="wtSave">Eintragen</button><button type="button" class="btn" id="wtClose">Abbrechen</button></div>
+ </form>
+</dialog>
 <dialog id="reportView" class="report-view" aria-labelledby="reportViewTitle">
  <div class="report-view-bar"><h2 id="reportViewTitle">Bericht</h2><button type="button" class="btn" id="reportViewPrint">Drucken</button><button type="button" class="btn primary" id="reportViewClose">Schließen</button></div>
  <div class="report-view-page" id="reportViewPage"></div>
@@ -1392,6 +1404,8 @@ function morningCheckWeek(id){
  const days=Array.from({length:7},(_,i)=>addDays(mcDate,i-6)).map(ds=>({ds,has:measurementHasData(id,S.days[ds]||{})})).filter(x=>x.has||(x.ds>=S.settings.start&&dueMeasurementIds(x.ds).includes(id)));
  return days.length<2?'':`<ul class="mc-week" aria-label="An ${days.filter(x=>x.has).length} von ${days.length} vorgesehenen Tagen gemessen">${days.map(x=>`<li${x.has?' class="in"':''}><i></i>${fd(x.ds,{weekday:'short'}).slice(0,2)}</li>`).join('')}</ul>`;
 }
+// Pressing a button takes the focus from a number and renames the button. Safari drops the tap if its text node is replaced meanwhile.
+function renameButton(button,text){const label=button.firstChild;if(label.data!==text)label.data=text}
 // Line under the device and the name of the button.
 function morningCheckTell(){
  const step=mcSteps[mcIndex],d=S.days[mcDate]||{},last=mcPrior,read=f=>{const v=$('#mc_'+f)?.value.trim();return v?num(v):null};
@@ -1418,8 +1432,7 @@ function morningCheckTell(){
  const box=$('#mcSay');
  box.setAttribute('aria-live',mcPhase==='edit'?'off':'polite'); // the device itself speaks while it is moved
  box.innerHTML=say;
- // Pressing the button takes the focus from a number and renames it. Safari drops the tap if the text node is replaced meanwhile.
- const label=$('#mcNext').firstChild;if(label.data!==button)label.data=button;
+ renameButton($('#mcNext'),button);
 }
 function morningCheckFocus(){
  if(mcPhase!=='edit')$('#mcNext').focus();
@@ -1512,9 +1525,10 @@ function morningCheckAdvance(skip){
 function morningCheckNext(){mcIndex++;morningCheckRender();morningCheckFocus()}
 $('#mcForm').addEventListener('submit',e=>{e.preventDefault();morningCheckAdvance(false)});
 $('#mcInputs').addEventListener('input',()=>{mcConfirmed=false});
-function morningCheckSound(){$('#mcSound').setAttribute('aria-pressed',String(ui.ton!==false));window.Geraete?.setSound(ui.ton!==false)}
-$('#mcSound').addEventListener('click',()=>{ui.ton=ui.ton===false;saveUi();morningCheckSound()});
-morningCheckSound();
+const deviceSoundButtons=document.querySelectorAll('.mc-sound');
+function deviceSound(){deviceSoundButtons.forEach(b=>b.setAttribute('aria-pressed',String(ui.ton!==false)));window.Geraete?.setSound(ui.ton!==false)}
+deviceSoundButtons.forEach(b=>b.addEventListener('click',()=>{ui.ton=ui.ton===false;saveUi();deviceSound()}));
+deviceSound();
 $('#mcSkip').addEventListener('click',()=>morningCheckAdvance(true));
 $('#mcClose').addEventListener('click',()=>morningCheckDialog.close());
 morningCheckDialog.addEventListener('close',()=>{
@@ -2337,13 +2351,14 @@ function recapCardHTML(n){
  ${picks.length?`<p class="sub">Wochenmittel im Vergleich zur Vorwoche</p><ul class="recap-list">${picks.map(x=>`<li class="recap-row"><span class="recap-label">${x.label} <small>Ø</small></span><span></span><b class="recap-delta">Δ ${signedText(x.delta,x.digits)} <small>${x.unit}</small></b></li>`).join('')}</ul>`:''}
  <div class="btns"><button type="button" class="btn primary" data-open-recap="${n}">Rückblick ansehen</button><button type="button" class="btn" data-dismiss-recap="${n}">Ausblenden</button></div></div>`;
 }
+const TAPE_ICON='<svg viewBox="0 0 46 20" aria-hidden="true"><rect x="1" y="2" width="44" height="16" rx="2"/><path d="M12 2v6M17 2v4M22 2v6M27 2v4M32 2v6M37 2v4M42 2v6"/><rect class="g-brass" x="1" y="2" width="6" height="16" rx="1"/></svg>';
 function renderWeek(){
  const w=S.weeks[curWeek]||{},[a,b]=weekRange(curWeek);
  const done=weeklyCheckinComplete(curWeek),open=!done||(ui.open&&ui.open.weekForm===true);
  let h=`<div class="datebar"><button type="button" class="btn" data-wnav="-1" aria-label="Vorherige Woche">‹</button><select id="wsel" aria-label="Woche">${Array.from({length:nWeeks()},(_,i)=>`<option value="${i+1}" ${i+1===curWeek?'selected':''}>Woche ${i+1}</option>`).join('')}</select><button type="button" class="btn" data-wnav="1" aria-label="Nächste Woche">›</button></div>
  <p class="sub" style="margin-bottom:12px">${fd(a,{day:'numeric',month:'long'})} bis ${fd(b,{day:'numeric',month:'long'})}</p>
  <div class="panel" id="weekForm"><details class="fold" data-fold="weekForm"${open?' open':''}><summary><h2>Einmal pro Woche</h2><span class="fold-hint">${done?'vollständig':`${weeklyCheckinProgress(curWeek).completed} von ${WF.length}`}</span></summary><p class="sub">Die Garmin-Werte liest du in Garmin Connect in der Wochenansicht ab.</p>
- ${WF.map(([f,l,hint,u])=>`<div class="row"><label for="w_${f}"><b>${l}</b><small>${hint}</small></label><div class="inp"><input id="w_${f}" data-wf="${f}" type="text" inputmode="decimal" value="${vv(w[f])}"><span class="unit">${u}</span></div></div>`).join('')}
+ ${WF.map(([f,l,hint,u])=>`<div class="row"><label for="w_${f}"><b>${l}</b><small>${hint}</small></label><div class="inp"><input id="w_${f}" data-wf="${f}" type="text" inputmode="decimal" value="${vv(w[f])}"><span class="unit">${u}</span></div>${f==='waist'&&window.Geraete?`<button type="button" class="btn tape-open" data-tape aria-haspopup="dialog">${TAPE_ICON}Maßband anlegen</button>`:''}</div>`).join('')}
  <div class="row wide"><label for="w_note"><b>Wochennotiz</b><small>Wie lief die Woche? Was ist aufgefallen?</small></label><textarea id="w_note" data-wt="note">${esc(w.note)}</textarea></div></details></div>
  ${weekRecapHTML(curWeek)}`;
  $('#v-week').innerHTML=h;
@@ -2359,6 +2374,52 @@ $('#v-week').addEventListener('change',e=>{
  save();
  refreshWeekRecap();
 });
+// The tape measure is another way to fill the field Bauchumfang. It belongs to the week that was open when it was taken out.
+const waistTape=$('#waistTape');
+let wtDevice=null,wtWeek=1,wtPhase='edit',wtPast=[];
+const wtValue=()=>{const t=$('#band_cm').value;return t.trim()===''?null:num(t)};
+function waistTapeOpen(){
+ wtWeek=curWeek;wtPhase='edit';
+ const own=S.weeks[wtWeek]?.waist;
+ wtPast=Object.keys(S.weeks).map(Number).filter(n=>n<wtWeek&&typeof S.weeks[n].waist==='number').sort((a,b)=>a-b).map(n=>({n,v:S.weeks[n].waist}));
+ const last=wtPast.at(-1)?.v,start=own??last;
+ $('#wtWeek').textContent=`Woche ${wtWeek}`;$('#wtWarn').hidden=true;
+ waistTape.showModal();
+ wtDevice=Geraete.band($('#wtInputs'),{start:start??90,known:start!=null,last,first:wtPast[0]?.v,weeks:wtPast.slice(-6).map(x=>x.v),change:waistTapeChanged});
+ waistTapeTell();wtDevice.focus();
+}
+function waistTapeChanged(){if(!wtDevice)return;$('#wtWarn').hidden=true;wtPhase='edit';waistTapeTell()}
+function waistTapeTell(){
+ const v=wtPhase==='shown'?S.weeks[wtWeek].waist:wtValue(),last=wtPast.at(-1),first=wtPast[0],own=S.weeks[wtWeek]?.waist;
+ const name=x=>x.n===wtWeek-1?'letzte Woche':`in Woche ${x.n}`;
+ const diff=x=>{const d=Math.round((v-x.v)*10)/10;return d===0?`Wie ${name(x)}`:`<b>${fmt(Math.abs(d),1)} cm</b> ${d<0?'weniger':'mehr'} als ${name(x)}`};
+ let say='';
+ if(wtPhase==='shown'){
+  say=`<p>${last?diff(last)+(first!==last?`<br>${diff(first)}`:''):`<b>${fmt(v,1)} cm eingetragen</b>`}</p>`;
+  const weeks=Array.from({length:Math.min(7,wtWeek)},(_,i)=>wtWeek-Math.min(7,wtWeek)+1+i),has=n=>S.weeks[n]?.waist!=null;
+  if(weeks.length>1)say+=`<ul class="mc-week" aria-label="In ${weeks.filter(has).length} von ${weeks.length} Wochen gemessen">${weeks.map(n=>`<li${has(n)?' class="in"':''}><i></i>W${n}</li>`).join('')}</ul>`;
+ }else if(wtDevice?.touched()&&v!=null&&last)say=`<p>${diff(last)}</p>`;
+ else say=`<p>${own!=null?`Eingetragen: ${fmt(own,1)} cm<br>`:last?`${last.n===wtWeek-1?'Letzte Woche':`Woche ${last.n}`}: ${fmt(last.v,1)} cm<br>`:''}<span class="sub">Zieh am Band, bis deine Zahl an der Messingkante liegt.</span></p>`;
+ $('#wtSay').setAttribute('aria-live',wtPhase==='shown'?'polite':'off');$('#wtSay').innerHTML=say;
+ renameButton($('#wtSave'),wtPhase==='shown'?'Fertig':v==null?'Eintragen':`${fmt(v,2)} cm eintragen`);
+ $('#wtClose').hidden=wtPhase==='shown';
+}
+$('#wtForm').addEventListener('submit',e=>{
+ e.preventDefault();if(wtPhase==='shown'){waistTape.close();return}
+ wtDevice.settle();
+ const v=wtValue(),warn=t=>{$('#wtWarn').textContent=t;$('#wtWarn').hidden=false};
+ if(v==null){warn('Bitte eine Zahl eingeben');return}
+ if(v<wtDevice.min||v>wtDevice.max){warn(`Das Maßband reicht von ${wtDevice.min} bis ${wtDevice.max} cm`);return}
+ $('#band_cm').blur();
+ getWeek(wtWeek).waist=v;
+ const field=curWeek===wtWeek&&$('#w_waist');if(field)field.value=vv(v);
+ if(!save()){warn('Speichern fehlgeschlagen – bitte Backup exportieren. Der Wert ist nur bis zum Neuladen vorhanden.');return}
+ refreshWeekRecap();
+ wtPhase='shown';wtDevice.saved(v);waistTapeTell();$('#wtSave').focus();
+});
+$('#wtClose').addEventListener('click',()=>waistTape.close());
+waistTape.addEventListener('close',()=>{wtDevice?.stop();wtDevice=null;$('#wtInputs').innerHTML='';$('#v-week [data-tape]')?.focus()});
+$('#v-week').addEventListener('click',e=>{if(e.target.closest('[data-tape]'))waistTapeOpen()});
 function refreshWeekRecap(){
  const recap=$('#weekRecap'),html=weekRecapHTML(curWeek);
  if(recap)recap.outerHTML=html||'';else if(html)$('#weekForm').insertAdjacentHTML('afterend',html);

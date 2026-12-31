@@ -255,3 +255,138 @@ test('a very high pressure can be typed in full and moved on from there', async 
   await page.click('#mcNext');
   expect(await day(page)).toMatchObject({ sys1: 261, dia1: 110 });
 });
+
+test.describe('Tape measure in the weekly check-in', () => {
+  const START = addDays(today(), -30); // today is in week 5
+  const past = { 1: { waist: 98.5 }, 2: { waist: 97 }, 4: { waist: 95 } };
+  const week = (page, n = 5) => page.evaluate(i => JSON.parse(localStorage.getItem('ketoProtokoll_v1')).weeks[i] || {}, n);
+  async function tape(page, weeks = past, motion = 'reduce') {
+    await page.emulateMedia({ reducedMotion: motion });
+    await gotoApp(page);
+    await seed(page, blankState({ weeks, settings: { ...base, start: START } }));
+    await page.evaluate(() => { curWeek = 5; show('week'); });
+    await page.click('[data-tape]');
+    await expect(page.locator('#waistTape')).toBeVisible();
+  }
+  async function pull(page, dx, { hold = true, steps = 10 } = {}) {
+    const r = await page.locator('#waistTape .geraet').boundingBox(), k = r.width / 360, y = r.y + 150 * k;
+    await page.mouse.move(r.x + 150 * k, y);
+    await page.mouse.down();
+    for (let i = 1; i <= steps; i++) { await page.mouse.move(r.x + (150 + dx * i / steps) * k, y); if (!hold) await page.waitForTimeout(10); }
+    if (hold) await page.waitForTimeout(120);
+    await page.mouse.up();
+  }
+
+  test('pulling the tape sets the waist, the button names it and it lands in the field of the week', async ({ page }) => {
+    await tape(page);
+    await expect(page.locator('.g-tape')).toBeFocused(); // no field, so no keyboard covers the tape
+    await expect(page.locator('#band_cm')).toHaveValue('95,0');
+    await expect(page.locator('#wtSay')).toContainText('Letzte Woche: 95 cm');
+    await pull(page, 66); // 44 units are one centimetre; to the right the tape gets tighter
+    await expect(page.locator('#band_cm')).toHaveValue('93,5');
+    await page.getByRole('button', { name: '0,1 cm weniger' }).click();
+    await expect(page.locator('#wtSay')).toHaveText('1,6 cm weniger als letzte Woche');
+    await expect(page.locator('#wtSave')).toHaveText('93,4 cm eintragen');
+    expect(await week(page)).toEqual({}); // nothing is stored before the button
+    await page.click('#wtSave');
+    expect(await week(page)).toEqual({ waist: 93.4 });
+    await expect(page.locator('#wtSay p')).toHaveText('1,6 cm weniger als letzte Woche5,1 cm weniger als in Woche 1');
+    await expect(page.locator('#wtSay .mc-week')).toHaveAttribute('aria-label', 'In 4 von 5 Wochen gemessen');
+    await page.click('#wtSave');
+    await expect(page.locator('#waistTape')).toBeHidden();
+    await expect(page.locator('#w_waist')).toHaveValue('93,4');
+    await expect(page.locator('#weekForm .fold-hint')).toHaveText('1 von 5');
+    await expect(page.locator('[data-tape]')).toBeFocused();
+  });
+
+  test('typing works too, and a number off the tape or no number is refused', async ({ page }) => {
+    await tape(page, {});
+    await expect(page.locator('#band_cm')).toHaveValue(''); // no value of one's own yet, so none is suggested
+    await page.click('#wtSave');
+    await expect(page.locator('#wtWarn')).toHaveText('Bitte eine Zahl eingeben');
+    await page.keyboard.press('Escape');
+    await page.click('[data-tape]');
+    await expect(page.locator('#wtWarn')).toBeHidden();
+    await page.keyboard.type('934');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#wtWarn')).toHaveText('Das Maßband reicht von 40 bis 200 cm');
+    expect(await week(page)).toEqual({});
+    await page.fill('#band_cm', '93,4');
+    await expect(page.locator('#wtWarn')).toBeHidden();
+    await page.keyboard.press('Enter');
+    expect(await week(page)).toEqual({ waist: 93.4 });
+    await expect(page.locator('#wtSay p')).toHaveText('93,4 cm eingetragen');
+  });
+
+  test('tapping the number and typing replaces it, on the tape and on the scale', async ({ page }) => {
+    await tape(page);
+    await page.locator('#band_cm').click();
+    await page.keyboard.type('93,4');
+    await expect(page.locator('#wtSave')).toHaveText('93,4 cm eintragen');
+    await page.click('#wtSave');
+    expect(await week(page)).toEqual({ waist: 93.4 });
+    await page.click('#wtSave');
+    await open(page, 'w');
+    await page.locator('#mc_w').click();
+    await page.keyboard.type('79,4');
+    await page.click('#mcNext');
+    expect(await day(page)).toMatchObject({ w: 79.4 });
+  });
+
+  test('closing without the button changes nothing, and a stored value is where the tape rests', async ({ page }) => {
+    const weeks = { ...past, 5: { waist: 94.2, note: 'Synthetic note' } };
+    await tape(page, weeks);
+    await expect(page.locator('#band_cm')).toHaveValue('94,2');
+    await expect(page.locator('#wtSay')).toContainText('Eingetragen: 94,2 cm');
+    await page.locator('.g-tape').click(); // a tap alone does not round the value
+    await expect(page.locator('#band_cm')).toHaveValue('94,2');
+    await pull(page, -44);
+    await page.click('#wtClose');
+    expect(await week(page)).toEqual(weeks[5]);
+    await expect(page.locator('#w_waist')).toHaveValue('94,2');
+  });
+
+  test('a number being typed into the field is where the tape starts', async ({ page }) => {
+    await tape(page);
+    await page.click('#wtClose');
+    await page.locator('#w_waist').focus();
+    await page.keyboard.type('92,5');
+    await page.evaluate(() => document.querySelector('[data-tape]').click()); // as on an iPhone, where the field keeps the focus
+    await expect(page.locator('#band_cm')).toHaveValue('92,5');
+    expect(await week(page)).toEqual({ waist: 92.5 });
+  });
+
+  test('a tape still sliding stores exactly the waist the button names', async ({ page }) => {
+    await tape(page, past, 'no-preference');
+    await pull(page, 60, { hold: false, steps: 5 });
+    const atRelease = await page.locator('#band_cm').inputValue();
+    await expect.poll(() => page.locator('#band_cm').inputValue()).not.toBe(atRelease); // it slides on
+    const [named, saved] = await page.evaluate(() => {
+      const text = document.querySelector('#wtSave').textContent;
+      document.querySelector('#wtSave').click();
+      return [text, S.weeks[5].waist];
+    });
+    expect(named).toBe(`${String(saved).replace('.', ',')} cm eintragen`);
+  });
+
+  test('a failed save is never reported as saved', async ({ page }) => {
+    await tape(page);
+    await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
+    await page.click('#wtSave');
+    await expect(page.locator('#wtWarn')).toContainText('Speichern fehlgeschlagen');
+    await expect(page.locator('#wtSave')).toHaveText('95 cm eintragen');
+  });
+
+  test('the dialog fits on a small phone', async ({ page }) => {
+    for (const size of [{ width: 390, height: 664 }, { width: 360, height: 600 }]) {
+      await page.setViewportSize(size);
+      await tape(page);
+      const fits = () => page.evaluate(() => { const d = document.querySelector('#waistTape'); return document.querySelector('#wtSave').getBoundingClientRect().bottom <= innerHeight && d.scrollWidth <= d.clientWidth; });
+      expect(await fits()).toBe(true);
+      await page.click('#wtSave');
+      expect(await fits()).toBe(true);
+      expect((await page.locator('.g-pocket').first().boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await page.keyboard.press('Escape');
+    }
+  });
+});
