@@ -66,6 +66,7 @@ In the [Dropbox App Console](https://www.dropbox.com/developers/apps) that app n
 - `leiste.js` – fills the bar at the bottom, the same on every page
 - `glas.js` – the parts of the glass look that CSS cannot do: lens of the tabs, light on the rim, bent edges in Chromium
 - `orb.js` – draws the ribbed orb that shows progress on Heute, in the week plan, in Gym and in Mahlzeit
+- `geraete.js`, `geraete.css` – the scale and the blood pressure monitor for entering values in the Morgen-Check
 - `sync.js`, `sync-merge.js` – the optional Dropbox sync: sign-in and transfer, and combining two copies of the data
 - `fonts/` – Inter, served locally (SIL Open Font License, `fonts/OFL.txt`)
 - `index.html` – the protocol (HTML, CSS, vanilla JS)
