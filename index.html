@@ -1378,8 +1378,8 @@ function morningCheckMonitor(step,d){
  mcPrior=sys==null?null:{sys,dia,p:step.pulse?p:null,when:second?'':mcWhen(date)};
  const row=(f,label,name,unit,value,from,min,max)=>({f,label,name,unit,value:d[f]??value??null,from,min,max});
  mcDevice=Geraete.druck($('#mcInputs'),{title:`${step.reading}. Messung`,change:morningCheckChanged,rows:[
-  row(step.fields[0],'SYS','Systolisch','mmHg',sys,120,70,220),row(step.fields[1],'DIA','Diastolisch','mmHg',dia,80,40,130),
-  ...(step.pulse?[row('p','PULS','Puls','Schlägen pro Minute',p,70,30,200)]:[])]});
+  row(step.fields[0],'SYS','Systolisch','mmHg',sys,120,50,299),row(step.fields[1],'DIA','Diastolisch','mmHg',dia,80,30,200),
+  ...(step.pulse?[row('p','PULS','Puls','Schlägen pro Minute',p,70,20,250)]:[])]});
 }
 function morningCheckChanged(){
  if(!mcDevice)return;

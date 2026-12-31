@@ -96,7 +96,7 @@ function waage(host,o){
  function frame(now){
   raf=0;if(!el.isConnected)return;
   const dt=Math.min(.04,Math.max(0,(now-then)/1000));then=now;
-  if(mode==='coast'){pos=target+(pos-target)*Math.exp(-FRICTION*dt);if(Math.abs(target-pos)<.012)rest();if(document.activeElement!==input)write(round(pos))}
+  if(mode==='coast'){pos=target+(pos-target)*Math.exp(-FRICTION*dt);if(Math.abs(target-pos)<.012)rest();if(document.activeElement!==input){write(round(pos));o.change()}} // der Knopf nennt immer den Wert auf der Scheibe
   else if(mode==='spring'){for(let n=0;n<4;n++){const h=dt/4;vel+=(stiff*stiff*(target-pos)-2*damp*stiff*vel)*h;pos+=vel*h}
    if(Math.abs(target-pos)<.002&&Math.abs(vel)<.02)rest()}
   paint();if(mode==='spring'||mode==='coast')run();
@@ -106,7 +106,8 @@ function waage(host,o){
  function nudge(d){const v=snap(value()+d);touch();spring(v,26,.55);write(v);o.change()}
 
  const angle=e=>{const r=el.getBoundingClientRect(),k=r.width/360;return Math.atan2((e.clientX-r.left)/k-X,Math.max(Y-(e.clientY-r.top)/k,22))*180/Math.PI};
- dial.addEventListener('pointerdown',e=>{if(e.button||grab)return;input.blur();dial.setPointerCapture(e.pointerId);touch();mode='drag';vel=0;grab={id:e.pointerId,a:angle(e),trail:[[e.timeStamp,pos]]};write(round(pos));paint();o.change()});
+ // Wer während des Einschwingens zugreift, beginnt beim letzten Wert, nicht auf halbem Weg dorthin.
+ dial.addEventListener('pointerdown',e=>{if(e.button||grab)return;input.blur();dial.setPointerCapture(e.pointerId);touch();if(mode==='spring')pos=target;mode='drag';vel=0;grab={id:e.pointerId,a:angle(e),trail:[[e.timeStamp,pos]]};write(round(pos));paint();o.change()});
  dial.addEventListener('pointermove',e=>{if(!grab||e.pointerId!==grab.id)return;const a=angle(e);pos=clamp(pos-(a-grab.a)/DEG);grab.a=a;note(grab.trail,e.timeStamp,pos);target=round(pos);write(target);paint();o.change()});
  const drop=e=>{if(!grab||e.pointerId!==grab.id)return;const v=speed(grab.trail,e.timeStamp,pos),far=Math.abs(v)>=.6;grab=null;
   target=snap(pos+(far&&!calm.matches?v/FRICTION:0));if(far&&!calm.matches){mode='coast';run()}else{write(target);spring(target,22,.7)}o.change()};
@@ -122,7 +123,8 @@ function waage(host,o){
  input.addEventListener('focus',()=>{if(mode!=='rest')settle();if(!typed)input.select();typed=false});
  // Getipptes bleibt, wie es ist; die Scheibe folgt nur.
  input.addEventListener('input',()=>{touch();const v=Number(input.value.trim().replace(',','.'));if(input.value.trim()&&v>=MIN&&v<=MAX)spring(v,12,.7);o.change()});
- function settle(){if(grab)grab=null;if(mode==='coast'||mode==='drag'){if(mode==='drag')target=snap(pos);write(target)}if(mode!=='rest')rest()}
+ // Wer während des Drehens speichert, bekommt den Wert, der gerade dasteht.
+ function settle(){if(grab)grab=null;if(mode==='coast'||mode==='drag'){target=snap(pos);write(target)}if(mode!=='rest')rest()}
 
  if(o.known)write(home);
  if(!calm.matches&&o.known){pos=home-7;tick=Math.round(pos*10);spring(home,7,.38)} // schwingt ein, als wäre man gerade daraufgestiegen
@@ -187,13 +189,13 @@ function druck(host,o){
   area.addEventListener('click',()=>{if(!slid&&open)inputs[i].focus()});
  });
  keys.forEach((k,n)=>{const i=n>>1,d=+k.dataset.d;hold(k,()=>{cancelAnimationFrame(rolls[i]);inputs.forEach(x=>x.blur());touch();set(i,val[i]==null?rows[i].from:Math.round(val[i])+d)})});
- // Tippen: Sobald eine Zahl vollständig ist, ist die nächste an der Reihe.
+ // Tippen: Sobald eine Zahl vollständig ist, ist die nächste an der Reihe. Ab 30 folgt keine dritte Ziffer, Geräte messen bis 299.
  inputs.forEach((input,i)=>{
   input.addEventListener('focus',()=>{cancelAnimationFrame(rolls[i]);touch();input.value='';groups[i].classList.add('typing');paint();o.change()});
   input.addEventListener('blur',()=>{groups[i].classList.remove('typing');write(i);paint();o.change()});
   input.addEventListener('input',()=>{
    input.value=input.value.replace(/\D/g,'');if(input.value){val[i]=+input.value;own[i]=true}
-   if(input.value.length===3||+input.value>=26){click(true);if(inputs[i+1])inputs[i+1].focus();else input.blur()}
+   if(input.value.length===3||+input.value>=30){click(true);if(inputs[i+1])inputs[i+1].focus();else input.blur()}
    paint();o.change()});
   input.addEventListener('keydown',e=>{const d={ArrowUp:1,ArrowDown:-1}[e.key];if(d){e.preventDefault();set(i,Math.round(from(i))+d)}else if(e.key==='Enter'){e.preventDefault();input.form.requestSubmit()}});
  });

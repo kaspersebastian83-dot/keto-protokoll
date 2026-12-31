@@ -198,3 +198,43 @@ test('on a small phone the device and its button fit without scrolling', async (
     await page.keyboard.press('Escape');
   }
 });
+
+test('a dial still spinning stores exactly the weight the button names', async ({ page }) => {
+  await gotoApp(page); // with motion
+  await seed(page, state(['w']));
+  await page.locator('#morningCheckOpen, #nextAct button').first().click();
+  const r = await page.locator('.geraet').boundingBox(), k = r.width / 360;
+  const flick = async () => {
+    await page.mouse.move(r.x + 160 * k, r.y + 90 * k);
+    await page.mouse.down();
+    for (let i = 1; i <= 5; i++) { await page.mouse.move(r.x + (160 + i * 6) * k, r.y + 90 * k); await page.waitForTimeout(10); }
+    await page.mouse.up();
+  };
+  await flick();
+  const atRelease = await page.locator('#mc_w').inputValue();
+  await expect.poll(() => page.locator('#mc_w').inputValue()).not.toBe(atRelease); // it spins on
+  // Tapped in the middle of the spin: button text and stored value are read in one go.
+  const [named, saved] = await page.evaluate(() => {
+    const text = document.querySelector('#mcNext').textContent;
+    document.querySelector('#mcNext').click();
+    return [text, S.days[today()].w];
+  });
+  expect(named).toBe(`${String(saved).replace('.', ',')} kg eintragen`);
+  // Left alone, the button follows until the dial rests.
+  await flick();
+  await page.waitForTimeout(2500);
+  expect(await page.locator('#mcNext').textContent()).toBe(`${(await page.locator('#mc_w').inputValue()).replace(/,0$/, '')} kg eintragen`);
+});
+
+test('a very high pressure can be typed in full and moved on from there', async ({ page }) => {
+  await open(page, 'bp');
+  await page.locator('.g-swipe').first().click();
+  await page.keyboard.type('260110');
+  await expect(page.locator('#mcNext')).toHaveText('260/110 eintragen');
+  await page.getByRole('button', { name: 'Systolisch 1 mehr' }).click();
+  await expect(page.locator('#mcNext')).toHaveText('261/110 eintragen');
+  await page.click('#mcNext');
+  await expect(page.locator('#mcWarn')).toContainText('Ungewöhnlicher Wert');
+  await page.click('#mcNext');
+  expect(await day(page)).toMatchObject({ sys1: 261, dia1: 110 });
+});
