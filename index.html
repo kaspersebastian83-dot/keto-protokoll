@@ -49,6 +49,7 @@ body:not(.strip-open) .strip,body:not(.strip-open) .daynav.quiet{display:none}
 .warnpanel{border:1.5px solid var(--warn)}
 .notepanel p{margin:0;font-size:.95rem}
 .notepanel .btn:not(.primary){border-color:transparent;background:none;box-shadow:none;padding:8px 10px;color:var(--muted)}
+.notepanel .btn.second{background:var(--clear);box-shadow:var(--rim);padding:8px 16px;color:var(--text);font-weight:600}
 .warnpanel p{color:var(--warn);font-weight:600;margin:0 0 10px}
 .warnpanel ul{margin:0 0 10px;padding-left:20px;color:var(--text);font-weight:400}
 .warnpanel li{margin:2px 0}
@@ -84,8 +85,14 @@ textarea{min-height:64px;resize:vertical}
 .today-measurement{border-bottom:1px solid var(--sep)}
 .today-measurement:last-child{border-bottom:0}
 .today-measurement .row{border-bottom:0}
-.today-complete>summary,.today-extra>summary{min-height:44px;padding:10px 2px;cursor:pointer;overflow-wrap:anywhere}
-.today-complete>summary{color:var(--text)}
+.today-complete>summary,.today-extra>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 0;list-style:none;cursor:pointer;overflow-wrap:anywhere}
+.today-complete>summary::-webkit-details-marker,.today-extra>summary::-webkit-details-marker{display:none}
+.today-complete>summary::after,.today-extra>summary::after{content:"";width:8px;height:8px;margin:-4px 4px 0 auto;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;flex:none}
+.today-complete[open]>summary::after,.today-extra[open]>summary::after{margin-top:4px;transform:rotate(225deg)}
+.today-complete>summary{color:var(--text);flex-wrap:wrap}
+.today-complete .today-summary-main{flex:1;min-width:0}
+.today-complete .today-action{margin-left:auto}
+.today-complete .today-warning{order:1;flex:1 0 100%;margin-top:0}
 .today-summary-main{display:inline-flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;max-width:100%;vertical-align:top}
 .today-value{font-weight:600}
 .today-action{color:var(--muted);font-size:.85rem}
@@ -174,6 +181,7 @@ textarea{min-height:64px;resize:vertical}
 .btn.primary{background:var(--ink);color:var(--paper);border-color:transparent;font-weight:600;box-shadow:var(--gloss)}
 .btn.danger{color:var(--warn);border-color:var(--warn)}
 .btn:disabled{opacity:.45;box-shadow:none;transform:none;cursor:default}
+.btn,.row input:not([type=checkbox]),.row select,#pw{min-height:44px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .datebar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .datebar input{flex:1}
@@ -185,6 +193,9 @@ th{font-weight:500;color:var(--muted)}
 td.num,th.num{text-align:right}
 .labtbl input{padding:5px 6px}
 .labtbl td{padding:4px}
+.labvals td{position:relative}
+.labvals input.oor{padding-right:24px}
+.labvals sup.oor{position:absolute;right:12px;bottom:12px;font-size:1.1rem;line-height:1}
 .up{color:var(--s2)}.down{color:var(--keto)}
 .oor{color:var(--warn)}
 .chart{margin:0 0 18px}
@@ -196,6 +207,9 @@ td.num,th.num{text-align:right}
 .fixed-charts .chart-delta{margin-left:auto;font-size:.85rem;font-weight:650;color:var(--ink);background:var(--pill);padding:2px 10px;border-radius:999px;white-space:nowrap}
 .fixed-charts .chart-meta{flex:1 0 100%;color:var(--muted);font-size:.78rem;font-weight:400;overflow-wrap:anywhere}
 .fixed-charts .chart-viewport{max-width:100%}
+.fixed-charts .chart text{font-size:12px}
+.chart-fold .chart-meta{flex:1 1 0}
+.chart-fold figcaption .sub{font-size:.78rem}
 .fixed-charts .gl{stroke:var(--sep)}
 .fixed-charts .s1,.fixed-charts .s2,.fixed-charts .s3{stroke-width:2.4;stroke-linecap:round}
 .fixed-charts circle{r:1.8px}
@@ -284,7 +298,8 @@ path.avg{stroke-width:2.6}
  #v-day .row:not(.wide),#v-week .row:not(.wide){grid-template-columns:minmax(0,1fr) 150px;gap:10px}
  #v-day .row:not(.wide):has(>.scale,>.seg,>.carb-entry,>.feel-wrap){grid-template-columns:minmax(0,1fr);gap:5px}
  #v-day .row .inp,#v-week .row .inp{width:100%;min-width:0}
- #v-day .row .unit,#v-week .row .unit{min-width:0;flex:none}
+ #v-day .row .unit,#v-week .row .unit{min-width:3.4em;flex:none}
+ #v-day .carb-entry .unit{min-width:0}
  #v-day .scale button,#v-day .seg button{min-width:0}
  #v-day .bp-line{gap:5px;width:100%;min-width:0}
  #v-day .bp-line b{flex:1 1 100%;min-width:0}
@@ -302,7 +317,7 @@ html{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));scroll-p
 .tt-tile{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding:6px 0;border:0;background:none;font:inherit;color:var(--text);text-align:left;cursor:pointer}
 .tt-label{max-width:100%;font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tt-value{font-size:1.15rem;font-weight:650;line-height:1.25;white-space:nowrap}
-.tt-value small{font-size:.68rem;font-weight:400;color:var(--muted)}
+.tt-value small{font-size:.75rem;font-weight:400;color:var(--muted)}
 .event-row .chips{margin-top:8px}
 .inp select{min-width:0;width:100%}
 #setGoal input,#setGoal select,#setGoal .btn{min-height:44px}
@@ -333,7 +348,7 @@ html{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));scroll-p
 .feel-ticks span{width:0;display:flex;justify-content:center}
 .feel-clear{flex:none;width:44px;height:44px;margin-bottom:20px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:1.3rem;cursor:pointer}
 .feel-clear.off{visibility:hidden} /* keeps its space: the bar must not change width mid-drag */
-.tt-sub{font-size:.7rem;color:var(--muted);white-space:nowrap}
+.tt-sub{font-size:.75rem;letter-spacing:-.01em;color:var(--muted);white-space:nowrap}
 .tt-spark{width:100%;height:30px;margin:3px 0;overflow:visible}
 .tt-spark polyline{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .tt-spark circle{fill:var(--ink)}
@@ -402,7 +417,25 @@ a.step-row:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-
 details.fold>summary .fold-hint+*{margin-left:0}
 details.fold>summary:has(.fold-hint)::after{margin-left:0}
 #v-set .panel{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 12px)}
+.extend{grid-column:1/-1;display:flex;gap:8px}
+.extend .btn{flex:1}
 @media (max-width:600px){
+ .labtbl input,.labtbl select{font-size:16px;padding:8px 12px}
+ .labvals,.labvals tbody{display:block}
+ .labvals thead{display:none}
+ .labvals tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px 0;border-bottom:1px solid var(--sep)}
+ .labvals td{display:block;width:auto!important;min-width:0;padding:0;border:0}
+ .labvals input,.labvals .btn{min-height:44px}
+ .labvals td[data-label]::before{content:attr(data-label);display:block;margin-bottom:3px;color:var(--muted);font-size:.78rem;text-align:left}
+ .labvals td:nth-child(1){grid-column:1/3}
+ .labvals td:nth-child(1) input{font-weight:600}
+ .labvals td:nth-child(7){grid-column:3;grid-row:1;justify-self:end}
+ .labvals td:nth-child(7) .btn{width:44px}
+ .labvals td:nth-child(2){order:1;grid-column:1/2}
+ .labvals td:nth-child(3){order:1;grid-column:2/4}
+ .labvals td:nth-child(n+4):nth-child(-n+6){order:2}
+ .labvals td.num{text-align:left;font-variant-numeric:tabular-nums}
+ .labvals td.num>span{display:flex;align-items:center;min-height:44px}
  .medtbl,.medtbl tbody{display:block}
  .medtbl thead{display:none}
  .medtbl tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--sep)}
@@ -584,7 +617,7 @@ const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
 const GYM_KEY='gymlog.v1',MAHLZEIT_KEY='mahlzeit.v1'; // owned by gym/ and mahlzeit/
 const CORRUPT_PREFIX='ketoProtokoll_corrupt_';
-const VERSION='1.25.1'; // keep in sync with package.json, package-lock.json, and sw.js
+const VERSION='1.26.0'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
@@ -1523,7 +1556,7 @@ function downloadCorrupt(key){
 }
 function backupWarnHTML(){
  const lb=daysSinceBackup();
- return `<div class="panel notepanel" id="backupWarn"><p>${lb===null?'Noch kein Backup gemacht':`Letztes Backup vor ${lb} Tagen`} — die Daten liegen nur in diesem Browser.</p><div class="btns"><button type="button" class="btn primary" id="backupWarnExp">Jetzt sichern</button><button type="button" class="btn" id="backupWarnDismiss">Morgen erinnern</button></div></div>`;
+ return `<div class="panel notepanel" id="backupWarn"><p>${lb===null?'Noch kein Backup gemacht':`Letztes Backup vor ${lb} Tagen`} — die Daten liegen nur in diesem Browser.</p><div class="btns"><button type="button" class="btn second" id="backupWarnExp">Jetzt sichern</button><button type="button" class="btn" id="backupWarnDismiss">Morgen erinnern</button></div></div>`;
 }
 function alertPanelHTML(hits,date){
  const action=alertsOnDate(date).action;
@@ -2285,8 +2318,8 @@ function renderLab(){
  <div class="row"><label for="lb_base"><b>Ausgangswert vom</b></label><input id="lb_base" type="date" data-ld="base" value="${S.labDates.base||''}"></div>
  <div class="row"><label for="lb_end"><b>Abschlusswert vom</b></label><input id="lb_end" type="date" data-ld="end" value="${S.labDates.end||''}"></div>
  <div class="btns"><button type="button" class="btn" id="labImportOpen">Laborbefund einfügen</button></div></div>
- <div class="panel scroll"><table class="labtbl"><thead><tr><th>Parameter</th><th>Einheit</th><th>Normbereich</th><th class="num">Ausgang</th><th class="num">Abschluss</th><th class="num">Δ</th><th></th></tr></thead><tbody>
- ${L.map((r,i)=>`<tr><td><input data-li="${i}" data-lk="name" value="${esc(r.name)}" aria-label="Parameter"></td><td style="width:90px"><input data-li="${i}" data-lk="unit" value="${esc(r.unit)}" aria-label="Einheit"></td><td style="width:90px"><input data-li="${i}" data-lk="range" value="${esc(r.range)}" aria-label="${esc(r.name)} Normbereich" placeholder="z.B. 70-99"></td><td style="width:90px">${oorCell('Ausgang','base',r,i)}</td><td style="width:90px">${oorCell('Abschluss','end',r,i)}</td><td class="num" style="width:60px">${delta(r.base,r.end,2)}</td><td style="width:36px"><button type="button" class="btn" data-ldel="${i}" aria-label="${esc(r.name)} entfernen" style="padding:4px 8px">✕</button></td></tr>`).join('')}
+ <div class="panel scroll"><table class="labtbl labvals"><thead><tr><th>Parameter</th><th>Einheit</th><th>Normbereich</th><th class="num">Ausgang</th><th class="num">Abschluss</th><th class="num">Δ</th><th></th></tr></thead><tbody>
+ ${L.map((r,i)=>`<tr><td><input data-li="${i}" data-lk="name" value="${esc(r.name)}" aria-label="Parameter"></td><td style="width:90px" data-label="Einheit"><input data-li="${i}" data-lk="unit" value="${esc(r.unit)}" aria-label="Einheit"></td><td style="width:90px" data-label="Normbereich"><input data-li="${i}" data-lk="range" value="${esc(r.range)}" aria-label="${esc(r.name)} Normbereich" placeholder="z.B. 70-99"></td><td style="width:90px" data-label="Ausgang">${oorCell('Ausgang','base',r,i)}</td><td style="width:90px" data-label="Abschluss">${oorCell('Abschluss','end',r,i)}</td><td class="num" style="width:60px" data-label="Änderung"><span>${delta(r.base,r.end,2)}</span></td><td style="width:36px"><button type="button" class="btn" data-ldel="${i}" aria-label="${esc(r.name)} entfernen" style="padding:4px 8px">✕</button></td></tr>`).join('')}
  </tbody></table>${anyOOR?'<p class="small" style="margin-top:6px">* außerhalb des angegebenen Labor-Referenzbereichs</p>':''}<div class="btns"><button type="button" class="btn" id="labAdd">Parameter hinzufügen</button></div></div>`;
 }
 $('#v-lab').addEventListener('change',e=>{
@@ -3147,7 +3180,7 @@ function renderSet(){
  $('#v-set').innerHTML=` <div id="setPeriod" class="panel"><details class="fold" ${foldAttr('setPeriod')}><summary><h2>Zeitraum</h2><span class="fold-hint">${N()} Tage</span></summary>
  <div class="row"><label for="s_name"><b>Name</b><small>erscheint auf Blatt und Bericht</small></label><input id="s_name" data-s="name" value="${esc(st.name)}"></div>
  <div class="row"><label for="s_start"><b>Start</b></label><input id="s_start" type="date" data-s="start" value="${st.start}"></div>
- <div class="row"><label for="s_days"><b>Dauer</b><small>in Tagen</small></label><div class="inp" style="flex-wrap:wrap"><input id="s_days" data-s="days" inputmode="numeric" value="${st.days}" style="flex:1 1 60px"><span class="unit">Tage</span><button type="button" class="btn" data-extend="28" style="padding:5px 8px;font-size:.78rem;white-space:nowrap">+4 Wochen</button><button type="button" class="btn" data-extend="84" style="padding:5px 8px;font-size:.78rem;white-space:nowrap">+12 Wochen</button></div></div>
+ <div class="row"><label for="s_days"><b>Dauer</b><small>in Tagen</small></label><div class="inp"><input id="s_days" data-s="days" inputmode="numeric" value="${st.days}"><span class="unit">Tage</span></div><div class="extend"><button type="button" class="btn" data-extend="28">+4 Wochen</button><button type="button" class="btn" data-extend="84">+12 Wochen</button></div></div>
  <div class="row"><label for="s_carb"><b>Kohlenhydrat-Limit</b><small>wie mit dem Arzt abgesprochen</small></label><div class="inp"><input id="s_carb" data-s="carbGoal" inputmode="numeric" value="${st.carbGoal}"><span class="unit">g/Tag</span></div></div>
  <div class="row"><label for="s_carb_date"><b>Limit gilt ab</b></label><input id="s_carb_date" type="date" value="${today()}" min="${st.start}" max="${today()}"></div></details></div>
  <div id="setBackup" class="panel"><details class="fold" ${foldAttr('setBackup')}><summary><h2>Backup</h2><span class="fold-hint">${st.lastBackup?fd(st.lastBackup,{day:'numeric',month:'short'}):'noch keins'}</span></summary><p class="sub">${window.KetoSync?.status().connected?'Eine Datei zum Aufheben oder Weitergeben.':'Die Daten liegen nur in diesem Browser. Sichere sie regelmäßig, und übertrage sie so auch zwischen Handy und Rechner.'} Das Backup enthält auch Essen, Training und Mahlzeit.${st.lastBackup?` Letztes Backup: ${fd(st.lastBackup,{day:'numeric',month:'long'})}.`:''}</p>

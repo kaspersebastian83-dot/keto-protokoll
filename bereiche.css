@@ -49,6 +49,10 @@ body{background-image:radial-gradient(80% 29% at 4% 30%,var(--wash-a),transparen
 .glass::after{padding:1.5px;background:linear-gradient(var(--lg-angle,125deg),var(--lg-hi),var(--lg-lo) 32%,var(--lg-lo) 66%,var(--lg-hi));
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 
+/* Umbruch: Überschriften gleichmäßig verteilt, kein einzelnes Wort in der letzten Zeile eines Absatzes. */
+h1,h2,h3,summary b,.hero b,.pr span{text-wrap-style:balance}
+p,small,li{text-wrap-style:pretty}
+
 /* Kopf jeder Seite: Titel, Kugel und was als Nächstes ansteht */
 .top{box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 8px) 20px 0}
 .top h1{margin:6px 0 10px;color:var(--text);font:650 1.9rem/1.15 var(--font);letter-spacing:-.025em}
