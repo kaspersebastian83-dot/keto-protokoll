@@ -51,6 +51,8 @@ details.card[open]>summary::after{transform:rotate(225deg)}
 button{font:inherit;cursor:pointer}
 button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .big{width:100%;min-height:52px;padding:13px 16px;border-radius:999px;border:0;background:var(--ink);box-shadow:var(--gloss);color:var(--field);font-weight:600;font-size:17px;margin:0 0 8px}
+.big,.chk{transition:background .15s,border-color .15s,transform .1s}
+.big:active,.chk:active{transform:scale(.97)}
 .alt{background:var(--clear);box-shadow:var(--rim);color:var(--text)}
 .ghost{background:none;border:0;color:var(--muted);min-height:44px;padding:8px 0;font-size:14px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 .danger{color:var(--warn)}
@@ -64,7 +66,7 @@ select{width:100%;min-height:48px;padding:11px 14px;border-radius:16px;border:1p
 .chart{width:100%;height:auto;display:block}
 .chart path{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .chart circle{fill:var(--ink)}
-.chart text{fill:var(--muted);font-size:9px}
+.chart text{fill:var(--muted);font-size:10.5px}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .hist-line{font-size:14.5px;margin:3px 0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(170px + env(safe-area-inset-bottom));background:var(--text);color:var(--field);padding:11px 18px;border-radius:999px;font-weight:500;font-size:14.5px;z-index:9;box-shadow:var(--float)}
@@ -88,7 +90,7 @@ select{width:100%;min-height:48px;padding:11px 14px;border-radius:16px;border:1p
 <script src="../sync-merge.js"></script>
 <script src="../sync.js"></script>
 <script>
-const APP_VERSION='1.6.4'; // bump on every change
+const APP_VERSION='1.6.5'; // bump on every change
 const KEY='gymlog.v1';
 const PLAN={
  A:{name:'Einheit A',ex:[
@@ -310,8 +312,8 @@ function chartFor(id){
   return s+'</svg><div class="muted small">'+(ex.t==='sec'?'Längste Zeit (s)':'Höchstes Gewicht (kg)')+' je Einheit</div>';
 }
 function viewHistory(){
-  let html='<div class="card"><b>Verlauf je Übung</b><div style="height:8px"></div><select id="exsel">'+ALL.map(e=>'<option value="'+e.id+'"'+(e.id===histEx?' selected':'')+'>'+h(e.n)+'</option>').join('')+'</select>'+chartFor(histEx)+'</div>';
-  if(!db.sessions.length)return html+'<div class="card muted">Noch keine Einheit gespeichert.</div>';
+  if(!db.sessions.length)return '<div class="card"><b>Noch kein Verlauf</b><p class="muted" style="margin:6px 0 16px">Hier stehen deine Einheiten, und ab der zweiten eine Kurve je Übung.</p><button class="big alt" data-act="tab" data-t="today">Zur ersten Einheit</button></div>';
+  let html='<div class="card"><b>Verlauf je Übung</b><div style="height:8px"></div><select id="exsel" aria-label="Übung">'+ALL.map(e=>'<option value="'+e.id+'"'+(e.id===histEx?' selected':'')+'>'+h(e.n)+'</option>').join('')+'</select>'+chartFor(histEx)+'</div>';
   db.sessions.slice().reverse().forEach(s=>{
     if(!PLAN[s.type])return;
     html+='<details class="card"><summary><b>'+fmtDate(s.date)+', '+PLAN[s.type].name+'</b><span class="muted small">'+s.mins+' min</span></summary>';

@@ -47,7 +47,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 
 /* ── segmented control ─────────────────── */
 .segwrap{padding:8px 20px 2px}
-.seg{display:flex;gap:20px;margin:0 -20px;padding:0 20px;position:relative;overflow-x:auto;scrollbar-width:none}
+.seg{display:flex;gap:20px;margin:0 -20px;padding:0 20px;position:relative;overflow-x:auto;scrollbar-width:none;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 44px),transparent);mask:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 44px),transparent)}
 .seg::-webkit-scrollbar{display:none}
 .seg button{flex:0 0 auto;min-height:44px;padding:8px 0;font-size:15px;font-weight:450;text-align:center;
   color:var(--label2);white-space:nowrap;transition:color .2s,background-color .2s}
@@ -56,7 +57,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 /* ── inset grouped list ────────────────── */
 .grouphead{padding:18px 20px 7px;font-size:15px;font-weight:600;color:var(--label2)}
 .group{margin:0 20px}
-.menu-note{margin:12px 20px 0;font-size:11.5px;line-height:1.4;color:var(--label3)}
+.menu-note{margin:12px 20px 0;font-size:12.5px;line-height:1.4;color:var(--label3)}
 .cell{display:flex;align-items:center;gap:12px;padding:8px 0;min-height:58px;position:relative;width:100%;background:none}
 .cell+.cell::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:var(--sep)}
 .cell .ico{display:grid;place-items:center;font-size:22px;flex:0 0 28px}
@@ -87,7 +88,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 .menusummary{background:var(--sys-elev);border-radius:var(--r-card);margin:18px 16px 0;padding:14px}
 .menusummary b,.menusummary span{display:block}.menusummary b{font-size:16px;font-weight:600}.menusummary span{font-size:14px;line-height:1.45;color:var(--label2)}
 .menusummary .menutotal{margin-top:8px;color:var(--label);font-weight:600;font-variant-numeric:tabular-nums}
-.menuprice{margin:12px 20px 0;font-size:11.5px;line-height:1.4;color:var(--label3)}
+.menuprice{margin:12px 20px 0;font-size:12.5px;line-height:1.4;color:var(--label3)}
 
 /* ── bottom toolbar ────────────────────── */
 .toolbar{position:fixed;left:20px;right:20px;bottom:calc(80px + var(--safe-b));z-index:28;max-width:508px;margin:0 auto;
@@ -111,8 +112,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* ── sheets ────────────────────────────── */
-.sheet{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;
-  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.sheet{position:fixed;inset:0;z-index:70;background:rgba(8,14,24,.42);display:none;align-items:flex-end;justify-content:center}
 .sheet.on{display:flex;animation:fade .25s ease}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .sheetbody{background:var(--sys-bg);width:100%;max-width:540px;border-radius:var(--r-sheet) var(--r-sheet) 0 0;

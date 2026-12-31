@@ -31,6 +31,8 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .btn{min-height:44px;border:0;background:var(--clear);box-shadow:var(--rim);border-radius:999px;font-weight:500;padding:8px 16px;color:var(--text);text-decoration:none;display:inline-flex;align-items:center}
+.btn,.link-btn,.check input{transition:transform .1s}
+.btn:active,.link-btn:active,.check input:active{transform:scale(.97)}
 .btn.primary{background:var(--ink);color:var(--paper);box-shadow:var(--gloss);font-weight:600}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .btns[hidden]{display:none}
