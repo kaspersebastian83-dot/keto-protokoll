@@ -20,7 +20,7 @@ test.describe('Heute as a path through the day', () => {
     await expect(page.locator('h1')).toHaveText('Heute');
     await expect(page.locator('#v-day .path [data-step]')).toHaveCount(4); // Messungen, Mahlzeiten, Training, Über den Tag
     await expect(title).toHaveText('Morgen-Check');
-    await expect(page.locator('#nextText p')).toHaveText('5 Messungen stehen an.');
+    await expect(page.locator('#nextText p')).toHaveText('Dein Gewicht reicht, damit der Tag zählt.');
     await expect(act).toHaveText('Morgen-Check starten');
     await expect(mark('due')).toHaveAttribute('data-state', 'next');
     await expect(mark('plan')).toHaveAttribute('data-state', '');

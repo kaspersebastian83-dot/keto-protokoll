@@ -17,6 +17,7 @@ It is a tracking and documentation tool, not a diagnostic system.
 
 - privacy first
 - health data stays local, unless the user connects their own Dropbox
+- a day counts with a single entry; missed days are shown as a gap, never as a failure
 - offline capable
 - low-friction daily use
 - mobile friendly
@@ -440,6 +441,10 @@ The 1–5 buttons for Energie and Hunger are replaced by a draggable bar (`role=
   - Layout: on a low screen (phone held sideways) the device stands left and the buttons right. Answers on Heute get the width of their words above 450 px. Medicines are blocks at every width, lab values up to 680 px. The tabs at the top use the dense glass (`--lg-strong`). The comparison chart has a narrow form for the phone. Chart axes have round marks (`axisMarks`).
   - Keyboard and screen reader: in Mahlzeit the page is `inert` while a sheet, the question, the lab or the result lies over it, and the focus returns to the button that opened the sheet. The rest card in Training is a button. "Haken entfernen" in Vorkochen asks first.
   - Wording: Energie, Hunger and Stress show "(Skala 1–5)" or "(Skala 0–100)" instead of the range as a unit. "Commitment" is now "Vorsatz" in the interface; stored keys are unchanged.
+- 1.29.0: nudges, wanted by the user because the app looked good but they did not get themselves to use it; tests in `tests/erinnerung.spec.js` and `tests/erinnerung-sender.spec.js`.
+  - Easier start: one entry makes a day count. Heute asks an empty day for the weight only, shows the last seven days as dots and welcomes the user back after two missed days. There is no streak on purpose, so a gap breaks nothing. The plan and its counts are unchanged, because measurements may be agreed with the doctor.
+  - Reminder: GitHub Pages cannot send push messages, so a Cloudflare Worker in the user's own account does (`erinnerung-sender/`). It makes its own keys on the first visit. The push is empty; `sw.js` chooses the words from a small note in the cache `keto-erinnerung`, and they name no value because they show on the lock screen. An iPhone demands a notification for every push, so the sender has to know whether the day is empty.
+  - A tap on the reminder opens the scale (`#morgen-check`), in the evening the short diary (`#abend`).
 - Line breaks use `text-wrap-style`, not `text-wrap`: the shorthand cancels `white-space:nowrap`.
 - Keep it that way: a new view becomes a tab of its part, not a new entry in the bar; a new daily task becomes a step of the path with a count.
 

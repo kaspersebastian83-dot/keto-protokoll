@@ -109,7 +109,7 @@ function load(){
 function update(change){
  const state=load();change(state);
  try{localStorage.setItem(KEY,JSON.stringify(normalize(state)))}catch(e){return false}
- root.KetoSync?.changed('essen');return true;
+ root.KetoSync?.changed('essen');root.KetoReminder?.changed();return true;
 }
 
 /* ---------- plan ---------- */
