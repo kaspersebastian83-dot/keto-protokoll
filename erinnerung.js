@@ -71,7 +71,8 @@ async function subscribe(to){
  }catch(e){throw new ReminderError('push')}
 }
 const keptToday=()=>kept(today())?today():null;
-const register=(s,endpoint,day)=>ask(s,'/on',{endpoint,zone:Intl.DateTimeFormat().resolvedOptions().timeZone,morning:s.morning,evening:s.evening,kept:day});
+const zoneNow=()=>Intl.DateTimeFormat().resolvedOptions().timeZone;
+const register=(s,endpoint,day)=>ask(s,'/on',{endpoint,zone:s.zone,morning:s.morning,evening:s.evening,kept:day});
 
 /* ---------- on, off, times ---------- */
 const supported=()=>'serviceWorker' in navigator&&'PushManager' in root&&'Notification' in root;
@@ -81,7 +82,7 @@ async function guarded(work){
 }
 // Call it straight from a tap: the phone only asks for permission then.
 const turnOn=(address,times)=>guarded(async()=>{
- const to=parseAddress(address),s={...to,morning:validTime(times.morning),evening:validTime(times.evening)};
+ const to=parseAddress(address),s={...to,zone:zoneNow(),morning:validTime(times.morning),evening:validTime(times.evening)};
  if(!to)throw new ReminderError('address');
  if(!s.morning&&!s.evening)throw new ReminderError('times');
  if(await Notification.requestPermission()!=='granted')throw new ReminderError('denied');
@@ -93,10 +94,10 @@ const turnOn=(address,times)=>guarded(async()=>{
 });
 const setTimes=times=>guarded(async()=>{
  const s=getState();if(!s.endpoint)return {ok:false,text:''};
- const next={...s,morning:validTime(times.morning),evening:validTime(times.evening)},day=keptToday();
+ const next={...s,zone:zoneNow(),morning:validTime(times.morning),evening:validTime(times.evening)},day=keptToday();
  if(!next.morning&&!next.evening)throw new ReminderError('times');
  await register(next,s.endpoint,day);
- if(!patch({morning:next.morning,evening:next.evening,told:{date:today(),day},problem:null}))throw new ReminderError('unsaved');
+ if(!patch({zone:next.zone,morning:next.morning,evening:next.evening,told:{date:today(),day},problem:null}))throw new ReminderError('unsaved');
  await note();
  return {ok:true,text:'Uhrzeiten gespeichert'};
 });
@@ -125,8 +126,8 @@ async function note(){
 }
 // The phone or the sender may have dropped the subscription; then this device signs in again.
 async function renew(s){
- const endpoint=await subscribe(s),day=keptToday();
- await register(s,endpoint,day);patch({endpoint,told:{date:today(),day},problem:null});
+ const zone=zoneNow(),endpoint=await subscribe(s),day=keptToday();
+ await register({...s,zone},endpoint,day);patch({zone,endpoint,told:{date:today(),day},problem:null});
 }
 let running=false,again=false,timer=0,looked=false;
 async function check(){
@@ -138,7 +139,8 @@ async function check(){
   if(!supported())return;
   if(Notification.permission!=='granted')throw new ReminderError('denied');
   const sub=looked?null:await (await navigator.serviceWorker.ready).pushManager.getSubscription();
-  if(!looked&&sub?.endpoint!==s.endpoint)await renew(s);
+  // After a journey the sender must learn the new time zone, or it rings in the middle of the night.
+  if(!looked&&sub?.endpoint!==s.endpoint||s.zone!==zoneNow())await renew(s);
   else{
    const day=keptToday(),last=s.told?.date===today()?s.told.day:null; // a new day starts empty, here and at the sender
    if(day!==last){

@@ -216,6 +216,20 @@ test.describe('reminder', () => {
     await expect.poll(() => calls.map(c => [c.path, c.endpoint])).toEqual([['/key', undefined], ['/on', 'https://web.push.apple.com/synthetic-2']]);
   });
 
+  test('after a journey the sender learns the new time zone', async ({ page }) => {
+    const calls = await setup(page);
+    await turnOn(page);
+    await page.addInitScript(() => {
+      const own = Intl.DateTimeFormat.prototype.resolvedOptions;
+      Intl.DateTimeFormat.prototype.resolvedOptions = function () { return { ...own.call(this), timeZone: 'Asia/Tokyo' }; };
+    });
+    calls.length = 0;
+    await page.reload();
+    await expect.poll(() => calls.map(c => [c.path, c.zone])).toEqual([['/key', undefined], ['/on', 'Asia/Tokyo']]);
+    await page.evaluate(() => KetoReminder.check());
+    expect(calls.length).toBe(2);
+  });
+
   test('turning off tells the sender and removes everything here', async ({ page }) => {
     const calls = await setup(page);
     await turnOn(page);
