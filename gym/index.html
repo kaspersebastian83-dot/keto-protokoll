@@ -57,7 +57,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-o
 .ghost{background:none;border:0;color:var(--muted);min-height:44px;padding:8px 0;font-size:14px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 .danger{color:var(--warn)}
 .plates{margin:8px 0 2px}
-#restbar{--lg:var(--lg-mid);position:fixed;left:20px;right:20px;bottom:calc(86px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;border-radius:32px;padding:14px 18px;text-align:center;display:none;z-index:8}
+#restbar{--lg:var(--lg-mid);position:fixed;left:20px;right:20px;bottom:calc(86px + env(safe-area-inset-bottom));width:min(528px,calc(100% - 40px));margin:0 auto;border:0;border-radius:32px;padding:14px 18px;background:none;color:inherit;text-align:center;display:none;z-index:8}
 #restbar.on{display:block}
 #restbar>*{position:relative}
 #restbar .t{font-weight:700;font-size:34px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--orb-text)}
@@ -83,7 +83,7 @@ select{width:100%;min-height:48px;padding:11px 14px;border-radius:16px;border:1p
   <div id="view"></div>
 </div>
 <nav class="bar glass" data-here="training" data-root="../" aria-label="Bereiche"></nav>
-<div class="glass" id="restbar"></div>
+<button type="button" class="glass" id="restbar"><span class="t">0:00</span><span class="s">Pause. Tippen zum Überspringen.</span></button>
 <script src="../leiste.js"></script>
 <script src="../glas.js"></script>
 <script src="../orb.js"></script>
@@ -347,7 +347,7 @@ function tick(){
       rest=null;rb.classList.remove('on');
       try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();setTimeout(()=>{o.stop();c.close()},300)}catch(e){}
       try{navigator.vibrate&&navigator.vibrate(250)}catch(e){}
-    }else{rb.classList.add('on');rb.innerHTML='<span class="t">'+mss(Math.ceil(left/1000))+'</span><span class="s">Pause. Tippen zum Überspringen.</span>'}
+    }else{rb.classList.add('on');rb.querySelector('.t').firstChild.data=mss(Math.ceil(left/1000))} // keeps the node: Safari drops a tap if it is replaced meanwhile
   }else rb.classList.remove('on');
 }
 setInterval(tick,1000);
@@ -392,7 +392,7 @@ document.addEventListener('click',e=>{
   else if(a==='import')document.getElementById('file').click();
   else if(a==='reset'){if(confirm('ALLE Einheiten löschen? Das lässt sich nicht rückgängig machen.')){db={sessions:[],draft:null};rest=null;save();render()}}
 });
-document.addEventListener('click',e=>{if(e.target.closest('#restbar')){rest=null;tick()}});
+document.addEventListener('click',e=>{if(e.target.closest('#restbar')){rest=null;tick();if(!e.detail)document.querySelector('.set.next .chk')?.focus({preventScroll:true})}});
 // A weight typed into one set also goes into the later open sets that had the same weight or none.
 // Which sets follow is fixed when the field is entered, so half-typed numbers cannot catch another set.
 let followers=[];

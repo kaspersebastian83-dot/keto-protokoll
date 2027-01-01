@@ -87,7 +87,7 @@ test('the Morgen-Check hint is two sentences', async ({ page }) => {
   await fields.nth(0).fill('110');
   await fields.nth(1).fill('80');
   await page.locator('#mcNext').click();
-  await expect(page.locator('#mcWarn')).toHaveText('Messungen weichen stark ab — evtl. eine dritte Messung. Nochmal bestätigen übernimmt den Wert.');
+  await expect(page.locator('#mcWarn')).toHaveText('Messungen weichen stark ab — evtl. eine dritte Messung. Stimmt das so?');
 });
 
 test('one lab value is counted in the singular', async ({ page }) => {

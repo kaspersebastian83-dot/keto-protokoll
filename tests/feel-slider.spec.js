@@ -86,14 +86,14 @@ test.describe('Energy and hunger as a colour bar', () => {
     await seed(page, blankState({ settings: { ...blankState().settings, start: addDays(today(), -3) }, days }));
     await page.evaluate(() => { ui.trends = ['en']; saveUi(); renderDay(); });
     const tile = page.locator('#todayTrends .tt-tile').first();
-    await expect(tile.locator('.tt-value')).toHaveText('2 1–5');
+    await expect(tile.locator('.tt-value')).toHaveText('2 (Skala 1–5)');
     const en = page.locator('[data-feel="en"]');
     await en.focus();
     await page.keyboard.press('End');
-    await expect(tile.locator('.tt-value')).toHaveText('5 1–5');
+    await expect(tile.locator('.tt-value')).toHaveText('5 (Skala 1–5)');
     await expect(en).toBeFocused();
     await page.click('[data-feel-clear="en"]');
-    await expect(tile.locator('.tt-value')).toHaveText('2 1–5'); // back to the latest stored value
+    await expect(tile.locator('.tt-value')).toHaveText('2 (Skala 1–5)'); // back to the latest stored value
   });
 
   test('stored values from the old buttons show up unchanged and other views keep working', async ({ page }) => {

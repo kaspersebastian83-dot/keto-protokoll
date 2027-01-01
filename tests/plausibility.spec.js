@@ -6,13 +6,13 @@ test.describe('Plausibility hints', () => {
     await gotoApp(page);
     await seed(page, blankState());
 
-    await page.fill('#f_w', '820'); // obviously implausible weight
-    await page.locator('#f_w').blur();
+    await page.fill('#f_g', '820'); // obviously implausible glucose
+    await page.locator('#f_g').blur();
 
-    await expect(page.locator('[data-today-measurement="w"] .today-warning')).toContainText('Ungewöhnlicher Wert');
-    await page.locator('[data-today-measurement="w"] summary').click();
-    await expect(page.locator('#hint_w')).toBeVisible();
-    const saved = await page.evaluate(() => S.days[today()].w);
+    await expect(page.locator('[data-today-measurement="g"] .today-warning')).toContainText('Ungewöhnlicher Wert');
+    await page.locator('[data-today-measurement="g"] summary').click();
+    await expect(page.locator('#hint_g')).toBeVisible();
+    const saved = await page.evaluate(() => S.days[today()].g);
     expect(saved).toBe(820); // saved exactly as typed despite being flagged
   });
 
@@ -20,16 +20,16 @@ test.describe('Plausibility hints', () => {
     await gotoApp(page);
     await seed(page, blankState());
 
-    await page.fill('#f_w', '820');
-    await page.locator('#f_w').blur();
-    await expect(page.locator('[data-today-measurement="w"] .today-warning')).toBeVisible();
-    await page.locator('[data-today-measurement="w"] summary').click();
-    await expect(page.locator('#hint_w')).toBeVisible();
+    await page.fill('#f_g', '820');
+    await page.locator('#f_g').blur();
+    await expect(page.locator('[data-today-measurement="g"] .today-warning')).toBeVisible();
+    await page.locator('[data-today-measurement="g"] summary').click();
+    await expect(page.locator('#hint_g')).toBeVisible();
 
-    await page.fill('#f_w', '82');
-    await page.locator('#f_w').blur();
-    await expect(page.locator('[data-today-measurement="w"] .today-warning')).toHaveCount(0);
-    await expect(page.locator('#hint_w')).toBeHidden();
+    await page.fill('#f_g', '92');
+    await page.locator('#f_g').blur();
+    await expect(page.locator('[data-today-measurement="g"] .today-warning')).toHaveCount(0);
+    await expect(page.locator('#hint_g')).toBeHidden();
   });
 
   test('disappear when the field is cleared', async ({ page }) => {

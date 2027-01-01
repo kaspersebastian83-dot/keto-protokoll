@@ -122,7 +122,7 @@ test('values the monitor only suggests need a second confirmation', async ({ pag
   await open(page, 'bp');
   await expect(page.locator('#mc_p')).toHaveCount(0); // the pulse is already there, so it is not asked again
   await page.click('#mcNext');
-  await expect(page.locator('#mcWarn')).toHaveText('Noch vom letzten Mal: Systolisch und Diastolisch. Nochmal bestätigen übernimmt den Wert.');
+  await expect(page.locator('#mcWarn')).toHaveText('Noch vom letzten Mal: Systolisch und Diastolisch. Stimmt das so?');
   expect((await day(page)).sys1).toBeUndefined();
   await page.click('#mcNext');
   expect(await day(page)).toMatchObject({ sys1: 126, dia1: 81, p: 60 });
@@ -133,7 +133,7 @@ test('a pulse left over from yesterday is named before it is stored', async ({ p
   await page.locator('.g-swipe').first().click();
   await page.keyboard.type('12479');
   await page.click('#mcNext');
-  await expect(page.locator('#mcWarn')).toHaveText('Noch vom letzten Mal: Puls. Nochmal bestätigen übernimmt den Wert.');
+  await expect(page.locator('#mcWarn')).toHaveText('Noch vom letzten Mal: Puls. Stimmt das so?');
   await expect(page.locator('.g-rows .hint')).toHaveCount(1);
   expect((await day(page)).p).toBeUndefined();
   await page.locator('.g-swipe').nth(2).click();
