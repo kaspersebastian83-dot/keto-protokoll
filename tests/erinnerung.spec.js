@@ -293,10 +293,19 @@ test.describe('service worker', () => {
     await gotoApp(page);
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    // The headless browser of the checks keeps no list of notifications, so the worker writes down what it shows.
+    const worker = context.serviceWorkers()[0];
+    await worker.evaluate(() => { self.shown = []; self.registration.showNotification = async (title, options) => { self.shown.push({ title, tag: options.tag, to: options.data.to }); }; });
     const cdp = await context.newCDPSession(page);
     const registration = new Promise(resolve => cdp.on('ServiceWorker.workerRegistrationUpdated', e => e.registrations[0] && resolve(e.registrations[0].registrationId)));
     await cdp.send('ServiceWorker.enable');
-    await cdp.send('ServiceWorker.deliverPushMessage', { origin: new URL(page.url()).origin, registrationId: await registration, data: '' });
-    await expect.poll(() => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map(n => n.tag))).toEqual(['erinnerung']);
+    const push = async () => cdp.send('ServiceWorker.deliverPushMessage', { origin: new URL(page.url()).origin, registrationId: await registration, data: '' });
+    await push();
+    await expect.poll(() => worker.evaluate(() => self.shown.length)).toBe(1);
+    expect((await worker.evaluate(() => self.shown))[0]).toMatchObject({ tag: 'erinnerung', to: expect.stringMatching(/^(morgen-check|abend)$/) });
+    // The note the page leaves in the cache changes the words.
+    await page.evaluate(async day => (await caches.open('keto-erinnerung')).put('/erinnerung-stand.json', new Response(JSON.stringify({ kept: day, evening: '20:00' }))), today());
+    await push();
+    await expect.poll(() => worker.evaluate(() => self.shown.at(-1).title)).toBe('Heute zählt schon');
   });
 });
