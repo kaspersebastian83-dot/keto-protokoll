@@ -216,7 +216,7 @@ test.describe('Keyboard and screen reader', () => {
       await expect(page.locator(sheet)).toHaveAttribute('role', 'dialog');
       await expect(page.locator(close)).toBeFocused();
       expect(await behind()).toEqual([true, true, true]);
-      expect((await page.locator(close).boundingBox()).height).toBeGreaterThanOrEqual(44);
+      expect(await page.locator(close).evaluate(b => b.offsetHeight)).toBeGreaterThanOrEqual(44); // boundingBox is a fraction off while the sheet slides in
       await page.keyboard.press('Enter');
       await expect(page.locator(sheet)).not.toHaveClass(/on/);
       expect(await behind()).toEqual([false, false, false]);
