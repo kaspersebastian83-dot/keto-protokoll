@@ -183,6 +183,14 @@ test.describe('Layout', () => {
     }
   });
 
+  test('a number beyond all limits is refused and cannot stop the charts', async ({ page }) => {
+    await gotoApp(page);
+    expect(await page.evaluate(() => [num('1e309'), num('82,4')])).toEqual([null, 82.4]);
+    expect(await page.evaluate(() => [[Infinity], [NaN, 5], [], [1e-320], ['82', 'abc']].map(v => axisMarks(v).marks.length))).toEqual([5, 5, 5, 5, 5]);
+    await page.evaluate(start => { S.settings.start = start; S.weeks[1] = { rhr: Infinity }; show('trend'); }, START);
+    await expect(page.locator('#fixedCharts')).toBeVisible();
+  });
+
   test('long medicine and lab names are not cut off on wider screens', async ({ page }) => {
     await gotoApp(page);
     await seed(page, blankState({ settings: { ...settings, meds: [{ id: 'm1', name: 'Testpräparat mit einem langen Namen B', dose: '400 mg', category: 'Medikament', startedAt: START, stoppedAt: null }] }, labs: [{ name: 'LDL-Cholesterin', unit: 'mg/dl', range: '', base: '', end: '' }] }));

@@ -793,7 +793,7 @@ const diffDays=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const fd=(s,o)=>pd(s).toLocaleDateString('de-DE',o||{day:'2-digit',month:'2-digit'});
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // A unit after the number is fine ("82 kg"), further digits are not: "1.234,5" or "120/80" must not be saved as 1.234 or 120.
-const num=v=>{const m=String(v).replace(',','.').match(/^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\D*$/i);return m?+m[1]:null};
+const num=v=>{const m=String(v).replace(',','.').match(/^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\D*$/i),n=m?+m[1]:null;return Number.isFinite(n)?n:null};
 const fmt=(n,d=1)=>n==null||isNaN(n)?'–':n.toLocaleString('de-DE',{maximumFractionDigits:d});
 const vv=x=>x==null?'':String(typeof x==='number'?+x.toFixed(6):x).replace('.',','); // 10,1 + 20,2 shows as 30,3, not 30,299999999999997
 const uid=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -2653,8 +2653,9 @@ const wser=f=>Object.entries(S.weeks).map(([n,w])=>[(n-1)*7+3,w[f]]).filter(p=>p
 const axisSpace=(min,lo,hi,dec)=>Math.max(min,8+7*Math.max(fmt(lo,dec).length,fmt(hi,dec).length));
 // Five round marks for an axis that hold all values with a little air. The screen shows every second one.
 function axisMarks(values){
+ values=values.map(Number).filter(Number.isFinite);if(!values.length)values=[0]; // the search below must end for any stored value
  const min=Math.min(...values),max=Math.max(...values),pad=(max-min)*.05||Math.abs(max)*.05||1,lo=min<0?min-pad:Math.max(0,min-pad),hi=max+pad;
- for(let unit=10**Math.floor(Math.log10((hi-lo)/4));;unit*=10)for(const n of [1,2,2.5,5]){
+ for(let unit=Math.max(1e-6,10**Math.floor(Math.log10((hi-lo)/4)));;unit*=10)for(const n of [1,2,2.5,5]){
   const step=n*unit,from=Math.floor(+(lo/step).toFixed(6)),marks=Array.from({length:5},(_,i)=>+((from+i)*step).toPrecision(12));
   if(marks[4]>=hi)return {lo:marks[0],hi:marks[4],marks,dec:[0,1,2].find(d=>marks.every(m=>+m.toFixed(d)===m))??3};
  }
