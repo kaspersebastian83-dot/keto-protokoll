@@ -122,7 +122,7 @@ test('values the monitor only suggests need a second confirmation', async ({ pag
   await open(page, 'bp');
   await expect(page.locator('#mc_p')).toHaveCount(0); // the pulse is already there, so it is not asked again
   await page.click('#mcNext');
-  await expect(page.locator('#mcWarn')).toHaveText('Noch vom letzten Mal: Systolisch und Diastolisch. Nochmal bestätigen übernimmt den Wert.');
+  await expect(page.locator('#mcWarn')).toHaveText('Noch vom letzten Mal: Systolisch und Diastolisch. Stimmt das so?');
   expect((await day(page)).sys1).toBeUndefined();
   await page.click('#mcNext');
   expect(await day(page)).toMatchObject({ sys1: 126, dia1: 81, p: 60 });
@@ -133,7 +133,7 @@ test('a pulse left over from yesterday is named before it is stored', async ({ p
   await page.locator('.g-swipe').first().click();
   await page.keyboard.type('12479');
   await page.click('#mcNext');
-  await expect(page.locator('#mcWarn')).toHaveText('Noch vom letzten Mal: Puls. Nochmal bestätigen übernimmt den Wert.');
+  await expect(page.locator('#mcWarn')).toHaveText('Noch vom letzten Mal: Puls. Stimmt das so?');
   await expect(page.locator('.g-rows .hint')).toHaveCount(1);
   expect((await day(page)).p).toBeUndefined();
   await page.locator('.g-swipe').nth(2).click();
@@ -268,13 +268,31 @@ test.describe('Tape measure in the weekly check-in', () => {
     await page.click('[data-tape]');
     await expect(page.locator('#waistTape')).toBeVisible();
   }
-  async function pull(page, dx, { hold = true, steps = 10 } = {}) {
+  async function pull(page, dx) {
     const r = await page.locator('#waistTape .geraet').boundingBox(), k = r.width / 360, y = r.y + 150 * k;
     await page.mouse.move(r.x + 150 * k, y);
     await page.mouse.down();
-    for (let i = 1; i <= steps; i++) { await page.mouse.move(r.x + (150 + dx * i / steps) * k, y); if (!hold) await page.waitForTimeout(10); }
-    if (hold) await page.waitForTimeout(120);
+    for (let i = 1; i <= 10; i++) await page.mouse.move(r.x + (150 + dx * i / 10) * k, y);
+    await page.waitForTimeout(120);
     await page.mouse.up();
+  }
+
+  // The tape slides on only if it is let go within 70 ms of the last move. A slow machine delivers the
+  // release later than that, so the moves and the release are made in the page, 10 ms apart.
+  async function flick(page, dx) {
+    const r = await page.locator('#waistTape .geraet').boundingBox(), k = r.width / 360, x = r.x + 150 * k, y = r.y + 150 * k;
+    await page.evaluate(() => addEventListener('pointerdown', e => { window.__pointer = e.pointerId; }, { capture: true, once: true }));
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    const atRelease = await page.evaluate(({ x, y, dx }) => {
+      const tape = document.querySelector('.g-tape');
+      const send = (type, clientX) => tape.dispatchEvent(new PointerEvent(type, { pointerId: window.__pointer, clientX, clientY: y, bubbles: true, isPrimary: true }));
+      for (let i = 1; i <= 5; i++) { send('pointermove', x + dx * i / 5); const t = performance.now(); while (performance.now() - t < 10); }
+      send('pointerup', x + dx);
+      return document.querySelector('#band_cm').value;
+    }, { x, y, dx: dx * k });
+    await page.mouse.up();
+    return atRelease;
   }
 
   test('pulling the tape sets the waist, the button names it and it lands in the field of the week', async ({ page }) => {
@@ -349,6 +367,7 @@ test.describe('Tape measure in the weekly check-in', () => {
   test('a number being typed into the field is where the tape starts', async ({ page }) => {
     await tape(page);
     await page.click('#wtClose');
+    await expect(page.locator('[data-tape]')).toBeFocused(); // closing hands the focus back a moment later
     await page.locator('#w_waist').focus();
     await page.keyboard.type('92,5');
     await page.evaluate(() => document.querySelector('[data-tape]').click()); // as on an iPhone, where the field keeps the focus
@@ -358,8 +377,7 @@ test.describe('Tape measure in the weekly check-in', () => {
 
   test('a tape still sliding stores exactly the waist the button names', async ({ page }) => {
     await tape(page, past, 'no-preference');
-    await pull(page, 60, { hold: false, steps: 5 });
-    const atRelease = await page.locator('#band_cm').inputValue();
+    const atRelease = await flick(page, 60);
     await expect.poll(() => page.locator('#band_cm').inputValue()).not.toBe(atRelease); // it slides on
     const [named, saved] = await page.evaluate(() => {
       const text = document.querySelector('#wtSave').textContent;

@@ -18,7 +18,7 @@
  --line:#343A42;--grid:#20252B;--sep:#262B32;--soft:#363C45;--inset:#1F242A;--well:#252A31;--pill:#1C3049;--here:#24426B;
  --peach:#40301F;--float:0 10px 30px rgba(0,0,0,.45);
  --orb-pill:rgba(14,22,28,.72);--orb-text:#D3F3F4;--orb-rest:.26;
- --lg:rgba(34,41,51,.52);--lg-mid:rgba(28,34,43,.74);--lg-strong:rgba(24,29,36,.9);--lg-hi:rgba(255,255,255,.34);--lg-lo:rgba(255,255,255,.05);--lg-edge:rgba(255,255,255,.09);
+ --lg:rgba(34,41,51,.52);--lg-mid:rgba(28,34,43,.74);--lg-strong:rgba(24,29,36,.95);--lg-hi:rgba(255,255,255,.34);--lg-lo:rgba(255,255,255,.05);--lg-edge:rgba(255,255,255,.09);
  --lg-shadow:0 12px 32px rgba(0,0,0,.5);--lens:rgba(255,255,255,.15);--clear:rgba(255,255,255,.07);
  --wash-a:rgba(40,120,196,.26);--wash-b:rgba(24,150,112,.16);--wash-c:rgba(44,92,190,.24);
  --rim:inset 0 0 0 1px var(--lg-edge),inset 0 1px 1px var(--lg-hi),inset 0 -1px 1px rgba(255,255,255,.12);
@@ -28,7 +28,7 @@
  --line:#343A42;--grid:#20252B;--sep:#262B32;--soft:#363C45;--inset:#1F242A;--well:#252A31;--pill:#1C3049;--here:#24426B;
  --peach:#40301F;--float:0 10px 30px rgba(0,0,0,.45);
  --orb-pill:rgba(14,22,28,.72);--orb-text:#D3F3F4;--orb-rest:.26;
- --lg:rgba(34,41,51,.52);--lg-mid:rgba(28,34,43,.74);--lg-strong:rgba(24,29,36,.9);--lg-hi:rgba(255,255,255,.34);--lg-lo:rgba(255,255,255,.05);--lg-edge:rgba(255,255,255,.09);
+ --lg:rgba(34,41,51,.52);--lg-mid:rgba(28,34,43,.74);--lg-strong:rgba(24,29,36,.95);--lg-hi:rgba(255,255,255,.34);--lg-lo:rgba(255,255,255,.05);--lg-edge:rgba(255,255,255,.09);
  --lg-shadow:0 12px 32px rgba(0,0,0,.5);--lens:rgba(255,255,255,.15);--clear:rgba(255,255,255,.07);
  --wash-a:rgba(40,120,196,.26);--wash-b:rgba(24,150,112,.16);--wash-c:rgba(44,92,190,.24);
  --rim:inset 0 0 0 1px var(--lg-edge),inset 0 1px 1px var(--lg-hi),inset 0 -1px 1px rgba(255,255,255,.12);
@@ -64,7 +64,7 @@ p,small,li{text-wrap-style:pretty}
 .hero b{display:block;font-size:1.25rem;font-weight:650;line-height:1.25;letter-spacing:-.015em;overflow-wrap:anywhere}
 
 /* Ansichten eines Bereichs: gläserne Reiter unter dem Titel. Die Linse (::after) gleitet zum gewählten Reiter, glas.js misst sie aus. */
-.tabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:4;display:flex;box-sizing:border-box;margin:0 -6px 16px;padding:4px;border-radius:999px;font-family:var(--font)}
+.tabs{--lg:var(--lg-strong);position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:4;display:flex;box-sizing:border-box;margin:0 -6px 16px;padding:4px;border-radius:999px;font-family:var(--font)}
 .tabs[hidden]{display:none}
 .tabs button{position:relative;flex:1 1 auto;min-width:0;min-height:44px;margin:0;padding:0 6px;border:0;border-radius:999px;background:none;color:var(--muted);font:550 15.5px/1.2 var(--font);text-align:center;cursor:pointer;white-space:nowrap;transition:color .2s;-webkit-tap-highlight-color:transparent}
 .tabs button[aria-selected="true"]{color:var(--ink);font-weight:700}

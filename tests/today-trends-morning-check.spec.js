@@ -168,8 +168,9 @@ test.describe('Morning check', () => {
     await expect(page.locator('#mcTitle')).toHaveText('Gewicht');
     await page.fill('#mc_w', '824');
     await page.click('#mcNext');
-    await expect(page.locator('#mcWarn')).toContainText('Ungewöhnlicher Wert — Tippfehler?');
+    await expect(page.locator('#mcWarn')).toHaveText('Bitte ein Gewicht zwischen 30 und 250 kg eingeben');
     await expect(page.locator('#mcTitle')).toHaveText('Gewicht');
+    await page.click('#mcNext'); // no second confirmation for a weight that cannot be
     expect(await dayValue(page, 'w')).toBeUndefined();
     await page.fill('#mc_w', '82,4'); // corrected: saved without a second confirmation
     await page.click('#mcNext');

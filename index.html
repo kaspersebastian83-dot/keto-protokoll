@@ -135,7 +135,7 @@ textarea{min-height:64px;resize:vertical}
 .gi-intro strong{display:block;margin:10px 0;color:var(--ink)}
 .gi-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .gi-actions .btn{min-height:44px}
-.gi-controls{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:12px 0}
+.gi-controls{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;margin:12px 0}
 .gi-controls label{display:block;font-weight:500;font-size:.9rem}
 .gi-controls input,.gi-controls select{display:block;min-height:44px;margin-top:4px}
 .gi-controls select{height:44px}
@@ -197,7 +197,6 @@ td.num,th.num{text-align:right}
 .labvals td{position:relative}
 .labvals input.oor{padding-right:24px}
 .labvals sup.oor{position:absolute;right:12px;bottom:12px;font-size:1.1rem;line-height:1}
-.up{color:var(--s2)}.down{color:var(--keto)}
 .oor{color:var(--warn)}
 .chart{margin:0 0 18px}
 .chart figcaption{font-weight:500;margin-bottom:2px}
@@ -277,6 +276,8 @@ details.fold>summary{min-height:56px}
 .data-basis h3{font-size:.95rem;font-weight:500;margin:12px 0 2px}
 .gl{stroke:var(--line);stroke-width:1}
 .chart text{fill:var(--muted);font-size:11px;font-family:inherit}
+#cmpChart .chart text{font-size:12px}
+.row.pick{grid-template-columns:minmax(70px,1fr) minmax(0,210px)}
 .s1,.s2,.s3{fill:none;stroke-width:2;stroke-linejoin:round}
 .s1{stroke:var(--ink)}.s1d{fill:var(--ink)}
 circle.raw{opacity:.42}circle.raw.last{opacity:1}
@@ -291,6 +292,13 @@ path.avg{stroke-width:2.6}
 #status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 32px);background:var(--text);color:var(--field);padding:10px 18px;border-radius:999px;font-size:.9rem;font-weight:500;box-shadow:var(--float);opacity:0;transition:opacity .2s;pointer-events:none;z-index:6}
 #status.show{opacity:1}
 [hidden]{display:none!important}
+/* Wider than a phone the answers stand beside the label, with all the room their words need. */
+@media (min-width:451px){
+ #v-day .row:not(.wide):has(>.seg,>.carb-entry){grid-template-columns:minmax(0,1fr) auto}
+ #v-day .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+ #v-day .seg button{padding:8px 12px;white-space:nowrap}
+ #v-day .carb-entry{flex-wrap:nowrap}#v-day .carb-entry input{width:100px}#v-day .carb-entry .btn{white-space:nowrap}
+}
 @media (max-width:540px){.row{grid-template-columns:1fr 140px}.strip{grid-template-columns:repeat(15,1fr)}}
 @media (max-width:330px){.overview-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:450px){.summary-range{white-space:nowrap}.summary-basis{grid-column:1/-1;grid-row:3;text-align:left}}
@@ -420,7 +428,19 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 #v-set .panel{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 12px)}
 .extend{grid-column:1/-1;display:flex;gap:8px}
 .extend .btn{flex:1}
-@media (max-width:600px){
+/* One block per medicine at every width: in a table row a long name was cut off. */
+.medtbl,.medtbl tbody{display:block}
+.medtbl thead{display:none}
+.medtbl tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--sep)}
+.medtbl td{display:block;width:auto!important;padding:0;border:0;min-width:0}
+.medtbl td:nth-child(1){grid-column:1/-1}
+.medtbl td:nth-child(3){grid-column:2/4}
+.medtbl td:nth-child(4){grid-column:1/3}
+.medtbl td:empty{display:none}
+.medtbl input,.medtbl select,.medtbl .btn{min-height:44px}
+.medtbl td:nth-child(5) .btn{min-width:44px}
+.medtbl .btn{white-space:nowrap}
+@media (max-width:680px){
  .labtbl input,.labtbl select{font-size:16px;padding:8px 12px}
  .labvals,.labvals tbody{display:block}
  .labvals thead{display:none}
@@ -437,15 +457,6 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
  .labvals td:nth-child(n+4):nth-child(-n+6){order:2}
  .labvals td.num{text-align:left;font-variant-numeric:tabular-nums}
  .labvals td.num>span{display:flex;align-items:center;min-height:44px}
- .medtbl,.medtbl tbody{display:block}
- .medtbl thead{display:none}
- .medtbl tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--sep)}
- .medtbl td{display:block;width:auto!important;padding:0;border:0;min-width:0}
- .medtbl td:nth-child(1){grid-column:1/-1}
- .medtbl td:nth-child(4){grid-column:1/3}
- .medtbl td:empty{display:none}
- .medtbl input,.medtbl select,.medtbl .btn{min-height:44px}
- .medtbl td:nth-child(5) .btn{min-width:44px}
 }
 .day-plan ul{list-style:none;margin:6px 0 0;padding:0}
 .day-plan li{border-bottom:1px solid var(--sep)}
@@ -505,7 +516,7 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 
 /* ===== doctor report ===== */
 .report-title{margin-bottom:0}
-.report-title .tag{display:inline-block;font-size:8.3pt;color:var(--keto);font-weight:500;background:var(--ketoBand);padding:1.6mm 3mm;border-radius:2px;margin-bottom:4mm}
+.report-title .tag{display:inline-block;font-size:8.3pt;color:#0B665C;font-weight:500;background:var(--ketoBand);padding:1.6mm 3mm;border-radius:2px;margin-bottom:4mm}
 .report h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:27pt;color:var(--ink);letter-spacing:-.01em;line-height:1.05;margin:0}
 .report-title .subtitle{font-size:10.3pt;color:var(--muted);margin-top:2mm}
 .report-title .rule{height:1pt;background:var(--ink);margin:5mm 0 6mm}
@@ -513,9 +524,9 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 .report .stats td{width:33.33%;padding:0 6mm 0 0;vertical-align:top;border-right:.6pt solid var(--line)}
 .report .stats td:last-child{border-right:0;padding-right:0}
 .report .stats td:not(:first-child){padding-left:6mm}
-.report .stat-n{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:19pt;display:block}
+.report .stat-n{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:19pt;display:block;color:var(--ink)}
 .report .stat-l{font-size:8.4pt;color:var(--muted);margin-top:.8mm}
-.report .stat-n.down{color:var(--keto)}.report .stat-n.up{color:var(--s2)}.report .stat-n.flat{color:var(--ink)}
+
 .report h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:13.5pt;color:var(--ink);margin:9mm 0 3mm;padding-left:3mm;border-left:2.6pt solid var(--ink);break-after:avoid;break-inside:avoid}
 .report h2:first-of-type{margin-top:0}
 .report h2+*{break-inside:avoid}
@@ -633,7 +644,7 @@ const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
 const GYM_KEY='gymlog.v1',MAHLZEIT_KEY='mahlzeit.v1'; // owned by gym/ and mahlzeit/
 const CORRUPT_PREFIX='ketoProtokoll_corrupt_';
-const VERSION='1.27.0'; // keep in sync with package.json, package-lock.json, and sw.js
+const VERSION='1.28.0'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
@@ -782,7 +793,7 @@ const diffDays=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const fd=(s,o)=>pd(s).toLocaleDateString('de-DE',o||{day:'2-digit',month:'2-digit'});
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // A unit after the number is fine ("82 kg"), further digits are not: "1.234,5" or "120/80" must not be saved as 1.234 or 120.
-const num=v=>{const m=String(v).replace(',','.').match(/^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\D*$/i);return m?+m[1]:null};
+const num=v=>{const m=String(v).replace(',','.').match(/^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\D*$/i),n=m?+m[1]:null;return Number.isFinite(n)?n:null};
 const fmt=(n,d=1)=>n==null||isNaN(n)?'–':n.toLocaleString('de-DE',{maximumFractionDigits:d});
 const vv=x=>x==null?'':String(typeof x==='number'?+x.toFixed(6):x).replace('.',','); // 10,1 + 20,2 shows as 30,3, not 30,299999999999997
 const uid=()=>'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -1022,9 +1033,12 @@ function trendFit(pairs){
  const b=den===0?0:num/den;
  return {a:ybar-b*xbar,b,n};
 }
+// What a body scale can show. Anything else is a typing mistake and is not stored; values stored earlier stay and keep their hint.
+const WEIGHT_RANGE=[30,250];
+const weightPossible=v=>v>=WEIGHT_RANGE[0]&&v<=WEIGHT_RANGE[1];
 function checkPlausibility(field,value,ref){
  if(value==null)return null;
- const RANGES={w:[30,250],g:[40,300],k:[0,8],sys:[70,220],dia:[40,130],p:[30,200],c:[0,300]};
+ const RANGES={w:WEIGHT_RANGE,g:[40,300],k:[0,8],sys:[70,220],dia:[40,130],p:[30,200],c:[0,300]};
  const r=RANGES[field];
  if(r&&(value<r[0]||value>r[1]))return 'Ungewöhnlicher Wert — Tippfehler?';
  if(field==='w'&&ref!=null&&Math.abs(value-ref)>4)return 'Großer Sprung seit dem letzten Eintrag — Tippfehler?';
@@ -1323,9 +1337,9 @@ function todayTrendHTML(){
  });
  const anyHistory=SUMMARY_METRICS.some(([,id,,,source])=>todayTrendPoints(id,source).length>=2);
  if(!todayTrendsEditing&&!anyHistory)return '';
- const tileHTML=t=>`<button type="button" class="tt-tile" data-open-trend="${t.id}" aria-label="${t.label}: ${t.points.length?`${fmt(t.points.at(-1)[1],t.digits)} ${t.unit}`:'noch kein Wert'}${t.row?`, Trend ${summaryDeltaText(t.row)}`:''}. Verlauf öffnen">
+ const tileHTML=t=>`<button type="button" class="tt-tile" data-open-trend="${t.id}" aria-label="${t.label}: ${t.points.length?`${fmt(t.points.at(-1)[1],t.digits)} ${unitText(t.unit)}`:'noch kein Wert'}${t.row?`, Trend ${summaryDeltaText(t.row)}`:''}. Verlauf öffnen">
   <span class="tt-label">${t.label}</span>
-  <span class="tt-value">${t.points.length?fmt(t.points.at(-1)[1],t.digits):'–'} <small>${t.unit}</small></span>
+  <span class="tt-value">${t.points.length?fmt(t.points.at(-1)[1],t.digits):'–'} <small>${unitText(t.unit)}</small></span>
   ${t.id==='w'?weightTileSub():''}${sparklineSVG(t.points)}
   ${t.row?`<span class="tt-delta">Δ ${summaryDeltaText(t.row,false)}</span>`:'<span class="tt-delta tt-none">noch kein Trend</span>'}</button>`;
  const picker=todayTrendsEditing?`<div class="chips tt-picker" id="todayTrendsPicker" role="group" aria-label="Bis zu drei Werte für die Übersicht wählen">${SUMMARY_METRICS.map(([label,id])=>`<button type="button" data-trend-pick="${id}" class="${ids.includes(id)?'on':''}" aria-pressed="${ids.includes(id)}">${label}</button>`).join('')}</div>`:'';
@@ -1395,7 +1409,7 @@ function morningCheckMonitor(step,d){
 }
 function morningCheckChanged(){
  if(!mcDevice)return;
- mcConfirmed=false;$('#mcWarn').hidden=true;
+ mcConfirmed=false;holdButton(null);$('#mcWarn').hidden=true;
  if(mcPhase==='shown'){mcPhase='edit';$('#mcForm .btns').classList.remove('saved')}
  morningCheckTell();
 }
@@ -1406,10 +1420,18 @@ function morningCheckWeek(id){
 }
 // Pressing a button takes the focus from a number and renames the button. Safari drops the tap if its text node is replaced meanwhile.
 function renameButton(button,text){const label=button.firstChild;if(label.data!==text)label.data=text}
+// The button now asks whether the value is right. A second tap of the same double tap must not answer that.
+const ASK_AGAIN='Trotzdem eintragen',ASK_HOLD=700;
+let holdTimer=0,heldButton=null;
+function holdButton(button){
+ clearTimeout(holdTimer);heldButton?.removeAttribute('aria-disabled');heldButton=button;
+ if(button){button.setAttribute('aria-disabled','true');holdTimer=setTimeout(holdButton,ASK_HOLD,null)}
+}
+const mcButtonName=()=>mcIndex===mcSteps.length-1?'Speichern':'Weiter';
 // Line under the device and the name of the button.
 function morningCheckTell(){
  const step=mcSteps[mcIndex],d=S.days[mcDate]||{},last=mcPrior,read=f=>{const v=$('#mc_'+f)?.value.trim();return v?num(v):null};
- let say='',button=mcIndex===mcSteps.length-1?'Speichern':'Weiter';
+ let say='',button=mcButtonName();
  const more=(delta,when)=>delta===0?`Wie ${when}`:`<b>${fmt(Math.abs(delta),1)} kg</b> ${delta<0?'weniger':'mehr'} als ${when}`;
  if(mcPhase==='pause'){button='2. Messung jetzt';say=`<p><b>${fmt(d.sys1,0)}/${fmt(d.dia1,0)} eingetragen</b><br><span class="sub">Bleib noch eine Minute ruhig sitzen.</span></p>`}
  else if(mcPhase==='shown'){
@@ -1432,7 +1454,7 @@ function morningCheckTell(){
  const box=$('#mcSay');
  box.setAttribute('aria-live',mcPhase==='edit'?'off':'polite'); // the device itself speaks while it is moved
  box.innerHTML=say;
- renameButton($('#mcNext'),button);
+ renameButton($('#mcNext'),mcConfirmed?ASK_AGAIN:button);
 }
 function morningCheckFocus(){
  if(mcPhase!=='edit')$('#mcNext').focus();
@@ -1447,14 +1469,14 @@ function morningCheckOpen(button){
  morningCheckDialog.showModal();morningCheckRender();morningCheckFocus();
 }
 function morningCheckRender(){
- mcDevice?.stop();mcDevice=null;mcPhase='edit';mcConfirmed=false;
+ mcDevice?.stop();mcDevice=null;mcPhase='edit';mcConfirmed=false;holdButton(null);
  $('#mcSay').innerHTML='';$('#mcForm .btns').classList.remove('saved');
  const warn=$('#mcWarn');warn.hidden=true;warn.textContent='';
  const done=mcIndex>=mcSteps.length,d=S.days[mcDate]||{};
  const onDevice=!done&&!!window.Geraete&&['w','bp'].includes(mcSteps[mcIndex].id);
  $('#mcInputs').classList.toggle('device',onDevice);morningCheckDialog.classList.toggle('with-device',onDevice);$('#mcSay').hidden=!onDevice;$('#mcSound').hidden=!onDevice;
  $('#mcSkip').hidden=done;$('#mcClose').hidden=done;
- $('#mcNext').textContent=done?'Fertig':mcIndex===mcSteps.length-1?'Speichern':'Weiter';
+ $('#mcNext').textContent=done?'Fertig':mcButtonName();
  if(done){
   const due=dueMeasurementIds(mcDate),complete=due.filter(id=>measurementComplete(id,d)).length;
   $('#mcStep').textContent='Morgen-Check';
@@ -1501,8 +1523,10 @@ function morningCheckAdvance(skip){
    if(n===null){warn.textContent=needed.length>1?'Bitte beide Werte eintragen':'Bitte eine Zahl eingeben';warn.hidden=false;if(!mcDevice)input.focus();return}
    values[input.dataset.mc]=n;
   }
+  if(step.id==='w'&&!weightPossible(values.w)){warn.textContent=`Bitte ein Gewicht zwischen ${WEIGHT_RANGE.join(' und ')} kg eingeben`;warn.hidden=false;back();return}
   const message=morningCheckWarning(step,values);
-  if(message&&!mcConfirmed){mcConfirmed=true;warn.textContent=`${message.replace(/[^.!?]$/,'$&.')} Nochmal bestätigen übernimmt den Wert.`;warn.hidden=false;back();return}
+  if(message&&!mcConfirmed){mcConfirmed=true;warn.textContent=`${message.replace(/[^.!?]$/,'$&.')} Stimmt das so?`;warn.hidden=false;renameButton($('#mcNext'),ASK_AGAIN);holdButton($('#mcNext'));back();return}
+  mcConfirmed=false;
   const d=getDay(mcDate);
   Object.assign(d,values);
   if(step.id==='bp')recomputeBP(d);
@@ -1523,8 +1547,11 @@ function morningCheckAdvance(skip){
  morningCheckNext();
 }
 function morningCheckNext(){mcIndex++;morningCheckRender();morningCheckFocus()}
-$('#mcForm').addEventListener('submit',e=>{e.preventDefault();morningCheckAdvance(false)});
-$('#mcInputs').addEventListener('input',()=>{mcConfirmed=false});
+$('#mcForm').addEventListener('submit',e=>{e.preventDefault();if(!heldButton)morningCheckAdvance(false)});
+$('#mcInputs').addEventListener('input',()=>{
+ if(mcDevice||!mcConfirmed)return; // a device reports its changes itself
+ mcConfirmed=false;holdButton(null);renameButton($('#mcNext'),mcButtonName());
+});
 const deviceSoundButtons=document.querySelectorAll('.mc-sound');
 function deviceSound(){deviceSoundButtons.forEach(b=>b.setAttribute('aria-pressed',String(ui.ton!==false)));window.Geraete?.setSound(ui.ton!==false)}
 deviceSoundButtons.forEach(b=>b.addEventListener('click',()=>{ui.ton=ui.ton===false;saveUi();deviceSound()}));
@@ -1757,7 +1784,7 @@ function commitmentTodayHTML(){
   day>range.length?'Der geplante Zeitraum ist abgeschlossen.':
   day===range.length?`Tag ${range.length} von ${range.length} · letzter geplanter Tag`:
   `Tag ${day} von ${range.length} · noch ${range.length-day} Tage`;
- return `<section class="panel commitment-today" id="commitmentToday" aria-label="90-Tage-Commitment">
+ return `<section class="panel commitment-today" id="commitmentToday" aria-label="90-Tage-Vorsatz">
   <p><b>${progress}</b> · Ende: ${fd(range.end,dateFormat)}</p>
   <progress id="commitmentBar" max="${range.length}" value="${shownDay}" aria-label="Experimentfortschritt: ${shownDay} von ${range.length} Tagen"></progress>
   ${config.reason?`<p>${esc(config.reason)}</p>`:''}
@@ -2174,6 +2201,10 @@ $('#v-day').addEventListener('change',e=>{
    invalidMeasurementDrafts.add(t);
    status('Bitte eine Zahl eingeben');return;
   }
+  if(t.dataset.f==='w'&&n!==null&&!weightPossible(n)){
+   const text=`Bitte ein Gewicht zwischen ${WEIGHT_RANGE.join(' und ')} kg eingeben`;
+   invalidMeasurementDrafts.add(t);setHint('hint_w',text+'. Nicht gespeichert.');status(text);return;
+  }
   invalidMeasurementDrafts.delete(t);
  }
  const d=getDay(curDate);
@@ -2318,7 +2349,7 @@ function weekRecapHTML(n){
  const open=ui.open?.weekRecap??weeklyCheckinComplete(n); // the open form comes first, then the review
  const head=`<details class="fold" data-fold="weekRecap"${open?' open':''}><summary><h2 id="weekRecapHeading">Rückblick Woche ${n}</h2></summary><p class="sub">${r.running?`Bisher, Tag ${r.dayCount} von 7`:`${fd(r.a,{day:'numeric',month:'short'})} – ${fd(r.end,{day:'numeric',month:'short'})}`}${n>1?' · Δ zur Vorwoche':''}</p>`;
  if(!anything)return `<section class="panel week-recap" id="weekRecap" aria-labelledby="weekRecapHeading">${head}<p>Für diese Woche gibt es noch keine Einträge.</p></details></section>`;
- const row=x=>`<li class="recap-row" data-recap="${x.id}"><span class="recap-label">${x.label}${x.kind==='mean'?' <small>Ø</small>':''}</span><span class="recap-value">${fmt(x.value,x.digits)} <small>${x.unit}</small></span><b class="recap-delta">${x.delta==null?'':`Δ ${signedText(x.delta,x.digits)}`}</b></li>`;
+ const row=x=>`<li class="recap-row" data-recap="${x.id}"><span class="recap-label">${x.label}${x.kind==='mean'?' <small>Ø</small>':''}</span><span class="recap-value">${fmt(x.value,x.digits)} <small>${unitText(x.unit)}</small></span><b class="recap-delta">${x.delta==null?'':`Δ ${signedText(x.delta,x.digits)}`}</b></li>`;
  const plans=r.plan.y+r.plan.t+r.plan.n;
  return `<section class="panel week-recap" id="weekRecap" aria-labelledby="weekRecapHeading">${head}
  ${r.rows.length?`<ul class="recap-list">${r.rows.map(row).join('')}</ul>`:''}
@@ -2348,7 +2379,7 @@ function recapCardHTML(n){
  const r=weekRecap(n),ids=todayTrendIds();
  const picks=ids.map(id=>r.rows.find(x=>x.id===id)).filter(x=>x&&x.delta!=null).slice(0,3);
  return `<div class="panel recap-card" id="recapCard"><h2>Woche ${n} ist abgeschlossen</h2>
- ${picks.length?`<p class="sub">Wochenmittel im Vergleich zur Vorwoche</p><ul class="recap-list">${picks.map(x=>`<li class="recap-row"><span class="recap-label">${x.label} <small>Ø</small></span><span></span><b class="recap-delta">Δ ${signedText(x.delta,x.digits)} <small>${x.unit}</small></b></li>`).join('')}</ul>`:''}
+ ${picks.length?`<p class="sub">Wochenmittel im Vergleich zur Vorwoche</p><ul class="recap-list">${picks.map(x=>`<li class="recap-row"><span class="recap-label">${x.label} <small>Ø</small></span><span></span><b class="recap-delta">Δ ${signedText(x.delta,x.digits)} <small>${unitText(x.unit)}</small></b></li>`).join('')}</ul>`:''}
  <div class="btns"><button type="button" class="btn primary" data-open-recap="${n}">Rückblick ansehen</button><button type="button" class="btn" data-dismiss-recap="${n}">Ausblenden</button></div></div>`;
 }
 const TAPE_ICON='<svg viewBox="0 0 46 20" aria-hidden="true"><rect x="1" y="2" width="44" height="16" rx="2"/><path d="M12 2v6M17 2v4M22 2v6M27 2v4M32 2v6M37 2v4M42 2v6"/><rect class="g-brass" x="1" y="2" width="6" height="16" rx="1"/></svg>';
@@ -2376,10 +2407,11 @@ $('#v-week').addEventListener('change',e=>{
 });
 // The tape measure is another way to fill the field Bauchumfang. It belongs to the week that was open when it was taken out.
 const waistTape=$('#waistTape');
-let wtDevice=null,wtWeek=1,wtPhase='edit',wtPast=[];
+const WAIST_JUMP=10; // cm from one entry to the next: ask for a typing mistake, no medical limit
+let wtDevice=null,wtWeek=1,wtPhase='edit',wtPast=[],wtConfirmed=false;
 const wtValue=()=>{const t=$('#band_cm').value;return t.trim()===''?null:num(t)};
 function waistTapeOpen(){
- wtWeek=curWeek;wtPhase='edit';
+ wtWeek=curWeek;wtPhase='edit';wtConfirmed=false;holdButton(null);
  const own=S.weeks[wtWeek]?.waist;
  wtPast=Object.keys(S.weeks).map(Number).filter(n=>n<wtWeek&&typeof S.weeks[n].waist==='number').sort((a,b)=>a-b).map(n=>({n,v:S.weeks[n].waist}));
  const last=wtPast.at(-1)?.v,start=own??last;
@@ -2388,7 +2420,7 @@ function waistTapeOpen(){
  wtDevice=Geraete.band($('#wtInputs'),{start:start??90,known:start!=null,last,first:wtPast[0]?.v,weeks:wtPast.slice(-6).map(x=>x.v),change:waistTapeChanged});
  waistTapeTell();wtDevice.focus();
 }
-function waistTapeChanged(){if(!wtDevice)return;$('#wtWarn').hidden=true;wtPhase='edit';waistTapeTell()}
+function waistTapeChanged(){if(!wtDevice)return;$('#wtWarn').hidden=true;wtPhase='edit';wtConfirmed=false;holdButton(null);waistTapeTell()}
 function waistTapeTell(){
  const v=wtPhase==='shown'?S.weeks[wtWeek].waist:wtValue(),last=wtPast.at(-1),first=wtPast[0],own=S.weeks[wtWeek]?.waist;
  const name=x=>x.n===wtWeek-1?'letzte Woche':`in Woche ${x.n}`;
@@ -2401,15 +2433,20 @@ function waistTapeTell(){
  }else if(wtDevice?.touched()&&v!=null&&last)say=`<p>${diff(last)}</p>`;
  else say=`<p>${own!=null?`Eingetragen: ${fmt(own,1)} cm<br>`:last?`${last.n===wtWeek-1?'Letzte Woche':`Woche ${last.n}`}: ${fmt(last.v,1)} cm<br>`:''}<span class="sub">Zieh am Band, bis deine Zahl an der Messingkante liegt.</span></p>`;
  $('#wtSay').setAttribute('aria-live',wtPhase==='shown'?'polite':'off');$('#wtSay').innerHTML=say;
- renameButton($('#wtSave'),wtPhase==='shown'?'Fertig':v==null?'Eintragen':`${fmt(v,2)} cm eintragen`);
+ renameButton($('#wtSave'),wtPhase==='shown'?'Fertig':wtConfirmed?ASK_AGAIN:v==null?'Eintragen':`${fmt(v,2)} cm eintragen`);
  $('#wtClose').hidden=wtPhase==='shown';
 }
 $('#wtForm').addEventListener('submit',e=>{
- e.preventDefault();if(wtPhase==='shown'){waistTape.close();return}
+ e.preventDefault();if(heldButton)return;if(wtPhase==='shown'){waistTape.close();return}
  wtDevice.settle();
  const v=wtValue(),warn=t=>{$('#wtWarn').textContent=t;$('#wtWarn').hidden=false};
  if(v==null){warn('Bitte eine Zahl eingeben');return}
  if(v<wtDevice.min||v>wtDevice.max){warn(`Das Maßband reicht von ${wtDevice.min} bis ${wtDevice.max} cm`);return}
+ const before=wtPast.at(-1);
+ if(!wtConfirmed&&before&&Math.abs(v-before.v)>WAIST_JUMP&&v!==S.weeks[wtWeek]?.waist){
+  wtConfirmed=true;warn(`Großer Sprung seit dem letzten Eintrag (${fmt(before.v,1)} cm) — Tippfehler? Stimmt das so?`);waistTapeTell();holdButton($('#wtSave'));return;
+ }
+ wtConfirmed=false;
  $('#band_cm').blur();
  getWeek(wtWeek).waist=v;
  const field=curWeek===wtWeek&&$('#w_waist');if(field)field.value=vv(v);
@@ -2436,7 +2473,8 @@ $('#v-week').addEventListener('click',e=>{const b=e.target.closest('[data-wnav]'
 /* ---------- lab ---------- */
 // Typed lab text like "6.200" can mean 6200 or 6,2: say nothing about it rather than something wrong.
 const labNum=v=>typeof v==='string'&&/^\s*[+-]?[1-9]\d{0,2}[.,]\d{3}(?!\d)/.test(v)?null:num(v);
-function delta(a,b,d=1){const x=labNum(a),y=labNum(b);if(x==null||y==null)return '';const dv=y-x;if(dv===0)return '±0';return `<span class="${dv>0?'up':'down'}">${dv>0?'+':'−'}${fmt(Math.abs(dv),d)}</span>`}
+// Without a colour: whether a rise is good depends on the value (HDL, eGFR, vitamin D), and the app does not judge it.
+function delta(a,b,d=1){const x=labNum(a),y=labNum(b);if(x==null||y==null)return '';const dv=y-x;if(dv===0)return '±0';return `${dv>0?'+':'−'}${fmt(Math.abs(dv),d)}`}
 const LAB_NUMBER_PATTERN='[+-]?(?:\\d+(?:[.,]\\d+)?|[.,]\\d+)';
 function strictLabNumber(raw){
  const value=String(raw??'').trim();
@@ -2613,6 +2651,15 @@ const ser=f=>Object.entries(S.days).map(([ds,d])=>[diffDays(S.settings.start,ds)
 const wser=f=>Object.entries(S.weeks).map(([n,w])=>[(n-1)*7+3,w[f]]).filter(p=>p[1]!=null&&p[0]<N());
 // Room for the longest axis label, so that values like 102,23 are not cut off.
 const axisSpace=(min,lo,hi,dec)=>Math.max(min,8+7*Math.max(fmt(lo,dec).length,fmt(hi,dec).length));
+// Five round marks for an axis that hold all values with a little air. The screen shows every second one.
+function axisMarks(values){
+ values=values.map(Number).filter(Number.isFinite);if(!values.length)values=[0]; // the search below must end for any stored value
+ const min=Math.min(...values),max=Math.max(...values),pad=(max-min)*.05||Math.abs(max)*.05||1,lo=min<0?min-pad:Math.max(0,min-pad),hi=max+pad;
+ for(let unit=Math.max(1e-6,10**Math.floor(Math.log10((hi-lo)/4)));;unit*=10)for(const n of [1,2,2.5,5]){
+  const step=n*unit,from=Math.floor(+(lo/step).toFixed(6)),marks=Array.from({length:5},(_,i)=>+((from+i)*step).toPrecision(12));
+  if(marks[4]>=hi)return {lo:marks[0],hi:marks[4],marks,dec:[0,1,2].find(d=>marks.every(m=>+m.toFixed(d)===m))??3};
+ }
+}
 function chart(title,series,o={}){
  const pts=series.filter(s=>!s.derived).flatMap(s=>s.pts);
  const counts=o.seriesLabels?o.seriesLabels.map((label,i)=>`${label}: ${series[i].pts.length}`).join(' · '):`${pts.length} ${pts.length===1?'dargestellter Wert':'dargestellte Werte'}`;
@@ -2622,12 +2669,11 @@ function chart(title,series,o={}){
  const narrow=!!o.screen&&window.matchMedia('(max-width:600px)').matches;
  const n=N(),W=narrow?360:600,H=o.h||(narrow?190:170),R=10,T=10,B=22;
  const ys=series.flatMap(s=>s.pts).map(p=>p[1]);if(o.band)ys.push(...o.band);if(o.goal!=null)ys.push(o.goal);if(o.goalSteps)ys.push(...o.goalSteps.map(p=>p[1]));
- let lo=Math.min(...ys),hi=Math.max(...ys),pad=(hi-lo)*.15;if(!pad)pad=Math.abs(hi)*.05||1;lo-=pad;hi+=pad;
- const dec=hi-lo<3?2:hi-lo<15?1:0,L=axisSpace(narrow?38:44,lo,hi,dec);
+ const {lo,hi,dec,marks}=axisMarks(ys),L=axisSpace(narrow?38:44,lo,hi,dec);
  const X=x=>L+x/(n-1)*(W-L-R),Y=y=>T+(1-(y-lo)/(hi-lo))*(H-T-B);
  let g='';
  if(o.band)g+=`<rect class="band" x="${L}" width="${W-L-R}" y="${Y(o.band[1]).toFixed(1)}" height="${(Y(o.band[0])-Y(o.band[1])).toFixed(1)}"/>`;
- for(let i=0;i<=4;i+=o.screen?2:1){const y=lo+(hi-lo)*i/4,py=Y(y).toFixed(1);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${py}" y2="${py}"/><text x="${L-6}" y="${+py+4}" text-anchor="end">${fmt(y,dec)}</text>`}
+ for(const y of marks.filter((_,i)=>!o.screen||i%2===0)){const py=Y(y).toFixed(1);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${py}" y2="${py}"/><text x="${L-6}" y="${+py+4}" text-anchor="end">${fmt(y,dec)}</text>`}
  const weekStep=o.screen?Math.max(2,2*Math.ceil(Math.ceil(n/7)/(narrow?12:26))):2;
  for(let w=0;w*7<n;w+=weekStep)g+=`<text x="${X(w*7).toFixed(1)}" y="${H-5}">W${w+1}</text>`;
  if(o.goal!=null)g+=`<line class="goal" x1="${L}" x2="${W-R}" y1="${Y(o.goal).toFixed(1)}" y2="${Y(o.goal).toFixed(1)}"/>`;
@@ -2743,22 +2789,22 @@ const metricPts=m=>m.src==='day'?ser(m.id):wser(m.id);
 function chart2(labelA,ptsA,unitA,labelB,ptsB,unitB){
  const cap=`<figcaption>${labelA} <span class="sub">(${unitA})</span> / ${labelB} <span class="sub">(${unitB})</span></figcaption>`;
  if(!ptsA.length||!ptsB.length)return `<figure class="chart">${cap}<p class="sub">Für diese Kombination liegen noch keine gemeinsamen Werte vor.</p></figure>`;
- const n=N(),W=600,H=170,T=10,B=22;
- const scaleFor=pts=>{const ys=pts.map(p=>p[1]);let lo=Math.min(...ys),hi=Math.max(...ys),pad=(hi-lo)*.15;if(!pad)pad=Math.abs(hi)*.05||1;lo-=pad;hi+=pad;return {lo,hi}};
- const sa=scaleFor(ptsA),sb=scaleFor(ptsB);
- const decA=sa.hi-sa.lo<3?2:sa.hi-sa.lo<15?1:0,decB=sb.hi-sb.lo<3?2:sb.hi-sb.lo<15?1:0;
- const L=axisSpace(44,sa.lo,sa.hi,decA),R=axisSpace(44,sb.lo,sb.hi,decB);
+ const narrow=window.matchMedia('(max-width:600px)').matches;
+ const n=N(),W=narrow?360:600,H=narrow?230:170,T=10,B=22;
+ const sa=axisMarks(ptsA.map(p=>p[1])),sb=axisMarks(ptsB.map(p=>p[1])),side=narrow?32:44;
+ const L=axisSpace(side,sa.lo,sa.hi,sa.dec),R=axisSpace(side,sb.lo,sb.hi,sb.dec);
  const X=x=>L+x/(n-1)*(W-L-R);
  const YA=y=>T+(1-(y-sa.lo)/(sa.hi-sa.lo))*(H-T-B);
  const YB=y=>T+(1-(y-sb.lo)/(sb.hi-sb.lo))*(H-T-B);
  let g='';
  for(let i=0;i<=4;i++){
-  const ya=sa.lo+(sa.hi-sa.lo)*i/4,pya=YA(ya).toFixed(1);
-  g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${pya}" y2="${pya}"/><text x="${L-6}" y="${+pya+4}" text-anchor="end">${fmt(ya,decA)}</text>`;
-  const yb=sb.lo+(sb.hi-sb.lo)*i/4,pyb=YB(yb).toFixed(1);
-  g+=`<text x="${W-R+6}" y="${+pyb+4}" text-anchor="start">${fmt(yb,decB)}</text>`;
+  const ya=sa.marks[i],pya=YA(ya).toFixed(1);
+  g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${pya}" y2="${pya}"/><text x="${L-6}" y="${+pya+4}" text-anchor="end">${fmt(ya,sa.dec)}</text>`;
+  const yb=sb.marks[i],pyb=YB(yb).toFixed(1);
+  g+=`<text x="${W-R+6}" y="${+pyb+4}" text-anchor="start">${fmt(yb,sb.dec)}</text>`;
  }
- for(let w=0;w*7<n;w+=2)g+=`<text x="${X(w*7).toFixed(1)}" y="${H-5}">W${w+1}</text>`;
+ const weekStep=narrow?Math.max(2,2*Math.ceil(Math.ceil(n/7)/12)):2;
+ for(let w=0;w*7<n;w+=weekStep)g+=`<text x="${X(w*7).toFixed(1)}" y="${H-5}">W${w+1}</text>`;
  const drawSeries=(pts,Y,cls)=>{const sp=[...pts].sort((a,b)=>a[0]-b[0]);
   g+=`<path class="${cls}" d="M${sp.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('L')}"/>`;
   g+=sp.map(p=>`<circle class="${cls}d" r="2.6" cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}"/>`).join('')};
@@ -2766,10 +2812,13 @@ function chart2(labelA,ptsA,unitA,labelB,ptsB,unitB){
  drawSeries(ptsB,YB,'s2');
  return `<figure class="chart">${cap}<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${labelA} / ${labelB}">${g}</svg><p class="sub" style="color:var(--ink)"><span class="key" style="background:var(--ink)"></span>${labelA} (${unitA})</p><p class="sub" style="color:var(--s2)"><span class="key" style="background:var(--s2)"></span>${labelB} (${unitB})</p></figure>`;
 }
+// Energie, Hunger and Stress are points on a scale, not a unit to put behind a number.
+const isScale=unit=>/^\d+–\d+$/.test(unit);
+const unitText=unit=>isScale(unit)?`(Skala ${unit})`:unit;
 function summaryDeltaText(row,withUnit=true){
  const rounded=Number(row.delta.toFixed(row.digits));
  const sign=rounded>0?'+':rounded<0?'−':'±';
- return `${sign}${fmt(Math.abs(rounded),row.digits)}${withUnit&&row.unit?` ${row.unit}`:''}`;
+ return `${sign}${fmt(Math.abs(rounded),row.digits)}${withUnit&&row.unit&&!isScale(row.unit)?` ${row.unit}`:''}`;
 }
 function chartSet(screen=false,summaryRows=[]){
  const start=S.settings.start,end=addDays(start,N()-1);
@@ -2909,7 +2958,7 @@ function experimentSummary(state,asOf=today()){
 }
 function experimentSummaryHTML(summary){
  const rows=summary.rows.map(row=>{
-  const unit=row.unit?` ${row.unit}`:'';
+  const unit=row.unit?` ${unitText(row.unit)}`:'';
   return `<li class="summary-row" data-summary="${row.id}"><h3>${row.label}</h3>
    <span class="summary-value"><span class="summary-range">${fmt(row.start,row.digits)} → ${fmt(row.end,row.digits)}${unit}</span><span class="summary-sep"> · </span><b class="summary-delta">Δ ${summaryDeltaText(row)}</b></span>
    <span class="summary-basis">Datenbasis: ${row.count} ${row.count===1?'Wert':'Werte'} · ${row.weeks} ${row.weeks===1?'Woche':'Wochen'}</span></li>`;
@@ -2989,9 +3038,9 @@ function comparisonSideHTML(row,title,side,visual=''){
  if(!row)return `<div class="period-side period-side-${side}"><h4>${title}</h4><p>Keine Trendberechnung möglich</p></div>`;
  const rounded=Number(row.delta.toFixed(row.digits));
  const sign=rounded>0?'+':rounded<0?'−':'±';
- const unit=row.unit?` ${row.unit}`:'';
+ const unit=row.unit?` ${unitText(row.unit)}`:'';
  return `<div class="period-side period-side-${side}"><h4>${title}</h4>${visual}
-  <p>${fmt(row.start,row.digits)} → ${fmt(row.end,row.digits)}${unit} · Δ ${sign}${fmt(Math.abs(rounded),row.digits)}${unit}</p>
+  <p>${fmt(row.start,row.digits)} → ${fmt(row.end,row.digits)}${unit} · Δ ${sign}${fmt(Math.abs(rounded),row.digits)}${isScale(row.unit)?'':unit}</p>
   <p class="summary-basis">${row.count} ${row.count===1?'Wert':'Werte'} · ${row.weeks} ${row.weeks===1?'Woche':'Wochen'}</p></div>`;
 }
 // Stored labels keep their ISO dates; only what is shown is German.
@@ -3043,8 +3092,8 @@ function renderTrend(){
  <p class="sub">Auch vorab eingetragene Werte innerhalb des konfigurierten Zeitraums können erscheinen.</p></details></section>
  ${experimentSummaryHTML(summary)}${limitsPanelHTML(overview)}${experimentOverviewHTML(overview,asOf)}${historicalComparisonHTML()}${experimentDataBasisHTML(overview)}
  <div class="panel"><details class="fold" ${foldAttr('trendCompare')}><summary><h2>Vergleich zweier Werte</h2></summary>
- <div class="row"><label for="cmpA"><b>Wert A</b></label><select id="cmpA">${METRICS.map(m=>`<option value="${m.id}"${m.id==='c'?' selected':''}>${m.label}</option>`).join('')}</select></div>
- <div class="row"><label for="cmpB"><b>Wert B</b></label><select id="cmpB">${METRICS.map(m=>`<option value="${m.id}"${m.id==='k'?' selected':''}>${m.label}</option>`).join('')}</select></div>
+ <div class="row pick"><label for="cmpA"><b>Wert A</b></label><select id="cmpA">${METRICS.map(m=>`<option value="${m.id}"${m.id==='c'?' selected':''}>${m.label}</option>`).join('')}</select></div>
+ <div class="row pick"><label for="cmpB"><b>Wert B</b></label><select id="cmpB">${METRICS.map(m=>`<option value="${m.id}"${m.id==='k'?' selected':''}>${m.label}</option>`).join('')}</select></div>
  <div id="cmpChart">${compareChartHTML('c','k')}</div></details></div>`;
 }
 /* Screen charts are drawn for the current width class, so redraw when it changes. */
@@ -3210,12 +3259,12 @@ function reportHTML(asOf=today()){
  let wStat;
  const [wfi,wla]=firstLast('w');
  if(wfi&&wla){
-  const d=Number((wla[1]-wfi[1]).toFixed(1)),cls=d>0?'up':d<0?'down':'flat';
-  wStat=`<span class="stat-n ${cls}">${signedText(d,1)} kg</span><span class="stat-l">Gewicht, Woche ${wfi[0]} → Woche ${wla[0]}</span>`;
- }else wStat=`<span class="stat-n flat">–</span><span class="stat-l">Gewicht</span>`;
+  const d=Number((wla[1]-wfi[1]).toFixed(1));
+  wStat=`<span class="stat-n">${signedText(d,1)} kg</span><span class="stat-l">Gewicht, Woche ${wfi[0]} → Woche ${wla[0]}</span>`;
+ }else wStat=`<span class="stat-n">–</span><span class="stat-l">Gewicht</span>`;
  const [sfi,sla]=firstLast('sys'),[dfi,dla]=firstLast('dia');
- const bpStat=(sfi&&sla&&dfi&&dla)?`<span class="stat-n flat">${fmt(sfi[1],0)}/${fmt(dfi[1],0)} → ${fmt(sla[1],0)}/${fmt(dla[1],0)}</span><span class="stat-l">Blutdruck, mmHg</span>`:`<span class="stat-n flat">–</span><span class="stat-l">Blutdruck, mmHg</span>`;
- const ketoneStat=kd.length?`<span class="stat-n flat">${fmt(kd.reduce((s,d)=>s+d.k,0)/kd.length,2)} mmol/l</span><span class="stat-l">Ketone im Schnitt</span>`:`<span class="stat-n flat">–</span><span class="stat-l">Ketone im Schnitt</span>`;
+ const bpStat=(sfi&&sla&&dfi&&dla)?`<span class="stat-n">${fmt(sfi[1],0)}/${fmt(dfi[1],0)} → ${fmt(sla[1],0)}/${fmt(dla[1],0)}</span><span class="stat-l">Blutdruck, mmHg</span>`:`<span class="stat-n">–</span><span class="stat-l">Blutdruck, mmHg</span>`;
+ const ketoneStat=kd.length?`<span class="stat-n">${fmt(kd.reduce((s,d)=>s+d.k,0)/kd.length,2)} mmol/l</span><span class="stat-l">Ketone im Schnitt</span>`:`<span class="stat-n">–</span><span class="stat-l">Ketone im Schnitt</span>`;
  return `<div class="report">
  <div class="report-title"><span class="tag">Auswertung, ${monthsApprox} ${monthsApprox===1?'Monat':'Monate'}</span><h1>Keto-Protokoll</h1><p class="subtitle">${st.name?esc(st.name)+' — ':''}${fd(st.start,{day:'numeric',month:'long',year:'numeric'})} bis ${fd(end,{day:'numeric',month:'long',year:'numeric'})}, Einträge an ${inR.length} von ${N()} Tagen</p><div class="rule"></div>
  <table class="stats"><tr><td>${wStat}</td><td>${bpStat}</td><td>${ketoneStat}</td></tr></table></div>
@@ -3355,9 +3404,9 @@ function renderSet(){
  ${alertRow('pMin','pMax','Puls','/min',st.alerts)}
  <div class="row wide"><label for="al_action"><b>Vorgehen bei Überschreitung</b><small>z. B. „Praxis anrufen: 02452 …”, erscheint auf Blatt und Bericht</small></label><input id="al_action" data-al="action" value="${esc(st.alerts.action)}"></div>
  </details></div>
- <div class="panel" id="commitmentSettings"><details class="fold" ${foldAttr('commitmentSettings')}><summary><h2>90-Tage-Commitment</h2><span class="fold-hint">${st.commitment.enabled?'aktiv':'aus'}</span></summary><p class="sub">Optionaler Begleiter für deinen geplanten Zeitraum. Deine Angaben bleiben auf diesem Gerät, in deinen Backups und, falls verbunden, in deiner Dropbox.</p>
- <label class="commitment-toggle" for="s_commit_enabled"><input id="s_commit_enabled" type="checkbox" data-commit="enabled" ${st.commitment.enabled?'checked':''}>Commitment Mode aktivieren</label>
- <div class="row wide"><label for="s_commit_statement"><b>Mein Commitment</b><small>optional · bis 240 Zeichen · bleibt in den Einstellungen</small></label><textarea id="s_commit_statement" data-commit="statement" maxlength="240" rows="3">${esc(st.commitment.statement)}</textarea></div>
+ <div class="panel" id="commitmentSettings"><details class="fold" ${foldAttr('commitmentSettings')}><summary><h2>90-Tage-Vorsatz</h2><span class="fold-hint">${st.commitment.enabled?'aktiv':'aus'}</span></summary><p class="sub">Optionaler Begleiter für deinen geplanten Zeitraum. Deine Angaben bleiben auf diesem Gerät, in deinen Backups und, falls verbunden, in deiner Dropbox.</p>
+ <label class="commitment-toggle" for="s_commit_enabled"><input id="s_commit_enabled" type="checkbox" data-commit="enabled" ${st.commitment.enabled?'checked':''}>90-Tage-Vorsatz aktivieren</label>
+ <div class="row wide"><label for="s_commit_statement"><b>Mein Vorsatz</b><small>optional · bis 240 Zeichen · bleibt in den Einstellungen</small></label><textarea id="s_commit_statement" data-commit="statement" maxlength="240" rows="3">${esc(st.commitment.statement)}</textarea></div>
  <div class="row wide"><label for="s_commit_reason"><b>Warum ich das mache</b><small>optional · bis 160 Zeichen · kann auf Heute erscheinen</small></label><textarea id="s_commit_reason" data-commit="reason" maxlength="160" rows="2">${esc(st.commitment.reason)}</textarea></div>
  <div class="row wide"><label for="s_commit_rule"><b>Mit meinem Arzt vereinbart</b><small>optional · bis 240 Zeichen · nur deine eigene Formulierung, keine automatische Auswertung</small></label><textarea id="s_commit_rule" data-commit="agreedRule" maxlength="240" rows="2">${esc(st.commitment.agreedRule)}</textarea></div></details></div>
  <div id="setRound" class="panel"><details class="fold" ${foldAttr('setRound')}><summary><h2>Neuer Durchgang</h2></summary><p class="sub">Archiviert den aktuellen Zeitraum vollständig (Tageswerte, Wochenwerte, Labor, Dosisänderungen) und beginnt heute neu. Laufende Medikamente werden unverändert übernommen.</p>

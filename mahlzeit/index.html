@@ -64,8 +64,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 .cell .tx{flex:1;min-width:0}
 .cell .tx b{display:block;font-size:16px;font-weight:500;letter-spacing:-.015em}
 .cell .tx span{display:block;font-size:13px;color:var(--label2);margin-top:1px}
-.cell .add{width:30px;height:30px;border-radius:50%;background:var(--pill);display:grid;place-items:center;flex:0 0 30px;
+.cell .add{position:relative;width:30px;height:30px;border-radius:50%;background:var(--pill);display:grid;place-items:center;flex:0 0 30px;
   color:var(--act);font-size:19px;font-weight:400;line-height:1;transition:transform .15s,background .15s}
+.cell .add::after{content:'';position:absolute;inset:-7px}
 .cell .quickadd:active,.cell .add:active{transform:scale(.86);background:var(--act);color:var(--field)}
 @media (max-width:350px){.cell .menuadd{padding:0 8px}}
 .cellactions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
@@ -122,7 +123,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 .grabber{width:36px;height:5px;border-radius:3px;background:var(--label3);margin:8px auto 0}
 .sheethead{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px}
 .sheethead h2{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0}
-.sheethead button{color:var(--act);font-size:17px;font-weight:600}
+.sheethead button{min-height:44px;margin:-12px -10px;padding:0 10px;color:var(--act);font-size:17px;font-weight:600}
 .sheetsub{padding:0 20px;font-size:14px;color:var(--label2);line-height:1.4;margin:2px 0 14px}
 .sheetpad{padding:0 16px}
 
@@ -373,9 +374,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
 <section class="lab" id="lab" aria-live="polite"><div class="labinner" id="labinner"></div></section>
 <section class="win" id="win" aria-live="polite"><div class="wininner" id="wininner"></div></section>
 
-<div class="sheet" id="cartsheet"><div class="sheetbody">
+<div class="sheet" id="cartsheet" role="dialog" aria-modal="true" aria-labelledby="cartheading"><div class="sheetbody">
   <div class="grabber"></div>
-  <div class="sheethead"><h2>Bestellung</h2><button id="cartclose">Fertig</button></div>
+  <div class="sheethead"><h2 id="cartheading">Bestellung</h2><button id="cartclose">Fertig</button></div>
   <p class="sheetsub">Vor dem Absenden kommt der Befund.</p>
   <div class="group" id="cartlist"></div>
   <div class="sheetpad" style="margin-top:18px"><button class="btn" id="tobefund" style="width:100%">Bestellen</button></div>
@@ -388,16 +389,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
   <div id="menubuilder"></div>
 </div></div>
 
-<div class="sheet" id="trigsheet"><div class="sheetbody">
+<div class="sheet" id="trigsheet" role="dialog" aria-modal="true" aria-labelledby="trigH" aria-describedby="trigSub"><div class="sheetbody">
   <div class="grabber"></div>
   <div class="sheethead"><h2 id="trigH">Kurz festhalten</h2><button id="trigskip">Überspringen</button></div>
   <p class="sheetsub" id="trigSub">Was war gerade los?</p>
   <div class="trigs" id="trigs"></div>
 </div></div>
 
-<div class="sheet" id="statssheet"><div class="sheetbody">
+<div class="sheet" id="statssheet" role="dialog" aria-modal="true" aria-labelledby="statsheading"><div class="sheetbody">
   <div class="grabber"></div>
-  <div class="sheethead"><h2>Bilanz</h2><button id="statsclose">Fertig</button></div>
+  <div class="sheethead"><h2 id="statsheading">Bilanz</h2><button id="statsclose">Fertig</button></div>
   <p class="sheetsub">Was die Abbrüche bisher gebracht haben.</p>
   <div class="card" style="text-align:center;padding:24px 16px">
     <div class="hero-n" id="sStreak">0</div><div class="hero-u" id="sStreakL">Tage ohne</div>
@@ -415,9 +416,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2.5px so
   <div class="sheetpad"><button class="btn" id="opensettings" style="width:100%;background:var(--sys-fill);color:var(--act)">Einstellungen</button></div>
 </div></div>
 
-<div class="sheet" id="setsheet"><div class="sheetbody">
+<div class="sheet" id="setsheet" role="dialog" aria-modal="true" aria-labelledby="setheading"><div class="sheetbody">
   <div class="grabber"></div>
-  <div class="sheethead"><h2>Einstellungen</h2><button id="setclose">Fertig</button></div>
+  <div class="sheethead"><h2 id="setheading">Einstellungen</h2><button id="setclose">Fertig</button></div>
   <p class="sheetsub">Der Befund rechnet und redet mit diesen Angaben.</p>
   <div class="formgroup">
     <div class="frow"><label for="wKg">Gewicht</label><input id="wKg" type="number" inputmode="decimal" min="35" max="250" step="1" placeholder="kg"></div>
@@ -907,15 +908,18 @@ function showWin(t){
 }
 
 /* ── sheets & wiring ── */
-const syncBodyScroll=()=>{document.body.style.overflow=document.querySelector('.sheet.on')||$('#confirm').classList.contains('on')||$('#lab').classList.contains('on')||$('#win').classList.contains('on')?'hidden':'';};
+// While something lies over the page, the page neither scrolls nor takes the focus.
+const syncBodyScroll=()=>{const over=!!document.querySelector('.sheet.on,#confirm.on,#lab.on,#win.on');document.body.style.overflow=over?'hidden':'';
+  document.querySelectorAll('.screen,.toolbar,.bar').forEach(el=>{el.inert=over;});$('#lab').inert=$('#trigsheet').classList.contains('on');};
+let sheetReturnFocus=null;
 const canOpenSheet=i=>{
   if(i==='#menusheet')return flow.state===FLOW.BROWSING&&!$('#confirm').classList.contains('on')&&!$('#lab').classList.contains('on')&&!$('#win').classList.contains('on')&&!$('#trigsheet').classList.contains('on');
   if(i==='#trigsheet')return flow.state===FLOW.REFLECTION&&$('#lab').classList.contains('on')&&!$('#confirm').classList.contains('on')&&!$('#win').classList.contains('on');
   if(i==='#cartsheet')return flow.state===FLOW.CART_REVIEW&&!$('#confirm').classList.contains('on')&&!$('#lab').classList.contains('on')&&!$('#win').classList.contains('on')&&!$('#trigsheet').classList.contains('on');
   return ['#statssheet','#setsheet'].includes(i)&&flow.state===FLOW.BROWSING&&!$('#confirm').classList.contains('on')&&!$('#lab').classList.contains('on')&&!$('#win').classList.contains('on')&&!$('#trigsheet').classList.contains('on');
 };
-const openSheet=i=>{const sh=$(i);if(!sh||!canOpenSheet(i))return false;if(i!=='#trigsheet')document.querySelectorAll('.sheet.on').forEach(x=>x.classList.remove('on'));if(i!=='#menusheet')menuDraft=null;sh.classList.add('on');syncBodyScroll();return true;};
-const closeSheet=(i,requiredCompletion=false)=>{if(i==='#menusheet'){closeMenu();return true;}const sh=$(i);if(!sh||i==='#trigsheet'&&flow.state===FLOW.REFLECTION&&!requiredCompletion){syncBodyScroll();return false;}sh.classList.remove('on');syncBodyScroll();return true;};
+const openSheet=i=>{const sh=$(i);if(!sh||!canOpenSheet(i))return false;if(i!=='#trigsheet')document.querySelectorAll('.sheet.on').forEach(x=>x.classList.remove('on'));if(i!=='#menusheet')menuDraft=null;if(document.activeElement?.closest('.screen,.toolbar'))sheetReturnFocus=document.activeElement;sh.classList.add('on');syncBodyScroll();sh.querySelector('.sheethead button').focus({preventScroll:true});return true;};
+const closeSheet=(i,requiredCompletion=false)=>{if(i==='#menusheet'){closeMenu();return true;}const sh=$(i);if(!sh||i==='#trigsheet'&&flow.state===FLOW.REFLECTION&&!requiredCompletion){syncBodyScroll();return false;}const wasOpen=sh.classList.contains('on');sh.classList.remove('on');syncBodyScroll();if(wasOpen&&sheetReturnFocus?.isConnected)sheetReturnFocus.focus({preventScroll:true});return true;};
 const renderCart=()=>{$('#cartlist').innerHTML=cart.map((i,ix)=>`<div class="cell"><span class="ico">${i.e}</span><span class="tx"><b>${i.n}</b><span>${eur(i.p)} · ${fmt(i.kcal)} kcal</span></span><button class="add" data-ix="${ix}" aria-label="entfernen" style="color:var(--bad)">−</button></div>`).join('');};
 const openCart=()=>{if(flow.state!==FLOW.BROWSING)return;renderCart();transitionFlow(FLOW.CART_REVIEW);if(!openSheet('#cartsheet'))transitionFlow(FLOW.BROWSING);};
 const closeCart=()=>{closeSheet('#cartsheet');if(flow.state===FLOW.CART_REVIEW)transitionFlow(FLOW.BROWSING);};

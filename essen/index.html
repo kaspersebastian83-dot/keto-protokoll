@@ -231,7 +231,7 @@ $('#view').addEventListener('click',e=>{
  if(b.dataset.recipe)go('rezepte/'+b.dataset.recipe);
  else if(b.dataset.goto)go(b.dataset.goto);
  else if(b.id==='pricesBtn'){prices=!prices;render();$('#pricesBtn').focus()}
- else if(b.id==='prepReset'){if(change(s=>{s.prep=[]}))render()}
+ else if(b.id==='prepReset'){if(confirm('Alle Haken beim Vorkochen entfernen?')&&change(s=>{s.prep=[]}))render()}
  else if(b.id==='shopReset'){if(confirm('Alle Haken der Einkaufsliste entfernen?')&&change(s=>{s.shop.done=[]})){render();window.scrollTo(0,0)}}
  else if(b.dataset.remove){if(change(s=>{s.shop.own=s.shop.own.filter(i=>i.id!==b.dataset.remove)}))render()}
 });

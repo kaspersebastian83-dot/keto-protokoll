@@ -61,10 +61,10 @@
 .g-tape .g-day{fill:#0A5DC7}
 .g-brass{fill:#C9A24A;stroke:#7E5F1C;stroke-width:1.2}.g-edge{stroke:#F3DC9A;stroke-width:2}.g-rivet{fill:#F3DC9A;stroke:#7E5F1C;stroke-width:1}
 .g-ghost{fill:none;stroke:var(--text);stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round;opacity:0;transition:opacity .5s}.saved .g-ghost{opacity:.6}
-.g-print{position:absolute;left:50%;top:9%;transform:translateX(-50%);display:flex;align-items:baseline;justify-content:center;gap:1cqw;color:#fff;cursor:text}
-.morning-check .mc-inputs .g-print input{flex:none;width:33cqw;min-height:0;padding:0;border:0;border-bottom:2px solid rgba(255,255,255,.55);border-radius:0;background:none;box-shadow:none;color:#fff;font:700 12.6cqw/1.2 var(--font);letter-spacing:-.04em;text-align:center;-webkit-user-select:text;user-select:text}
-.g-print input:focus{outline:0;border-color:#fff}.g-print span{font-size:max(12px,4.8cqw)}
-.idle .g-print input{opacity:.72}
+.g-print{position:absolute;left:50%;top:9%;transform:translateX(-50%);display:flex;align-items:baseline;justify-content:center;gap:1cqw;color:var(--text);cursor:text}
+.morning-check .mc-inputs .g-print input{flex:none;width:33cqw;min-height:0;padding:0;border:0;border-bottom:2px solid var(--line);border-radius:0;background:none;box-shadow:none;color:inherit;font:700 12.6cqw/1.2 var(--font);letter-spacing:-.04em;text-align:center;-webkit-user-select:text;user-select:text}
+.g-print input:focus{outline:0;border-color:var(--ink)}.g-print span{font-size:max(12px,4.8cqw)}
+.idle .g-print input{opacity:.8}
 .geraet .g-pocket{position:absolute;bottom:3%;width:23%;height:17%;min-height:44px;border:2px dashed rgba(255,255,255,.55);border-top-style:solid;border-radius:3cqw 3cqw 7cqw 7cqw;background:var(--g-pocket);font-size:1.1rem;font-weight:650}
 .g-pocket:active{transform:translateY(2px)}.g-pocket.less{left:22.5%}.g-pocket.more{right:22.5%}
 
@@ -91,4 +91,16 @@
 .mc-sound:focus-visible{outline:2px solid var(--ink)}
 .mc-sound svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .mc-sound[aria-pressed="true"] .off,.mc-sound[aria-pressed="false"] .on{display:none}
+/* Quer gehaltenes Telefon: Gerät links, Text und Knöpfe rechts daneben, damit der Knopf ohne Scrollen erreichbar ist. */
+@media (max-height:520px) and (min-width:560px){
+ .morning-check.with-device[open]{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto auto;column-gap:22px;width:min(760px,calc(100vw - 24px))}
+ .morning-check.with-device form{display:contents}
+ .morning-check.with-device>*,.morning-check.with-device form>*{grid-column:2}
+ .morning-check.with-device .mc-inputs.device{grid-column:1;grid-row:1/-1;align-self:center;margin:0;--low:calc(100vh - 60px)}
+ @supports (height:1dvh){.morning-check.with-device .mc-inputs.device{--low:calc(100dvh - 60px)}}
+ .morning-check.with-device .geraet{width:min(46vw,var(--low)*.97)}
+ .morning-check.with-device .geraet.band{width:min(46vw,var(--low)*1.16)}
+ .morning-check.with-device #mcTitle,.morning-check.with-device #wtTitle{padding-right:44px}
+ .mc-say{align-self:center;text-align:left}.mc-week{justify-content:flex-start}
+}
 @media (prefers-reduced-motion:reduce){.geraet *{animation:none!important;transition:none!important}}
