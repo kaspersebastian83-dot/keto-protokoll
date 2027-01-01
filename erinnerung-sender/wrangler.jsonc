@@ -1,0 +1,11 @@
+{
+  "name": "keto-erinnerung",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Address of the app. Only pages from there may talk to the sender.
+  "vars": { "APP_URL": "https://kaspersebastian83-dot.github.io/keto-protokoll/" },
+  "durable_objects": { "bindings": [{ "name": "REMINDERS", "class_name": "Reminders" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reminders"] }]
+}

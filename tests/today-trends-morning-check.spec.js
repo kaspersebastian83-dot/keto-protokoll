@@ -137,7 +137,7 @@ test.describe('Morning check', () => {
     await expect(page.locator('#mcSay')).toContainText('127/81 mmHg, Puls 64');
     await page.click('#mcNext');
 
-    await expect(page.locator('#mcTitle')).toHaveText('Check beendet');
+    await expect(page.locator('#mcTitle')).toHaveText('Der Tag zählt');
     await expect(page.locator('#mcHint')).toHaveText('4 von 5 vorgesehenen Messungen erfasst.');
     await page.click('#mcNext');
     await expect(dialog).toBeHidden();

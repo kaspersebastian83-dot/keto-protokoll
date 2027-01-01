@@ -42,7 +42,7 @@ it silently, no PWA install prompt and no offline support in that case.
 ## Data & privacy
 
 - All entries live in the browser's localStorage on the device you use, and nothing ends up in this repository.
-  Nothing is sent anywhere unless you connect your own Dropbox (see below).
+  Nothing is sent anywhere unless you connect your own Dropbox or your own reminder sender (see below).
 - Backup import can keep a browser-local recovery snapshot of the state that existed immediately before import. This remains local and is separate from exported backups.
 - Phone and PC have separate storage. Connect Dropbox on both, or use *Einstellungen → Backup speichern / laden*, to move data between devices.
 - Backups (`*.json`) and exports (`*.csv`) are git-ignored on purpose. Keep them out of the repo.
@@ -60,6 +60,13 @@ In the [Dropbox App Console](https://www.dropbox.com/developers/apps) that app n
 - the redirect URI `https://kaspersebastian83-dot.github.io/keto-protokoll/`
 - the permissions `files.content.read` and `files.content.write`
 
+## Reminder
+
+*Einstellungen → Erinnerung* lets the phone remind you in the morning, and in the evening if the day is still empty.
+On an iPhone this works only in the app on the Home Screen. A page on GitHub Pages cannot notify while it is closed, so a
+small sender does it. It runs in your own Cloudflare account; [`erinnerung-sender/`](erinnerung-sender/README.md) holds it
+and the setup. It learns the push address of the phone, the time zone, the two times and the last day with an entry, but no values.
+
 ## Structure
 
 - `bereiche.css` – the shared look of every page: font, colours for light and dark, bar at the bottom, tabs under the title, orb and link rows
@@ -68,6 +75,7 @@ In the [Dropbox App Console](https://www.dropbox.com/developers/apps) that app n
 - `orb.js` – draws the ribbed orb that shows progress on Heute, in the week plan, in Gym and in Mahlzeit
 - `geraete.js`, `geraete.css` – the scale and the blood pressure monitor for entering values in the Morgen-Check, and the tape measure in the weekly check-in
 - `sync.js`, `sync-merge.js` – the optional Dropbox sync: sign-in and transfer, and combining two copies of the data
+- `erinnerung.js` – which days count as kept, and the optional reminder; `erinnerung-sender/` – the Cloudflare Worker that sends it
 - `fonts/` – Inter, served locally (SIL Open Font License, `fonts/OFL.txt`)
 - `index.html` – the protocol (HTML, CSS, vanilla JS)
 - `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` – PWA install + offline support
@@ -92,6 +100,8 @@ In the [Dropbox App Console](https://www.dropbox.com/developers/apps) that app n
 - Tracking periods: extend an active period, archive a period, start a new period, regenerate archived reports, and compare the current period descriptively with an archived period
 - Curated literature references are included in the doctor report
 - Print: weekly A4 landscape fridge sheet, final doctor report, and saving as PDF through the browser print dialog
+- Kept days: one entry is enough for a day to count. Heute shows the last seven days and welcomes you back after a gap
+- Optional reminder in the morning, and in the evening while the day is empty
 - Optional sync of all areas between devices through your own Dropbox
 - Data safety: local storage, JSON backup and restore, browser-local recovery around backup import, CSV export, schema migration, backup reminders, and persistent-storage request where supported
 - Installable PWA: home-screen installation, offline support, and GitHub Pages compatibility

@@ -368,6 +368,15 @@ html{scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));scroll-p
 .tt-note{font-size:.75rem;margin-top:8px}
 .mc-launch{margin:4px 0 12px}
 .mc-launch[hidden]{display:none}
+/* The last seven days: filled if anything was entered, a ring for today. */
+.kept{margin:2px 0 14px}
+.kept-row{display:flex;justify-content:space-between;gap:6px}
+.kept-row i{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;font-style:normal;font-size:.75rem;line-height:1.2;color:var(--muted)}
+.kept-row i::before{content:"";box-sizing:border-box;width:14px;height:14px;border:2px solid var(--soft);border-radius:50%}
+.kept-row i.on::before{border-color:var(--keto);background:var(--keto)}
+.kept-row i.now{color:var(--text);font-weight:650}
+.kept-row i.now:not(.on)::before{border-color:var(--ink)}
+#setRemind a{color:var(--ink)}
 /* The day as a path: one mark per step, joined by a line. Green is done, blue is next. */
 .mark{display:none}
 .path .step{position:relative;padding-top:4px;padding-bottom:4px;border-bottom:0}
@@ -639,12 +648,13 @@ details.fold>summary:has(.fold-hint)::after{margin-left:0}
 <script src="essen-daten.js"></script>
 <script src="sync-merge.js"></script>
 <script src="sync.js"></script>
+<script src="erinnerung.js"></script>
 <script>
 const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
 const GYM_KEY='gymlog.v1',MAHLZEIT_KEY='mahlzeit.v1'; // owned by gym/ and mahlzeit/
 const CORRUPT_PREFIX='ketoProtokoll_corrupt_';
-const VERSION='1.28.0'; // keep in sync with package.json, package-lock.json, and sw.js
+const VERSION='1.29.0'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
@@ -1006,7 +1016,7 @@ function persistState(state=S){
   localStorage.setItem(KEY,serialized);
   const isNew=serialized!==lastPersistedRaw;
   lastPersistedRaw=serialized;
-  if(isNew)window.KetoSync?.changed('protokoll');
+  if(isNew){window.KetoSync?.changed('protokoll');window.KetoReminder?.changed()}
   return true;
  }catch(e){return false}
 }
@@ -1441,6 +1451,7 @@ function morningCheckTell(){
    const hit=(milestonePlan()?.milestones||[]).filter(m=>m.reachedOn===mcDate);
    say=`<p><b>${hit.length?`Etappe erreicht: ${hit.map(m=>`${fmt(m.value,1)} kg`).join(', ')}`:avg==null?`${fmt(d.w,2)} kg eingetragen`:`7-Tage-Mittel ${fmt(avg,1)} kg`}</b>${change?`<br>${delta===0?'wie in der Vorwoche':`${fmt(Math.abs(delta),1)} kg ${delta<0?'weniger':'mehr'} als in der Vorwoche`}`:''}</p>`;
   }else say=`<p><b>${fmt(d.sys,0)}/${fmt(d.dia,0)} mmHg${step.pulse&&d.p!=null?`, Puls ${fmt(d.p,0)}`:''}</b>${d.sys1!=null&&d.sys2!=null?`<br>aus ${fmt(d.sys1,0)}/${fmt(d.dia1,0)} und ${fmt(d.sys2,0)}/${fmt(d.dia2,0)}`:''}</p>`;
+  if(step.id==='w'&&mcIndex<mcSteps.length-1)say=say.replace('</p>','<br><span class="sub">Damit zählt der Tag.</span></p>');
   say+=morningCheckWeek(step.id);
  }else if(step.id==='w'){
   const v=read('w');if(v!=null)button=`${fmt(v,2)} kg eintragen`;
@@ -1480,7 +1491,7 @@ function morningCheckRender(){
  if(done){
   const due=dueMeasurementIds(mcDate),complete=due.filter(id=>measurementComplete(id,d)).length;
   $('#mcStep').textContent='Morgen-Check';
-  $('#mcTitle').textContent=complete===due.length?'Alles erfasst':'Check beendet';
+  $('#mcTitle').textContent=complete===due.length?'Alles erfasst':dayIsKept(mcDate)?'Der Tag zählt':'Check beendet';
   $('#mcHint').textContent=`${complete} von ${due.length} vorgesehenen Messungen erfasst.`;
   const alerts=hasAlertsSet(mcDate)&&checkAlerts(d,mcDate).length>0;
   const avg=typeof d.w==='number'?weightAvgChange(mcDate):null;
@@ -1821,7 +1832,7 @@ function renderDay(){
  const isToday=curDate===today();
  // On today every section is a fold and a step of the day's path; other days keep the plain form.
  const section=(id,title,body,attrs)=>isToday?dayFold(id,title,body,attrs):`<div class="panel" ${attrs||''}><h2>${title}</h2>${body}</div>`;
- if(isToday)h+=`<section class="hero overview" id="overview" aria-label="Heute im Überblick"><div class="orb"></div><div id="nextText" aria-live="polite"></div></section><div class="btns mc-launch" id="nextAct"></div>`;
+ if(isToday)h+=`<section class="hero overview" id="overview" aria-label="Heute im Überblick"><div class="orb"></div><div id="nextText" aria-live="polite"></div></section><div class="btns mc-launch" id="nextAct"></div><div class="kept" id="keptDays"></div>`;
  let morning;
  if(quick){
   const due=dueMeasurementIds(curDate),extra=MEASUREMENT_IDS.filter(id=>!due.includes(id));
@@ -1881,6 +1892,24 @@ function mahlzeitStatus(){
  const n=dates.length?diffDays(dates.at(-1),today()):0;
  return {value:n===1?'1 Tag':`${n} Tage`,share:n/(MAHLZEIT_GOALS.find(goal=>goal>n)||n),text:n===1?'1 Tag ohne':`${n} Tage ohne`};
 }
+/* ---------- kept days ---------- */
+// One entry is enough for a day to count. No streak: a missed day stays a gap in the row and breaks nothing.
+const KEPT_SHOWN=7,GAP_DAYS=2;
+function dayIsKept(ds,eaten=readArea(AREAS.essen.key)?.eaten){return window.KetoReminder?KetoReminder.kept(ds,S.days,eaten):!!S.days[ds]&&Object.keys(S.days[ds]).length>0}
+function keptDaysHTML(){
+ const t=today(),start=S.settings.start,eaten=readArea(AREAS.essen.key)?.eaten;
+ const days=Array.from({length:KEPT_SHOWN},(_,i)=>addDays(t,i-KEPT_SHOWN+1)).filter(ds=>ds>=start);
+ if(!days.length)return '';
+ const on=days.map(ds=>dayIsKept(ds,eaten)),n=on.filter(Boolean).length;
+ const dots=days.map((ds,i)=>`<i class="${on[i]?'on':''}${ds===t?' now':''}">${ISO_WEEKDAYS[isoWeekday(ds)-1][0]}</i>`).join('');
+ return `<div class="kept-row" role="img" aria-label="${n} von ${days.length} ${days.length===1?'Tag':'Tagen'} mit Eintrag, heute ${on.at(-1)?'schon dabei':'noch offen'}">${dots}</div>`;
+}
+// Full days without any entry since the last one; 0 if there has never been an entry in this round.
+function daysMissed(){
+ const t=today(),eaten=readArea(AREAS.essen.key)?.eaten;
+ for(let ds=addDays(t,-1),n=0;ds>=S.settings.start;ds=addDays(ds,-1),n++)if(dayIsKept(ds,eaten))return n;
+ return 0;
+}
 // The head of today: the orb, the next step with one button, and one short status per step of the path.
 // Only counts what is already stored or ticked.
 function renderOverview(){
@@ -1915,8 +1944,14 @@ function renderOverview(){
   el.dataset.state=id===next?'next':(id==='gym'?gym.done:p&&p[1]&&p[0]===p[1])?'done':'';
  });
  const meal=plan.find(m=>!ate.includes(m.slot)),left=due.length-done;
+ const kept=dayIsKept(today()),row=$('#keptDays'),rowHTML=keptDaysHTML();
+ if(row&&row.innerHTML!==rowHTML)row.innerHTML=rowHTML;
+ const stands=left===1?'1 Messung steht noch an.':`${left} Messungen stehen noch an.`;
+ // An empty day asks for one thing only. The sections below still show everything that is planned.
+ const enough=due.includes('w')?'Dein Gewicht reicht, damit der Tag zählt.':'Ein Wert reicht, damit der Tag zählt.';
  const NEXT={
-  due:()=>['Morgen-Check',left===1?'1 Messung steht an.':`${left} Messungen stehen an.`,'<button type="button" class="btn primary" id="morningCheckOpen">Morgen-Check starten</button>'],
+  due:()=>[!kept&&daysMissed()>=GAP_DAYS?'Schön, dass du wieder da bist':'Morgen-Check',kept?`Heute zählt schon. ${stands}`:enough,
+   `<button type="button" class="btn primary" id="morningCheckOpen">Morgen-Check ${done?'fortsetzen':'starten'}</button>`],
   meds:()=>['Medikamente',`${taken} von ${meds.length} eingetragen.`,'<button type="button" class="btn primary" data-next-open="meds">Medikamente eintragen</button>'],
   plan:()=>[`${meal.label}: ${esc(meal.name)}`,`${eaten} von ${meals} Mahlzeiten gegessen.`,`<button type="button" class="btn primary" data-next-meal="${meal.slot}">Als gegessen abhaken</button>`],
   diary:()=>['Über den Tag','Kohlenhydrate, Energie, Hunger und Plan festhalten.','<button type="button" class="btn primary" data-next-open="diary">Tag eintragen</button>'],
@@ -3363,6 +3398,38 @@ function syncPanelHTML(){
  return `<div id="setSync" class="panel"><details class="fold" ${foldAttr('setSync')}><summary><h2>Abgleich mit Dropbox</h2><span class="fold-hint">${hint}</span></summary>${text}${!s.connected&&syncSignInText?`<p class="sub" role="alert">${esc(syncSignInText)}</p>`:''}
  <div class="btns">${main}${s.connected?'<button type="button" class="btn" id="syncOff">Trennen</button>':''}</div></details></div>`;
 }
+/* ---------- reminder (erinnerung.js) ---------- */
+let remindDraft={},remindText='',remindBusy=false;
+function remindPanelHTML(){
+ if(!window.KetoReminder)return '';
+ const s=KetoReminder.status(),clock=t=>t?`${t} Uhr`:'',hint=!s.on?'aus':s.text?'Problem':[s.morning,s.evening].filter(Boolean).map(clock).join(' · ');
+ const time=(id,label,note,value)=>`<div class="row"><label for="${id}"><b>${label}</b><small>${note}</small></label><input id="${id}" type="time" value="${esc(remindDraft[id]??value)}"></div>`;
+ const times=time('remindMorning','Morgens','am besten, wenn du auf die Waage steigst',s.morning)+time('remindEvening','Abends','nur, wenn der Tag noch leer ist',s.evening);
+ let body;
+ if(!s.supported)body='<p class="sub">Mitteilungen gehen auf dem iPhone nur in der App vom Home-Bildschirm. In Safari auf „Teilen“ tippen, dann „Zum Home-Bildschirm“, und die Erinnerung dort einschalten.</p>';
+ else if(!s.on)body=`<p class="sub">Optional. Dein Handy meldet sich morgens, und abends nur, wenn du noch nichts eingetragen hast. Dafür brauchst du einen kleinen Sender in deinem eigenen Cloudflare-Konto. Er erfährt die Uhrzeiten und ob heute schon etwas eingetragen ist, aber keine Werte.</p>
+ <div class="row wide"><label for="remindAddress"><b>Adresse deines Senders</b><small><a href="https://github.com/kaspersebastian83-dot/keto-protokoll/tree/main/erinnerung-sender#readme" target="_blank" rel="noopener">So richtest du ihn einmal ein</a></small></label><input id="remindAddress" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…" value="${esc(remindDraft.remindAddress||'')}"></div>
+ ${times}<div class="btns"><button type="button" class="btn primary" id="remindOn" ${remindBusy?'disabled':''}>Erinnerung einschalten</button></div>`;
+ else body=`<p class="sub">Dein Handy meldet sich morgens, und abends nur, wenn du noch nichts eingetragen hast. Ein leeres Feld schaltet die Uhrzeit aus.</p>
+ ${times}<div class="btns"><button type="button" class="btn" id="remindTest" ${remindBusy?'disabled':''}>Probe senden</button><button type="button" class="btn" id="remindOff" ${remindBusy?'disabled':''}>Ausschalten</button></div>`;
+ const say=remindText||s.text;
+ return `<div id="setRemind" class="panel"><details class="fold" ${foldAttr('setRemind')}><summary><h2>Erinnerung</h2><span class="fold-hint">${hint}</span></summary>${body}<p class="sub" id="remindSay" role="status">${esc(say)}</p></details></div>`;
+}
+function refreshRemind(){const el=$('#setRemind');if(el&&curTab==='set')el.outerHTML=remindPanelHTML()}
+const remindTimes=()=>({morning:$('#remindMorning').value,evening:$('#remindEvening').value});
+async function remindRun(work){
+ if(remindBusy)return;
+ const running=work(); // at once: the phone asks for permission only inside the tap
+ remindBusy=true;remindText='Einen Moment …';refreshRemind();
+ const result=await running;
+ remindBusy=false;remindText=result.text;if(result.ok)remindDraft={};
+ refreshRemind();
+}
+window.addEventListener('ketoerinnerung:state',()=>{
+ if(remindBusy)return;
+ remindText=''; // an old "ist an" must not hide a new problem
+ if(!$('#setRemind')?.contains(document.activeElement)||document.activeElement.tagName!=='INPUT')refreshRemind();
+});
 function renderSet(){
  const st=S.settings;
  const alertCount=['sysMin','sysMax','diaMin','diaMax','gMin','gMax','pMin','pMax'].filter(k=>st.alerts[k]!=null&&st.alerts[k]!=='').length;
@@ -3387,6 +3454,7 @@ function renderSet(){
  <p class="sub" id="storageLine">${storageStatusLine()}</p>
  <div class="btns"><button type="button" class="btn primary" id="exp">Backup speichern</button><button type="button" class="btn" id="imp">Backup laden</button><button type="button" class="btn" id="csv">Tageswerte als CSV</button></div>${recoveryLine}${corruptLine}</details></div>
  ${syncPanelHTML()}
+ ${remindPanelHTML()}
  <div id="setMeds" class="panel scroll med-settings"><details class="fold" ${foldAttr('setMeds')}><summary><h2>Medikamente</h2><span class="fold-hint">${st.meds.filter(m=>!m.stoppedAt).length||'keine'}</span></summary><p class="sub">Einmal definieren, im Tagesprotokoll täglich abhaken. Bei Wiederaufnahme nach einem Stopp einen neuen Eintrag hinzufügen.</p><table class="labtbl medtbl"><thead><tr><th>Name</th><th>Dosis</th><th>Kategorie</th><th></th><th></th></tr></thead><tbody>
  ${st.meds.map((m,i)=>{const locked=m.stoppedAt||medHasHistory(m.id);return `<tr><td><input data-mi="${i}" data-mk="name" value="${esc(m.name)}" aria-label="Name" placeholder="Name" ${locked?'readonly':''}>${locked?'<small class="sub">Historischer Eintrag</small>':''}${m.stoppedAt?`<small class="sub">Beendet ab ${fd(m.stoppedAt)}</small>`:''}</td><td style="width:100px"><input data-mi="${i}" data-mk="dose" value="${esc(m.dose)}" aria-label="Dosis" placeholder="Dosis" ${locked?'readonly':''}></td><td style="width:150px"><select data-mi="${i}" data-mk="category" aria-label="Kategorie" ${locked?'disabled':''}><option value="Medikament" ${m.category==='Medikament'?'selected':''}>Medikament</option><option value="Nahrungsergänzung" ${m.category==='Nahrungsergänzung'?'selected':''}>Nahrungsergänzung</option></select></td><td style="width:100px">${m.stoppedAt?'':`<button type="button" class="btn" data-mdose="${i}" style="padding:4px 8px;font-size:.85rem">Dosis geändert</button>`}</td><td style="width:36px">${m.stoppedAt?'':`<button type="button" class="btn" data-mdel="${i}" aria-label="${esc(m.name)} beenden oder entfernen" style="padding:4px 8px">✕</button>`}</td></tr>`}).join('')}
  </tbody></table><div class="btns"><button type="button" class="btn" id="medAdd">Medikament hinzufügen</button></div></details></div>
@@ -3449,8 +3517,14 @@ function editableMeasurementSchedule(){
  if(!validMeasurementSchedule(S.settings.measurementSchedule))S.settings.measurementSchedule=defaultMeasurementSchedule();
  return S.settings.measurementSchedule;
 }
+$('#v-set').addEventListener('input',e=>{if(e.target.closest('#setRemind'))remindDraft[e.target.id]=e.target.value});
 $('#v-set').addEventListener('change',e=>{
  const t=e.target,k=t.dataset.s;
+ if(t.closest('#setRemind')){
+  remindDraft[t.id]=t.value;
+  if(KetoReminder.status().on)remindRun(()=>KetoReminder.setTimes(remindTimes()));
+  return;
+ }
  if(t.id==='s_goal'||t.id==='s_goal_step'){
   const raw=$('#s_goal').value.trim(),weight=raw===''?null:num(raw),step=+$('#s_goal_step').value;
   if(raw===''){if(t.id==='s_goal'){S.settings.goal=null;save('Ziel entfernt');renderSet()}return}
@@ -3520,6 +3594,9 @@ $('#v-set').addEventListener('click',e=>{
  }
  if(id==='syncConnect'){syncSignInText='';KetoSync.connect();return}
  if(id==='syncNow'){KetoSync.syncNow();return}
+ if(id==='remindOn'){const address=$('#remindAddress').value,times=remindTimes();remindRun(()=>KetoReminder.turnOn(address,times));return}
+ if(id==='remindTest'){remindRun(()=>KetoReminder.test());return}
+ if(id==='remindOff'){remindRun(()=>KetoReminder.turnOff());return}
  if(id==='syncOff'){if(confirm('Dropbox trennen? Die Daten bleiben auf diesem Gerät und in deiner Dropbox, werden aber nicht mehr abgeglichen.'))KetoSync.disconnect();return}
  if(id==='exp'){doExportBackup();renderSet();renderHead()}
  if(id==='imp')$('#importFile').click();
@@ -3761,7 +3838,20 @@ function hashTab(){
  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
  return tab;
 }
-window.addEventListener('hashchange',()=>{const tab=hashTab();if(tab){flushPendingEdit();show(tab);window.scrollTo(0,0)}}); // keep what is being typed: the view is drawn again
+// A tap on a reminder leads straight to the one thing it asks for (see sw.js).
+const REMINDER_LINK={'morgen-check':()=>{const b=$('#morningCheckOpen');if(b)morningCheckOpen(b)},abend:()=>{if(!dayIsKept(today()))openDaySection('diary')}};
+function openReminder(name){
+ const open=REMINDER_LINK[name];if(!open)return false;
+ if(document.querySelector('dialog[open]')||pendingEdits.has(document.activeElement))return true; // the user is already entering something
+ curDate=today();show('day');window.scrollTo(0,0);open();return true;
+}
+function hashReminder(){
+ const name=location.hash.slice(1);if(!REMINDER_LINK[name])return false;
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ return openReminder(name);
+}
+try{navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='erinnerung')openReminder(e.data.to)})}catch(e){}
+window.addEventListener('hashchange',()=>{if(hashReminder())return;const tab=hashTab();if(tab){flushPendingEdit();show(tab);window.scrollTo(0,0)}}); // keep what is being typed: the view is drawn again
 $('#strip').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(!b)return;curDate=b.dataset.date;show('day')});
 $('#nudge').addEventListener('click',e=>{
  const id=e.target.dataset.section;if(!id)return;
@@ -3868,7 +3958,7 @@ async function checkStorage(){
  if(curTab==='set')renderSet();
 }
 checkStorage();
-{const tab=hashTab();if(tab&&tab!=='day')show(tab)} // opened from another part; down here every view can render
+if(!hashReminder()){const tab=hashTab();if(tab&&tab!=='day')show(tab)} // opened from another part; down here every view can render
 
 /* Registers sw.js for offline support. Only takes effect over HTTPS (e.g. GitHub
    Pages) — 'serviceWorker' is undefined under file://, so this silently no-ops
