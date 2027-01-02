@@ -99,6 +99,20 @@ test('signing in needs no secret, clears the code from the address and uploads a
   expect((await stored(page)).abgleich).toBeUndefined();
 });
 
+test('a file with fasts is marked as new, even if Heute was not opened since the update', async ({ browser }) => {
+  const box = fakeDropbox(), page = await device(browser, box, round({ days: { [today()]: { w: 80 } } }));
+  await connect(page);
+  // Before the update: old numbers in the file, here and in the last common version.
+  box.write({ ...box.data(), dataVersion: 7, abgleich: { ...box.data().abgleich, version: 1 } });
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem(KEY)); s.dataVersion = 7; localStorage.setItem(KEY, JSON.stringify(s)); });
+  await page.goto('/essen/index.html#fasten');
+  await page.locator('#fastBtn').click();
+  await syncNow(page);
+  await expect.poll(() => box.data().bereiche?.essen?.fasts?.length).toBe(1);
+  expect(box.data().abgleich.version).toBe(2);
+  expect(box.data().days[today()].w).toBe(80);
+});
+
 test('a refused sign-in is explained and leaves sync off', async ({ browser }) => {
   const box = fakeDropbox(); box.refuse = true;
   const page = await device(browser, box, round());
@@ -238,7 +252,7 @@ test('damaged local data is not sent and is replaced from Dropbox', async ({ bro
   expect(box.data().days[today()].w).toBe(80);
 });
 
-for (const [name, content, problem] of [['damaged', '{broken', 'unreadable'], ['from a newer app version', { ...round(), dataVersion: 99, abgleich: { version: 1 } }, 'newer']]) {
+for (const [name, content, problem] of [['damaged', '{broken', 'unreadable'], ['from a newer app version', { ...round(), dataVersion: 99, abgleich: { version: 1 } }, 'newer'], ['in a newer file version', { ...round(), abgleich: { version: 3 } }, 'newer']]) {
   test(`a file that is ${name} is left alone and reported on Heute`, async ({ browser }) => {
     const box = fakeDropbox(), page = await device(browser, box, round({ days: { [today()]: { w: 80 } } }));
     await connect(page);

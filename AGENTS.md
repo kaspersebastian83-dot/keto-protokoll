@@ -9,7 +9,7 @@
 - Do not put real personal health information in tests or repository files.
 - Preserve PWA/offline behavior, GitHub Pages compatibility, and mobile and iOS usability.
 - The areas Essen, Gym and Mahlzeit are separate pages (see README). Preserve their keys `ketoEssen_v1`, `gymlog.v1` and `mahlzeit.v1`. Add every new page or asset to the precache list in `sw.js`.
-- Every new stored field or list needs a look at `RULES` in `sync-merge.js`: records in a list need a key there, or two devices overwrite each other. Raise `DATA_VERSION` in `index.html` and `sync.js` together.
+- Every new stored field or list needs a look at `RULES` in `sync-merge.js`: records in a list need a key there, or two devices overwrite each other. Raise `DATA_VERSION` in `index.html` and `sync.js` together. For a new field in Essen, Gym or Mahlzeit also raise `FILE_VERSION` in `sync.js`, or an older app can drop the field and sync that.
 - `index.html` only reads Gym and Mahlzeit data, except when loading a backup. `sync.js` writes all areas. A damaged area must never block loading the protocol data.
 - Keep `VERSION` in `index.html`, the `package.json` version, and the `CACHE_NAME` version in `sw.js` synchronized.
 - Preserve both print outputs: the fridge sheet and doctor report.
