@@ -2,7 +2,7 @@
 //
 // Keep CACHE_NAME's version synchronized with index.html, package.json, and
 // package-lock.json so each release replaces the old service-worker cache.
-const CACHE_NAME = 'keto-protokoll-v1.29.0';
+const CACHE_NAME = 'keto-protokoll-v1.30.0';
 
 // Written by erinnerung.js, read here while the app is closed. It outlives an update.
 const REMINDER_CACHE = 'keto-erinnerung';

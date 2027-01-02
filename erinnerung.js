@@ -31,14 +31,16 @@ const isOn=()=>!!getState().endpoint;
 const patch=change=>isOn()&&write({...getState(),...change});
 const emit=()=>root.dispatchEvent(new CustomEvent('ketoerinnerung:state'));
 const pad=n=>String(n).padStart(2,'0');
-const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const today=()=>dateOf(Date.now());
 
 /* ---------- kept days ---------- */
-// One entry is enough, whichever it is: a weight, a tick at the plan question or a meal.
+// One entry is enough, whichever it is: a weight, a tick at the plan question, a meal or the start or end of a fast.
 const filled=v=>v!=null&&v!==''&&(typeof v!=='object'||Object.values(v).some(filled));
 const dayKept=(day,meals)=>filled(day)||(Array.isArray(meals)&&meals.length>0);
-function kept(iso,days=read(DAYS_KEY)?.days,eaten=read(MEALS_KEY)?.eaten){
- return dayKept(isObject(days)?days[iso]:null,isObject(eaten)?eaten[iso]:null);
+const dateOf=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const fasted=(iso,fasts)=>Array.isArray(fasts)&&fasts.some(f=>isObject(f)&&[f.start,f.end].some(t=>Number.isFinite(t)&&dateOf(t)===iso));
+function kept(iso,days=read(DAYS_KEY)?.days,food=read(MEALS_KEY)){
+ return dayKept(isObject(days)?days[iso]:null,isObject(food?.eaten)?food.eaten[iso]:null)||fasted(iso,food?.fasts);
 }
 
 /* ---------- the sender ---------- */

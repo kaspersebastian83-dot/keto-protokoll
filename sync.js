@@ -11,7 +11,7 @@ if(!M)return;
 // The public name of the Dropbox app used for signing in. Not a password: the sign-in (PKCE) needs no secret.
 const APP_KEY='vgkfcbvnnth4g82';
 const FILE='/keto-protokoll.json';
-const DATA_VERSION=7; // keep in sync with DATA_VERSION in index.html
+const DATA_VERSION=8; // keep in sync with DATA_VERSION in index.html
 const KEYS={protokoll:'ketoProtokoll_v1',essen:'ketoEssen_v1',gym:'gymlog.v1',mahlzeit:'mahlzeit.v1'};
 const NAMES={protokoll:'Tage im Protokoll',essen:'Einträge in Essen',gym:'Einheiten im Training',mahlzeit:'Einträge in Mahlzeit'};
 const STATE_KEY='ketoSync_v1',BASE_KEY='ketoSyncBase_v1',SIGN_IN_KEY='ketoSyncSignIn_v1',RECOVERY_KEY='ketoProtokoll_recovery_v1';

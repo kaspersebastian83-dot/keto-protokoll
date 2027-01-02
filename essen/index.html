@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="../bereiche.css">
+<link rel="stylesheet" href="../geraete.css">
 <style>
 :root{--panel:var(--field)}
 *,*::before,*::after{box-sizing:border-box}
@@ -96,6 +97,32 @@ details.recipe{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 72px)}
 .x{flex:none;width:44px;height:44px;border:0;background:none;color:var(--muted);font-size:1.1rem;margin-right:-10px}
 form.add{display:flex;gap:8px;margin-top:10px}
 form.add .field{flex:1}
+/* Fünf Reiter: auf dem Telefon etwas enger als in den anderen Bereichen */
+@media (max-width:430px){.tabs button{padding:0 2px;font-size:14.5px;letter-spacing:-.01em}}
+@media (max-width:360px){.tabs button{font-size:13px;letter-spacing:-.02em}}
+.fast{padding-top:4px;text-align:center}
+.fast-time{margin:14px 0 2px;font-size:1.7rem;font-weight:700;line-height:1.2;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.fast .sub{max-width:32em;margin:0 auto}
+.fast .btn{width:100%;min-height:48px;justify-content:center}
+.fields{display:grid;gap:10px;margin-top:14px;text-align:left}
+.fields label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fields .field{width:14.5em;max-width:68%;font-variant-numeric:tabular-nums}
+.goals{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:0;border:0;min-width:0;text-align:left}
+.goals legend{float:left;padding:0;margin:0 auto 0 0}
+.goals label{position:relative;flex:0 1 52px}
+.goals input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.goals span{display:grid;place-items:center;min-height:44px;border-radius:999px;background:var(--clear);box-shadow:var(--rim);font-weight:550;font-variant-numeric:tabular-nums}
+.goals input:checked+span{background:var(--pill);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.goals input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.goals div{display:flex;flex:0 1 232px;gap:8px}
+.goals div label{flex:1}
+.fasts{list-style:none;margin:0;padding:0}
+.fasts>li{border-bottom:1px solid var(--sep)}.fasts>li:last-child{border-bottom:0}
+.fasts summary{display:flex;align-items:center;gap:12px;min-height:56px;list-style:none;cursor:pointer}
+.fasts summary::-webkit-details-marker{display:none}
+.fasts summary span{flex:1;min-width:0}.fasts summary small{display:block;color:var(--muted);font-size:.82rem;line-height:1.35}
+.fasts summary b{font-weight:600;font-variant-numeric:tabular-nums}
+.fasts .fields{margin:4px 0 14px}.fasts .btn{justify-content:center}
 #status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 82px);z-index:6;max-width:calc(100vw - 32px);background:var(--text);color:var(--field);padding:10px 18px;border-radius:999px;font-size:.9rem;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s}
 #status.show{opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -107,7 +134,7 @@ form.add .field{flex:1}
  <div class="top">
  <h1>Essen</h1>
  </div>
- <div class="tabs glass" role="tablist" aria-label="Essen"><button type="button" role="tab" data-tab="woche">Woche</button><button type="button" role="tab" data-tab="einkauf">Einkauf</button><button type="button" role="tab" data-tab="vorkochen">Vorkochen</button><button type="button" role="tab" data-tab="rezepte">Rezepte</button></div>
+ <div class="tabs glass" role="tablist" aria-label="Essen"><button type="button" role="tab" data-tab="woche">Woche</button><button type="button" role="tab" data-tab="einkauf">Einkauf</button><button type="button" role="tab" data-tab="vorkochen">Vorkochen</button><button type="button" role="tab" data-tab="rezepte">Rezepte</button><button type="button" role="tab" data-tab="fasten">Fasten</button></div>
  <div class="hero" id="hero"><div class="orb"></div><div id="heroText" aria-live="polite"></div></div>
  <div class="btns" id="heroAct"></div>
  <main id="view"></main>
@@ -117,6 +144,7 @@ form.add .field{flex:1}
 <script src="../leiste.js"></script>
 <script src="../glas.js"></script>
 <script src="../orb.js"></script>
+<script src="../geraete.js"></script>
 <script src="../essen-daten.js"></script>
 <script src="../sync-merge.js"></script>
 <script src="../sync.js"></script>
@@ -126,7 +154,7 @@ const K=window.KetoPlan,$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const inDays=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d};
-const TABS={woche:renderWeek,einkauf:renderShop,vorkochen:renderPrep,rezepte:renderRecipes};
+const TABS={woche:renderWeek,einkauf:renderShop,vorkochen:renderPrep,rezepte:renderRecipes,fasten:renderFasting};
 let tab='woche',statusTimer,renderedDate=null;
 function status(text){const el=$('#status');el.textContent=text;el.classList.add('show');clearTimeout(statusTimer);statusTimer=setTimeout(()=>el.classList.remove('show'),1800)}
 function change(fn){const ok=K.update(fn);if(!ok)status('Speichern nicht möglich');return ok}
@@ -190,6 +218,73 @@ function itemHTML(item,state){
 }
 // The price fields stay hidden until asked for. Totals show as soon as one price or a budget is known.
 let prices=false;
+
+/* ---------- Fasten ---------- */
+// Die Uhr rechnet aus gespeicherten Zeitpunkten. Sie läuft also weiter, wenn die App zu ist.
+const FASTS_SHOWN=30,UNDO_MS=15*6e4,LONG_MS=24*K.HOUR;
+let watch=null,fastKey='';
+const two=n=>String(n).padStart(2,'0');
+const clock=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+const dayName=t=>{const n=Math.round((new Date(t).setHours(12,0,0,0)-new Date().setHours(12,0,0,0))/864e5);
+ return {'-1':'gestern',0:'heute',1:'morgen'}[n]||new Date(t).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'})};
+const when=t=>`${dayName(t)} um ${clock(t)} Uhr`;
+const fieldTime=t=>{const d=new Date(t);return `${iso(d)}T${two(d.getHours())}:${two(d.getMinutes())}`};
+// Was die Uhr zeigt: das laufende Fasten, sonst das letzte, bis das nächste an der Reihe wäre, sonst null.
+function fastNow(now=Date.now()){
+ const f=K.fasting(),eatUntil=f.last?f.last.end+(24-f.goal)*K.HOUR:0;
+ return {...f,eatUntil,shown:f.running||(now<eatUntil?f.last:null),undo:!f.running&&f.last&&now-f.last.end<UNDO_MS};
+}
+function fastWords(now=Date.now()){
+ const {running,shown,goal,eatUntil}=fastNow(now);
+ if(running){
+  const done=now-running.start,at=running.start+goal*K.HOUR;
+  return [K.hoursText(done),done>=LONG_MS?'Läuft seit über einem Tag. Falls du das Beenden vergessen hast: jetzt beenden und unten das Ende berichtigen.':
+   done>=goal*K.HOUR?`${goal} Stunden erreicht, ${when(at)}.`:`Noch ${K.hoursText(Math.ceil((at-now)/6e4)*6e4)} bis ${goal} Stunden, ${when(at)}.`];
+ }
+ if(shown)return [K.hoursText(shown.end-shown.start),`Beendet ${when(shown.end)}. Zeit zum Essen ist bis ${when(eatUntil)}.`];
+ return ['Bereit',`Beginnst du jetzt, sind ${goal} Stunden ${when(now+goal*K.HOUR)} um.`];
+}
+function tellFast(){
+ const [time,text]=fastWords(),a=$('#fastTime'),b=$('#fastText');if(!a)return;
+ if(a.textContent!==time)a.textContent=time;if(b.textContent!==text)b.textContent=text;
+}
+const timeField=(f,edge,label)=>`<label><span>${label}</span><input class="field" type="datetime-local" data-fast="${f.id}" data-edge="${edge}" value="${fieldTime(f[edge])}"></label>`;
+function fastSummary(f){
+ const sameDay=iso(new Date(f.start))===iso(new Date(f.end));
+ return `<span>${new Date(f.end).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'numeric'})}<small>${sameDay?'':new Date(f.start).toLocaleDateString('de-DE',{weekday:'short'})+' '}${clock(f.start)} bis ${clock(f.end)}</small></span><b>${K.hoursText(f.end-f.start)}</b>`;
+}
+const fastRow=f=>`<li><details data-fold="fast-${f.id}"><summary>${fastSummary(f)}</summary>
+ <div class="fields">${timeField(f,'start','Beginn')}${timeField(f,'end','Ende')}<button type="button" class="btn" data-fast-remove="${f.id}">Löschen</button></div></details></li>`;
+function renderFasting(){
+ const f=fastNow(),list=[...f.done].sort((a,b)=>b.end-a.end),[time,text]=fastWords();
+ return `<section class="panel fast"><div id="watch"></div><p class="fast-time" id="fastTime">${time}</p><p class="sub" id="fastText">${text}</p>
+ <div class="btns"><button type="button" class="btn primary" id="fastBtn">${f.running?'Fasten beenden':'Fasten beginnen'}</button>${f.undo?`<button type="button" class="btn" data-fast-resume="${f.last.id}">Doch weiterfasten</button>`:''}</div>
+ ${f.running?`<div class="fields">${timeField(f.running,'start','Beginn')}</div>`:''}
+ <fieldset class="goals"><legend>Ziel (Std.)</legend><div>${K.FAST_GOALS.map(g=>`<label><input type="radio" name="goal" value="${g}"${g===f.goal?' checked':''}><span>${g}</span></label>`).join('')}</div></fieldset></section>
+ ${list.length?`<details class="panel fold" data-fold="fasts"><summary><h2>Bisher</h2></summary><ul class="fasts">${list.slice(0,FASTS_SHOWN).map(fastRow).join('')}</ul>${list.length>FASTS_SHOWN?`<p class="sub">Die letzten ${FASTS_SHOWN} von ${list.length}.</p>`:''}</details>`:''}
+ <p class="sub" style="margin-top:14px">Wer Medikamente nimmt, spricht das Fasten vorher ärztlich ab. Bei Schwindel oder Unwohlsein abbrechen.</p>`;
+}
+const fastSign=f=>JSON.stringify([f.running?.id,f.shown?.id,!!f.undo]);
+// move: die Zeiger fliegen zum neuen Stand, statt zu springen
+function mountFast(move){
+ const host=$('#watch');if(!host||!window.Geraete?.stoppuhr)return;
+ const f=fastNow();fastKey=fastSign(f);
+ try{const ui=JSON.parse(localStorage.getItem('ketoProtokoll_ui'));Geraete.setSound(ui?.ton!==false)}catch(e){}
+ watch?.stop();watch=Geraete.stoppuhr(host,{press:pressFast,second:tellFast});
+ if(move)watch.show(move.from,move.goal);
+ watch.show(f.shown,f.goal,!!move);
+}
+function redrawFast(move){const y=scrollY,focus=document.activeElement?.id;render(move);scrollTo(0,y);if(focus==='fastBtn')$('#fastBtn').focus({preventScroll:true})}
+let pressedAt=0;
+function pressFast(){
+ if(Date.now()-pressedAt<700)return;pressedAt=Date.now(); // ein Doppeltipp soll nicht beginnen und gleich beenden
+ const before=fastNow(),short=before.running&&Date.now()-before.running.start<6e4;
+ if(!(before.running?K.stopFast():K.startFast())){status('Speichern nicht möglich');return}
+ redrawFast({from:before.shown&&{...before.shown,end:before.shown.end??Date.now()},goal:before.goal});watch?.press();
+ status(!before.running?'Fasten begonnen':short?'Unter einer Minute, nicht gespeichert':'Fasten beendet');
+}
+// Die Uhr steht still, aber die Zeit zum Essen läuft ab und „Doch weiterfasten“ verschwindet.
+setInterval(()=>{if(tab!=='fasten'||document.visibilityState!=='visible'||typing())return;if(fastKey!==fastSign(fastNow()))redrawFast();else tellFast()},15000);
 const showMoney=state=>prices||state.shop.budget!=null||Object.keys(state.shop.prices).length>0;
 function renderShop(){
  const state=K.load(),items=K.shopItems(state);
@@ -204,13 +299,14 @@ function renderShop(){
  <div class="btns"><button type="button" class="btn" id="shopReset">Neuer Einkauf</button></div><p class="sub">Entfernt alle Haken. Preise, eigene Artikel und Budget bleiben.</p></details>
  ${onward('vorkochen','Weiter zum Vorkochen',`${state.prep.length} von ${K.PREP.length} Schritten`)}`;
 }
-function render(){
+function render(move){
  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
  const open=[...document.querySelectorAll('#view details[open][data-fold]')].map(d=>d.dataset.fold);
  $('#view').innerHTML=TABS[tab]();
  $('#view').classList.toggle('prices',prices);
  open.forEach(id=>{const d=$(`#view [data-fold="${id}"]`);if(d)d.open=true}); // re-rendering keeps opened sections open
  renderHero();
+ watch?.stop();watch=null;if(tab==='fasten')mountFast(move);
 }
 // The tab lives in the address (#einkauf), so links from the Protokoll and the back button work.
 function route(){const [name,recipe]=decodeURIComponent(location.hash.slice(1)).split('/');tab=Object.hasOwn(TABS,name)?name:'woche';render();
@@ -229,7 +325,10 @@ $('#heroAct').addEventListener('click',e=>{
 });
 $('#view').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.recipe)go('rezepte/'+b.dataset.recipe);
+ if(b.id==='fastBtn')pressFast();
+ else if(b.dataset.fastResume){if(K.resumeFast(b.dataset.fastResume)){redrawFast();status('Fasten läuft weiter')}else status('Speichern nicht möglich')}
+ else if(b.dataset.fastRemove){if(confirm('Dieses Fasten löschen?')&&K.removeFast(b.dataset.fastRemove))redrawFast()}
+ else if(b.dataset.recipe)go('rezepte/'+b.dataset.recipe);
  else if(b.dataset.goto)go(b.dataset.goto);
  else if(b.id==='pricesBtn'){prices=!prices;render();$('#pricesBtn').focus()}
  else if(b.id==='prepReset'){if(confirm('Alle Haken beim Vorkochen entfernen?')&&change(s=>{s.prep=[]}))render()}
@@ -238,7 +337,18 @@ $('#view').addEventListener('click',e=>{
 });
 $('#view').addEventListener('change',e=>{
  const t=e.target;
- if(t.dataset.meal){
+ if(t.dataset.fast){
+  // Die Liste bleibt stehen: auf dem iPhone meldet das Rad jede Zwischenstellung, und neu gezeichnet wäre es zu.
+  const id=t.dataset.fast,edge=t.dataset.edge,at=new Date(t.value).getTime(),problem=K.moveFast(id,{[edge]:at});
+  t.setAttribute('aria-invalid',String(!!problem));
+  if(problem){status(problem);return}
+  const row=t.closest('details')?.querySelector('summary'),f=K.load().fasts.find(x=>x.id===id);
+  if(row)row.innerHTML=fastSummary(f);
+  const now=fastNow();watch?.show(now.shown,now.goal,true);tellFast();
+ }else if(t.name==='goal'){
+  if(!K.setFastGoal(+t.value)){status('Speichern nicht möglich');return}
+  const now=fastNow();fastKey=fastSign(now);watch?.show(now.shown,now.goal);tellFast();
+ }else if(t.dataset.meal){
   // Past midnight the page still shows the old day: tick that day, then move on.
   if(!K.toggleMeal(renderedDate,t.dataset.meal)){status('Speichern nicht möglich');t.checked=!t.checked}
   renderHero();
@@ -256,6 +366,12 @@ $('#view').addEventListener('change',e=>{
   refreshSummary();
  }
 });
+// Ein abgelehnter Zeitpunkt macht beim Verlassen des Feldes dem gespeicherten Platz. Neu gezeichnet wird dabei nicht:
+// Safari verlöre sonst den Tipp auf den Knopf, mit dem das Feld verlassen wurde.
+$('#view').addEventListener('focusout',e=>{
+ const t=e.target,f=t.getAttribute('aria-invalid')==='true'&&t.dataset.fast&&K.load().fasts.find(x=>x.id===t.dataset.fast);
+ if(f){t.value=fieldTime(f[t.dataset.edge]);t.setAttribute('aria-invalid','false')}
+});
 // On an iPhone a tap on a button or link leaves the field focused, and Safari then drops a typed price when the list is
 // drawn again or the page is left. So it is saved first, also when the app goes to the background.
 let typedPrice=null;
@@ -272,7 +388,7 @@ $('#view').addEventListener('submit',e=>{
  if(change(s=>{s.shop.own.push({id:'own-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name})})){const y=scrollY;render();scrollTo(0,y);$('#addItem input').focus({preventScroll:true})}
 });
 // Refresh when another tab changed the data, or when the page comes back on a new day.
-const typing=()=>document.activeElement instanceof HTMLInputElement&&document.activeElement.type!=='checkbox';
+const typing=()=>document.activeElement instanceof HTMLInputElement&&!['checkbox','radio'].includes(document.activeElement.type);
 const refresh=()=>{if(typing())return;const y=scrollY;render();scrollTo(0,y)};
 addEventListener('storage',e=>{if(e.key===K.KEY||e.key===null)refresh()});
 addEventListener('pageshow',e=>{if(e.persisted)refresh()});

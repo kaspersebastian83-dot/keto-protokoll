@@ -1,4 +1,5 @@
-// Waage und Blutdruckgerät im Morgen-Check, Maßband im Wochen-Check-in. Alle sind nur eine andere Art, die Zahl einzugeben:
+// Waage und Blutdruckgerät im Morgen-Check, Maßband im Wochen-Check-in, Stoppuhr unter Essen → Fasten.
+// Die ersten drei sind nur eine andere Art, die Zahl einzugeben:
 // Der Wert steht immer im <input> des Geräts, dort liest ihn die App.
 // Diese Datei speichert nichts und beurteilt keinen Wert. Aussehen: geraete.css.
 (() => {
@@ -331,5 +332,69 @@ function band(host,o){
  };
 }
 
-window.Geraete={waage,druck,band,setSound(on){ton=on;if(on)wake()}};
+/* ---------- Stoppuhr ----------
+   Ein Umlauf des roten Zeigers sind 24 Stunden, die kleinen Zifferblätter zeigen Minuten und Sekunden.
+   Sie rechnet immer aus Beginn und Ende, deshalb stimmt sie auch, wenn die App zwischendurch zu war.
+   o.press(): Drücker betätigt; o.second(): eine Sekunde ist vergangen */
+function stoppuhr(host,o){
+ const id='g'+(++count),X=180,Y=232,DAY=864e5,SUB=54;
+ const at=(deg,r,y=Y)=>{const a=deg*Math.PI/180;return `${(X+r*Math.sin(a)).toFixed(2)} ${(y-r*Math.cos(a)).toFixed(2)}`};
+ const circle=r=>`M${X} ${Y-r}A${r} ${r} 0 0 1 ${X} ${Y+r}A${r} ${r} 0 0 1 ${X} ${Y-r}`;
+ const ticks=Array.from({length:96},(_,i)=>`<path class="g-t ${i%4?i%2?'':'half':'full'}" d="M${at(i*3.75,131)}L${at(i*3.75,i%4?i%2?126:124:119)}"/>`).join('');
+ const numbers=Array.from({length:12},(_,i)=>{const [x,y]=at((i+1)*30,103).split(' ');return `<text class="g-num" x="${x}" y="${(+y+6.5).toFixed(2)}">${(i+1)*2}</text>`}).join('');
+ const small=(y,label,hand)=>`<circle class="g-sub" cx="${X}" cy="${y}" r="37"/>${Array.from({length:12},(_,i)=>`<path class="g-t ${i%3?'':'full'}" d="M${at(i*30,34,y)}L${at(i*30,i%3?30:27,y)}"/>`).join('')}<text class="g-sublabel" x="${X}" y="${y+20}">${label}</text><g class="${hand}"><path d="M${X} ${y+8}V${y-29}"/><circle cx="${X}" cy="${y}" r="3.4"/></g>`;
+ host.innerHTML=`<div class="geraet uhr"><svg viewBox="0 0 360 404" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="${id}-steel" x1="0" y1="0" x2="1" y2="1"><stop class="g-st-a" offset="0"/><stop class="g-st-b" offset=".34"/><stop class="g-st-a" offset=".55"/><stop class="g-st-c" offset="1"/></linearGradient>
+  <linearGradient id="${id}-bezel" x1="0" y1="0" x2="1" y2="1"><stop class="g-st-c" offset="0"/><stop class="g-st-b" offset=".5"/><stop class="g-st-a" offset="1"/></linearGradient>
+  <linearGradient id="${id}-cap" x1="0" y1="0" x2="1" y2="0"><stop class="g-st-c" offset="0"/><stop class="g-st-a" offset=".3"/><stop class="g-st-b" offset=".65"/><stop class="g-st-c" offset="1"/></linearGradient>
+  <linearGradient id="${id}-face" x1="0" y1="0" x2="0" y2="1"><stop class="g-face-a" offset="0"/><stop class="g-face-b" offset="1"/></linearGradient></defs>
+  <circle cx="180" cy="42" r="33" fill="none" stroke="url(#${id}-bezel)" stroke-width="7"/>
+  <g class="g-cap"><rect x="171" y="36" width="18" height="34" fill="url(#${id}-cap)"/><rect class="g-capedge" x="149" y="12" width="62" height="30" rx="7" fill="url(#${id}-cap)"/>${Array.from({length:9},(_,i)=>`<path class="g-knurl" d="M${156+i*6} 17V37"/>`).join('')}</g>
+  <rect x="160" y="56" width="40" height="22" rx="4" fill="url(#${id}-cap)"/>
+  <circle class="g-steelrim" cx="180" cy="238" r="163"/><circle cx="180" cy="232" r="163" fill="url(#${id}-steel)"/><circle cx="180" cy="232" r="150" fill="url(#${id}-bezel)"/>
+  <circle cx="180" cy="232" r="145" fill="url(#${id}-face)"/>
+  <path class="g-track" d="${circle(138)}"/><path class="g-aim" d="${circle(138)}" pathLength="24"/><path class="g-gone" d="${circle(138)}" pathLength="24"/>
+  ${ticks}${numbers}<path class="g-mark" d="M-8 -145H8L0 -129Z"/>
+  ${small(Y-SUB,'Min','g-min')}${small(Y+SUB,'Sek','g-sec')}
+  <g class="g-hour"><path d="M178.2 262L177 232L179.2 100H180.8L183 232L181.8 262Z"/><circle cx="180" cy="262" r="6.5"/><circle cx="180" cy="232" r="9"/></g><circle class="g-hub" cx="180" cy="232" r="3.6"/>
+  <path class="g-glint" d="M44 156A156 156 0 0 1 104 96"/></svg>
+  <button class="g-crown" type="button" tabindex="-1" aria-hidden="true"></button></div>`; // doppelt zum Knopf darunter, deshalb nicht für Screenreader
+ const el=host.firstElementChild,$=s=>el.querySelector(s),hands=[[$('.g-hour'),Y],[$('.g-min'),Y-SUB],[$('.g-sec'),Y+SUB]];
+ const mark=$('.g-mark'),aim=$('.g-aim'),gone=$('.g-gone'),crown=$('.g-crown');
+ let fast=null,turn=[0,0,0],timer=0,raf=0,last=-1;
+ const elapsed=()=>fast?Math.max(0,(fast.end??Date.now())-fast.start):0;
+ const turns=ms=>[ms/DAY*360,ms%36e5/36e5*360,Math.floor(ms%6e4/200)*200/6e4*360]; // fünf Schläge je Sekunde, wie ein Uhrwerk
+ function paint(){
+  hands.forEach(([hand,y],i)=>hand.setAttribute('transform',`rotate(${(turn[i]%360).toFixed(2)} ${X} ${y})`));
+  gone.setAttribute('stroke-dasharray',`${Math.min(24,turn[0]/15).toFixed(3)} 24.1`);
+ }
+ function beat(){
+  if(!el.isConnected)return stop();
+  const ms=elapsed(),second=Math.floor(ms/1000);
+  if(!raf&&!(calm.matches&&second===last)){turn=turns(ms);paint()}
+  el.classList.toggle('reached',ms>=(fast?.goal||Infinity)*36e5);
+  if(second!==last){last=second;o.second?.()}
+ }
+ // Die Zeiger fliegen zum neuen Stand, zum Beispiel beim Start zurück auf null.
+ function fly(){
+  cancelAnimationFrame(raf);const from=turn,t0=performance.now();
+  const step=now=>{raf=0;if(!el.isConnected)return;const k=Math.min(1,Math.max(0,(now-t0)/520)),e=1-(1-k)**3,to=turns(elapsed());
+   turn=to.map((v,i)=>from[i]+(v-from[i])*e);paint();if(k<1)raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+ }
+ function stop(){clearInterval(timer);timer=0;cancelAnimationFrame(raf);raf=0}
+ // next: {start,end,goal}, ohne end läuft sie, null steht auf null; goal: Ziel, das die Marke zeigt
+ function show(next,goal,move){
+  clearInterval(timer);timer=0;last=-1;fast=next&&{...next,goal};
+  mark.setAttribute('transform',`translate(${X} ${Y}) rotate(${goal*15})`);aim.setAttribute('stroke-dasharray',`${goal} 24.1`);
+  if(move&&!calm.matches)fly();else{cancelAnimationFrame(raf);raf=0;turn=turns(elapsed());paint()}
+  beat();if(fast&&fast.end==null)timer=setInterval(beat,200);
+ }
+ crown.addEventListener('click',()=>o.press());
+ return {show,stop,
+  press(){el.classList.remove('pressed');void el.offsetWidth;el.classList.add('pressed');wake();
+   if(audible())click(true);else if(ton)audio?.resume().then(()=>click(true)).catch(()=>{})}}; // der erste Druck weckt den Ton erst
+}
+
+window.Geraete={waage,druck,band,stoppuhr,setSound(on){ton=on;if(on)wake()}};
 })();

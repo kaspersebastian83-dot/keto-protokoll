@@ -12,7 +12,7 @@ one offline cache and one backup file:
 | Area | Page | Storage key |
 |---|---|---|
 | Protokoll: Heute, Verlauf (Diagramme, Woche, Labor), Drucken, Einstellungen | `index.html` | `ketoProtokoll_v1` |
-| Essen: week plan, Sunday prep, recipes, shopping list with prices and budget | `essen/index.html`, data in `essen-daten.js` | `ketoEssen_v1` |
+| Essen: week plan, Sunday prep, recipes, shopping list with prices and budget, fasting stopwatch | `essen/index.html`, data in `essen-daten.js` | `ketoEssen_v1` |
 | Training: copy of [gym-log](https://github.com/kaspersebastian83-dot/gym-log) 1.4.2, in German here | `gym/index.html` | `gymlog.v1` |
 | Mahlzeit, under Mehr: copy of [mahlzeit](https://github.com/kaspersebastian83-dot/mahlzeit) | `mahlzeit/index.html` | `mahlzeit.v1` |
 

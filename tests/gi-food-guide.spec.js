@@ -195,7 +195,7 @@ test.describe('Bundled GI food guide', () => {
         expect(output, `${displayName} must stay outside user data and exports`).not.toContain(displayName);
       }
     }
-    expect(await page.evaluate(() => DATA_VERSION)).toBe(7);
+    expect(await page.evaluate(() => DATA_VERSION)).toBe(8);
   });
 
   test('search and filters make no third-party request', async ({ page, context, baseURL }) => {

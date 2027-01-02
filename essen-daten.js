@@ -1,4 +1,4 @@
-// Wochenplan, Rezepte, Vorkochen und Einkaufsliste: gemeinsame Daten für essen/index.html
+// Wochenplan, Rezepte, Vorkochen, Einkaufsliste und Fasten: gemeinsame Daten für essen/index.html
 // und die Karte "Heute auf dem Plan" in index.html. Kein Build-Schritt, keine Abhängigkeiten.
 // Dieses Repository ist öffentlich: hier stehen nur allgemeine Rezepte, keine Gesundheitsangaben.
 (function(root){
@@ -82,6 +82,20 @@ const isObject=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const isCents=v=>Number.isSafeInteger(v)&&v>=0&&v<=9999999;
 const isDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v);
 const MAX_OWN=100,MAX_NAME=80;
+// Fasten: Beginn und Ende als Zeitpunkte in ms, ohne Ende läuft es noch. Ziel in Stunden.
+const FAST_GOALS=[12,14,16,18],FAST_GOAL=16,HOUR=36e5,FAST_MIN=6e4;
+const isTime=v=>Number.isSafeInteger(v)&&v>0;
+const isGoal=v=>FAST_GOALS.includes(v);
+function normalizeFasts(list){
+ const out=[],ids=new Set();
+ for(const f of Array.isArray(list)?list:[]){
+  if(!isObject(f)||typeof f.id!=='string'||!/^f[a-z0-9]+$/.test(f.id)||ids.has(f.id)||!isTime(f.start)||f.end!=null&&!(isTime(f.end)&&f.end>f.start))continue;
+  ids.add(f.id);out.push({id:f.id,start:f.start,...(f.end!=null?{end:f.end}:{}),goal:isGoal(f.goal)?f.goal:FAST_GOAL});
+ }
+ out.sort((a,b)=>a.start-b.start||(a.id<b.id?-1:1));
+ // Nur das zuletzt begonnene kann noch laufen. Zwei laufende gibt es, wenn zwei Geräte ohne Abgleich begonnen haben.
+ return out.filter((f,i)=>f.end!=null||i===out.length-1);
+}
 // Accepts anything (missing, damaged or imported data) and returns a complete, safe state.
 function normalize(raw){
  const r=isObject(raw)?raw:{},shop=isObject(r.shop)?r.shop:{};
@@ -100,7 +114,8 @@ function normalize(raw){
  for(const [id,cents] of Object.entries(isObject(shop.prices)?shop.prices:{}))if(ids.has(id)&&isCents(cents))prices[id]=cents;
  return {version:1,eaten,
   prep:PREP.map((_,i)=>i).filter(i=>Array.isArray(r.prep)&&r.prep.includes(i)),
-  shop:{done:[...ids].filter(id=>Array.isArray(shop.done)&&shop.done.includes(id)),prices,own,budget:isCents(shop.budget)&&shop.budget>0?shop.budget:null}};
+  shop:{done:[...ids].filter(id=>Array.isArray(shop.done)&&shop.done.includes(id)),prices,own,budget:isCents(shop.budget)&&shop.budget>0?shop.budget:null},
+  fasts:normalizeFasts(r.fasts),fastGoal:isGoal(r.fastGoal)?r.fastGoal:FAST_GOAL};
 }
 function load(){
  try{return normalize(JSON.parse(localStorage.getItem(KEY)))}catch(e){return normalize(null)}
@@ -130,6 +145,35 @@ function toggleMeal(iso,slot){
  return update(s=>{const set=new Set(s.eaten[iso]||[]);if(set.has(slot))set.delete(slot);else set.add(slot);s.eaten[iso]=[...set]});
 }
 
+/* ---------- Fasten ---------- */
+// running: das laufende Fasten; last: das zuletzt beendete; goal: Ziel in Stunden, auch für das nächste
+function fasting(state=load()){
+ const running=state.fasts.find(f=>f.end==null)||null,done=state.fasts.filter(f=>f.end!=null);
+ return {running,last:done.reduce((a,b)=>a&&a.end>b.end?a:b,null),done,goal:running?running.goal:state.fastGoal};
+}
+function startFast(now=Date.now()){
+ return update(s=>{if(!fasting(s).running)s.fasts.push({id:'f'+now.toString(36)+Math.random().toString(36).slice(2,6),start:now,goal:s.fastGoal})});
+}
+// Unter einer Minute war es ein Versehen und wird nicht aufgehoben.
+function stopFast(now=Date.now()){
+ return update(s=>{const f=fasting(s).running;if(!f)return;if(now-f.start<FAST_MIN)s.fasts=s.fasts.filter(x=>x!==f);else f.end=now});
+}
+// Nimmt das Beenden zurück, solange noch kein neues läuft.
+function resumeFast(id){return update(s=>{const f=s.fasts.find(x=>x.id===id);if(f&&f===s.fasts.at(-1))delete f.end})}
+const removeFast=id=>update(s=>{s.fasts=s.fasts.filter(f=>f.id!==id)});
+const setFastGoal=goal=>update(s=>{s.fastGoal=goal;const f=fasting(s).running;if(f)f.goal=goal});
+// Ändert Beginn oder Ende. Antwort: '' wenn gespeichert, sonst der Grund, warum nicht.
+function moveFast(id,change,now=Date.now()){
+ const all=load().fasts,f=all.find(x=>x.id===id);if(!f)return 'Dieses Fasten gibt es nicht mehr';
+ const next={...f,...change},end=next.end??now;
+ if(!isTime(next.start)||!isTime(end))return 'Bitte Datum und Uhrzeit angeben';
+ if(next.start>now||end>now)return 'Der Zeitpunkt liegt in der Zukunft';
+ if(next.end!=null&&next.end-next.start<FAST_MIN)return 'Das Ende muss nach dem Beginn liegen';
+ if(all.some(x=>x.id!==id&&next.start<(x.end??now)&&x.start<end))return 'Das überschneidet sich mit einem anderen Fasten';
+ return update(s=>{const x=s.fasts.find(y=>y.id===id);if(x)Object.assign(x,change)})?'':'Speichern nicht möglich';
+}
+function hoursText(ms){const min=Math.max(0,Math.floor(ms/6e4)),h=Math.floor(min/60),m=min%60;return h?`${h} Std.${m?` ${m} Min.`:''}`:`${m} Min.`}
+
 /* ---------- money: integer cents only ---------- */
 // '' → null (no price), unreadable text → NaN.
 function parseCents(text){
@@ -149,5 +193,6 @@ function shopTotals(state){
   budget,leftCents:budget==null?null:budget-cartCents};
 }
 
-root.KetoPlan={KEY,RECIPES,RECIPE,SLOTS,WEEK,PREP,PREP_RESULT,STORAGE,SHOP,AT_HOME,MAX_NAME,MAX_OWN,normalize,load,update,dayPlan,eatenOn,toggleMeal,parseCents,formatCents,centsInput,shopItems,shopTotals};
+root.KetoPlan={KEY,RECIPES,RECIPE,SLOTS,WEEK,PREP,PREP_RESULT,STORAGE,SHOP,AT_HOME,MAX_NAME,MAX_OWN,normalize,load,update,dayPlan,eatenOn,toggleMeal,parseCents,formatCents,centsInput,shopItems,shopTotals,
+ FAST_GOALS,HOUR,fasting,startFast,stopFast,resumeFast,removeFast,setFastGoal,moveFast,hoursText};
 })(window);
