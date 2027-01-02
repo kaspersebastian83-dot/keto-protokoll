@@ -151,6 +151,18 @@ function fasting(state=load()){
  const running=state.fasts.find(f=>f.end==null)||null,done=state.fasts.filter(f=>f.end!=null);
  return {running,last:done.reduce((a,b)=>a&&a.end>b.end?a:b,null),done,goal:running?running.goal:state.fastGoal};
 }
+// Bis wann Zeit zum Essen ist: ab dem Ende des letzten Fastens die Stunden, die das Ziel vom Tag übrig lässt.
+const eatUntil=({last,goal})=>last?last.end+(24-goal)*HOUR:0;
+// Die nächsten zwei Zeitpunkte für Mitteilungen. Läuft ein Fasten: wann das Ziel erreicht ist. Sonst: wann die Zeit zum
+// Essen endet, und wenn das vorbei ist, um dieselbe Uhrzeit am nächsten Tag.
+function fastMoments(now=Date.now(),state=load()){
+ const f=fasting(state);
+ if(f.running){const at=f.running.start+f.goal*HOUR;return {eat:at>now?at:null,fast:null}}
+ if(!f.last)return {eat:null,fast:null};
+ const at=new Date(eatUntil(f));
+ if(at<=now){const d=new Date(now);d.setHours(at.getHours(),at.getMinutes(),at.getSeconds(),0);if(d<=now)d.setDate(d.getDate()+1);return {eat:null,fast:d.getTime()}}
+ return {eat:null,fast:at.getTime()};
+}
 function startFast(now=Date.now()){
  return update(s=>{if(!fasting(s).running)s.fasts.push({id:'f'+now.toString(36)+Math.random().toString(36).slice(2,6),start:now,goal:s.fastGoal})});
 }
@@ -194,5 +206,5 @@ function shopTotals(state){
 }
 
 root.KetoPlan={KEY,RECIPES,RECIPE,SLOTS,WEEK,PREP,PREP_RESULT,STORAGE,SHOP,AT_HOME,MAX_NAME,MAX_OWN,normalize,load,update,dayPlan,eatenOn,toggleMeal,parseCents,formatCents,centsInput,shopItems,shopTotals,
- FAST_GOALS,HOUR,fasting,startFast,stopFast,resumeFast,removeFast,setFastGoal,moveFast,hoursText};
+ FAST_GOALS,HOUR,fasting,eatUntil,fastMoments,startFast,stopFast,resumeFast,removeFast,setFastGoal,moveFast,hoursText};
 })(window);

@@ -67,6 +67,10 @@ On an iPhone this works only in the app on the Home Screen. A page on GitHub Pag
 small sender does it. It runs in your own Cloudflare account; [`erinnerung-sender/`](erinnerung-sender/README.md) holds it
 and the setup. It learns the push address of the phone, the time zone, the two times and the last day with an entry, but no values.
 
+The fasting stopwatch has two notifications of its own, switched on at *Essen → Fasten → Mitteilungen*: one when a fast
+reaches its goal, one when the time to eat ends. They move with the goal and the times of a fast. For them the sender
+also learns when the next one is due. A sender set up before 1.31.0 needs an [update](erinnerung-sender/README.md#aktualisieren).
+
 ## Structure
 
 - `bereiche.css` – the shared look of every page: font, colours for light and dark, bar at the bottom, tabs under the title, orb and link rows

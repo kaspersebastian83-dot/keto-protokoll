@@ -654,7 +654,7 @@ const KEY='ketoProtokoll_v1';
 const RECOVERY_KEY='ketoProtokoll_recovery_v1';
 const GYM_KEY='gymlog.v1',MAHLZEIT_KEY='mahlzeit.v1'; // owned by gym/ and mahlzeit/
 const CORRUPT_PREFIX='ketoProtokoll_corrupt_';
-const VERSION='1.30.0'; // keep in sync with package.json, package-lock.json, and sw.js
+const VERSION='1.31.0'; // keep in sync with package.json, package-lock.json, and sw.js
 const SYMS=['Kopfschmerz','Müdigkeit','Muskelkrämpfe','Verdauung','Schwindel','Schlecht geschlafen','Heißhunger','Herzklopfen','Gereizt'];
 const DEFAULT_LABS=[['HbA1c','%'],['Glukose nüchtern','mg/dl'],['Gesamtcholesterin','mg/dl'],['LDL-Cholesterin','mg/dl'],['HDL-Cholesterin','mg/dl'],['Triglyzeride','mg/dl'],['Harnsäure','mg/dl'],['Kreatinin','mg/dl'],['eGFR','ml/min'],['GPT (ALT)','U/l'],['GOT (AST)','U/l'],['Gamma-GT','U/l'],['Natrium','mmol/l'],['Kalium','mmol/l'],['Magnesium','mmol/l'],['TSH','mU/l'],['CRP','mg/l']];
 const REFERENCES=[
@@ -3423,7 +3423,7 @@ function remindPanelHTML(){
  else if(!s.on)body=`<p class="sub">Optional. Dein Handy meldet sich morgens, und abends nur, wenn du noch nichts eingetragen hast. Dafür brauchst du einen kleinen Sender in deinem eigenen Cloudflare-Konto. Er erfährt die Uhrzeiten und ob heute schon etwas eingetragen ist, aber keine Werte.</p>
  <div class="row wide"><label for="remindAddress"><b>Adresse deines Senders</b><small><a href="https://github.com/kaspersebastian83-dot/keto-protokoll/tree/main/erinnerung-sender#readme" target="_blank" rel="noopener">So richtest du ihn einmal ein</a></small></label><input id="remindAddress" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…" value="${esc(remindDraft.remindAddress||'')}"></div>
  ${times}<div class="btns"><button type="button" class="btn primary" id="remindOn" ${remindBusy?'disabled':''}>Erinnerung einschalten</button></div>`;
- else body=`<p class="sub">Dein Handy meldet sich morgens, und abends nur, wenn du noch nichts eingetragen hast. Ein leeres Feld schaltet die Uhrzeit aus.</p>
+ else body=`<p class="sub">Dein Handy meldet sich morgens, und abends nur, wenn du noch nichts eingetragen hast. Ein leeres Feld schaltet die Uhrzeit aus. Die Mitteilungen der Stoppuhr stellst du <a href="essen/index.html#fasten">beim Fasten</a> ein.</p>
  ${times}<div class="btns"><button type="button" class="btn" id="remindTest" ${remindBusy?'disabled':''}>Probe senden</button><button type="button" class="btn" id="remindOff" ${remindBusy?'disabled':''}>Ausschalten</button></div>`;
  const say=remindText||s.text;
  return `<div id="setRemind" class="panel"><details class="fold" ${foldAttr('setRemind')}><summary><h2>Erinnerung</h2><span class="fold-hint">${hint}</span></summary>${body}<p class="sub" id="remindSay" role="status">${esc(say)}</p></details></div>`;
@@ -3853,9 +3853,11 @@ function hashTab(){
 }
 // A tap on a reminder leads straight to the one thing it asks for (see sw.js).
 const REMINDER_LINK={'morgen-check':()=>{const b=$('#morningCheckOpen');if(b)morningCheckOpen(b)},abend:()=>{if(!dayIsKept(today()))openDaySection('diary')}};
+const FASTING_LINK='essen/index.html#fasten';
 function openReminder(name){
- const open=REMINDER_LINK[name];if(!open)return false;
+ const open=REMINDER_LINK[name];if(!open&&name!=='fasten')return false;
  if(document.querySelector('dialog[open]')||pendingEdits.has(document.activeElement))return true; // the user is already entering something
+ if(!open){flushPendingEdit();location.href=FASTING_LINK;return true}
  curDate=today();show('day');window.scrollTo(0,0);open();return true;
 }
 function hashReminder(){

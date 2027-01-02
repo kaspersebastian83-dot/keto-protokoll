@@ -11,15 +11,20 @@ Eine Webseite kann sich nicht von selbst melden, wenn sie geschlossen ist. Diese
 3. Die Keto-App **vom Home-Bildschirm** öffnen, dann Mehr → Einstellungen → Erinnerung. Adresse einfügen, Uhrzeiten wählen, „Erinnerung einschalten“ und Mitteilungen erlauben.
 4. Mit „Probe senden“ prüfen, ob eine Mitteilung ankommt.
 
+## Aktualisieren
+
+Die Mitteilungen der Fasten-Stoppuhr (ab Version 1.31.0 der App) brauchen einen Sender mit Version 1.1.0. Cloudflare baut ihn aus der Kopie in deinem GitHub-Konto. Übernimm dort den neuen Inhalt von [`src/index.js`](https://github.com/kaspersebastian83-dot/keto-protokoll/blob/main/erinnerung-sender/src/index.js); danach stellt Cloudflare ihn von selbst bereit. Adresse, Code und angemeldete Geräte bleiben.
+
 ## Was der Sender weiß
 
-Für jedes Gerät: die Push-Adresse, die Zeitzone, die beiden Uhrzeiten und den letzten Tag mit einem Eintrag. Er bekommt keine Werte, keine Notizen und keinen Namen. Die Mitteilung selbst ist leer; den Text wählt die App auf dem Handy.
+Für jedes Gerät: die Push-Adresse, die Zeitzone, die beiden Uhrzeiten und den letzten Tag mit einem Eintrag. Sind die Mitteilungen der Fasten-Stoppuhr eingeschaltet, auch den Zeitpunkt der nächsten. Er bekommt keine Werte, keine Notizen und keinen Namen. Die Mitteilung selbst ist leer; den Text wählt die App auf dem Handy.
 
 Die kopierte Adresse enthält einen Code. Ohne ihn nimmt der Sender nichts an. Die Seite zeigt ihn nur, solange kein Gerät angemeldet ist.
 
 ## Gut zu wissen
 
 - Morgens kommt eine Mitteilung, wenn der Tag noch leer ist, abends ebenso. Ist schon etwas eingetragen, bleibt es still.
+- Die Mitteilungen der Stoppuhr kommen einmal zu ihrem Zeitpunkt, auch wenn heute schon etwas eingetragen ist.
 - Ein Eintrag auf einem anderen Gerät zählt erst, wenn die App auf dem Handy ihn über Dropbox geholt hat.
 - Ohne Internet beim Eintragen erfährt der Sender nichts davon. Dann kommt die Mitteilung trotzdem und sagt, dass der Tag schon zählt.
 - Zum Entfernen erst in der App ausschalten, dann den Worker bei Cloudflare löschen.

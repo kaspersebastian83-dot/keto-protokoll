@@ -76,6 +76,7 @@ button{cursor:pointer}
 details.fold>summary,details.recipe>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 details.fold>summary::-webkit-details-marker,details.recipe>summary::-webkit-details-marker{display:none}
 details.fold>summary h2,details.recipe>summary h2{flex:1;margin:0}
+.fold-hint{color:var(--muted);font-size:.85rem}
 details.fold>summary::after,details.recipe>summary::after{content:"";width:8px;height:8px;margin-right:4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s;flex:none}
 details.fold[open]>summary::after,details.recipe[open]>summary::after{transform:rotate(225deg)}
 details.panel{padding:6px 0}
@@ -231,7 +232,7 @@ const when=t=>`${dayName(t)} um ${clock(t)} Uhr`;
 const fieldTime=t=>{const d=new Date(t);return `${iso(d)}T${two(d.getHours())}:${two(d.getMinutes())}`};
 // Was die Uhr zeigt: das laufende Fasten, sonst das letzte, bis das nächste an der Reihe wäre, sonst null.
 function fastNow(now=Date.now()){
- const f=K.fasting(),eatUntil=f.last?f.last.end+(24-f.goal)*K.HOUR:0;
+ const f=K.fasting(),eatUntil=K.eatUntil(f);
  return {...f,eatUntil,shown:f.running||(now<eatUntil?f.last:null),undo:!f.running&&f.last&&now-f.last.end<UNDO_MS};
 }
 function fastWords(now=Date.now()){
@@ -246,6 +247,7 @@ function fastWords(now=Date.now()){
 }
 function tellFast(){
  const [time,text]=fastWords(),a=$('#fastTime'),b=$('#fastText');if(!a)return;
+ tellPush();
  if(a.textContent!==time)a.textContent=time;if(b.textContent!==text)b.textContent=text;
 }
 const timeField=(f,edge,label)=>`<label><span>${label}</span><input class="field" type="datetime-local" data-fast="${f.id}" data-edge="${edge}" value="${fieldTime(f[edge])}"></label>`;
@@ -261,12 +263,30 @@ function renderFasting(){
  <div class="btns"><button type="button" class="btn primary" id="fastBtn">${f.running?'Fasten beenden':'Fasten beginnen'}</button>${f.undo?`<button type="button" class="btn" data-fast-resume="${f.last.id}">Doch weiterfasten</button>`:''}</div>
  ${f.running?`<div class="fields">${timeField(f.running,'start','Beginn')}</div>`:''}
  <fieldset class="goals"><legend>Ziel (Std.)</legend><div>${K.FAST_GOALS.map(g=>`<label><input type="radio" name="goal" value="${g}"${g===f.goal?' checked':''}><span>${g}</span></label>`).join('')}</div></fieldset></section>
+ ${window.KetoReminder?'<details class="panel fold" id="fastPush" data-fold="push"></details>':''}
  ${list.length?`<details class="panel fold" data-fold="fasts"><summary><h2>Bisher</h2></summary><ul class="fasts">${list.slice(0,FASTS_SHOWN).map(fastRow).join('')}</ul>${list.length>FASTS_SHOWN?`<p class="sub">Die letzten ${FASTS_SHOWN} von ${list.length}.</p>`:''}</details>`:''}
  <p class="sub" style="margin-top:14px">Wer Medikamente nimmt, spricht das Fasten vorher ärztlich ab. Bei Schwindel oder Unwohlsein abbrechen.</p>`;
+}
+// Die zwei Mitteilungen. Ihre Zeitpunkte kommen von der Uhr, hier werden sie nur ein- und ausgeschaltet.
+function pushHTML(){
+ const s=window.KetoReminder?.status();if(!s)return '';
+ const at=K.fastMoments(),row=(id,label,time,rest)=>`<li><label class="check"><input type="checkbox" data-push="${id}"${s[id]?' checked':''}><span class="name">${label}<small>${time?`Nächste ${when(time)}`:rest}</small></span></label></li>`;
+ const body=!s.supported?'<p class="sub">Mitteilungen gehen auf dem iPhone nur in der App vom Home-Bildschirm.</p>':
+  !s.on?'<p class="sub">Dafür braucht die App deinen Sender. Richte zuerst die Erinnerung ein.</p><a class="pr" href="../index.html#einstellungen"><span>Zu den Einstellungen</span></a>':
+  `<ul class="rows">${row('eat','Zeit zu essen',at.eat,'Kommt, wenn ein Fasten sein Ziel erreicht')}${row('fast','Zeit zu fasten',at.fast,'Kommt, wenn die Zeit zum Essen endet')}</ul>
+  <p class="sub">Änderst du das Ziel oder eine Uhrzeit, verschieben sie sich mit.</p>${s.outdated?'<p class="sub" role="status">Dein Sender kennt die Stoppuhr noch nicht. <a href="https://github.com/kaspersebastian83-dot/keto-protokoll/tree/main/erinnerung-sender#aktualisieren" target="_blank" rel="noopener">So aktualisierst du ihn</a></p>':s.text?`<p class="sub" role="status">${esc(s.text)}</p>`:''}`;
+ return `<summary><h2>Mitteilungen</h2><span class="fold-hint">${!s.on||!(s.eat||s.fast)?'aus':s.outdated||s.text?'Problem':'an'}</span></summary>${body}`;
+}
+// Nur neu zeichnen, was sich geändert hat: sonst verlöre Safari einen Tipp, der gerade auf einem Schalter liegt.
+function tellPush(){
+ const el=$('#fastPush'),html=pushHTML();if(!el||el.dataset.html===html)return;
+ const focus=el.contains(document.activeElement)&&document.activeElement.dataset.push;
+ el.dataset.html=html;el.innerHTML=html;if(focus)$(`[data-push="${focus}"]`)?.focus({preventScroll:true});
 }
 const fastSign=f=>JSON.stringify([f.running?.id,f.shown?.id,!!f.undo]);
 // move: die Zeiger fliegen zum neuen Stand, statt zu springen
 function mountFast(move){
+ tellPush();
  const host=$('#watch');if(!host||!window.Geraete?.stoppuhr)return;
  const f=fastNow();fastKey=fastSign(f);
  try{const ui=JSON.parse(localStorage.getItem('ketoProtokoll_ui'));Geraete.setSound(ui?.ton!==false)}catch(e){}
@@ -345,6 +365,9 @@ $('#view').addEventListener('change',e=>{
   const row=t.closest('details')?.querySelector('summary'),f=K.load().fasts.find(x=>x.id===id);
   if(row)row.innerHTML=fastSummary(f);
   const now=fastNow();watch?.show(now.shown,now.goal,true);tellFast();
+ }else if(t.dataset.push){
+  const on=id=>$(`[data-push="${id}"]`).checked;
+  if(!KetoReminder.setFasting({eat:on('eat'),fast:on('fast')})){t.checked=!t.checked;status('Speichern nicht möglich')}
  }else if(t.name==='goal'){
   if(!K.setFastGoal(+t.value)){status('Speichern nicht möglich');return}
   const now=fastNow();fastKey=fastSign(now);watch?.show(now.shown,now.goal);tellFast();
@@ -397,6 +420,9 @@ const followNewDay=()=>{if(document.visibilityState==='visible'&&tab==='woche'&&
 document.addEventListener('visibilitychange',followNewDay);
 setInterval(followNewDay,30000); // the page can also stay on the screen past midnight
 addEventListener('hashchange',route);
+addEventListener('ketoerinnerung:state',tellPush);
+// Ein Tipp auf eine Mitteilung der Stoppuhr (siehe sw.js)
+try{navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='erinnerung'&&e.data.to==='fasten'&&!typing())go('fasten')})}catch(e){}
 route();
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('../sw.js').catch(()=>{})}catch(e){}}
 </script>

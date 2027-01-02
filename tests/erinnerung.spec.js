@@ -78,13 +78,21 @@ test.describe('easier start', () => {
     await page.goto('/index.html#abend');
     await expect(page.locator('#v-day details[data-day="diary"]')).toHaveAttribute('open', '');
   });
+
+  test('a reminder of the stopwatch leads from Heute to the stopwatch', async ({ page }) => {
+    await gotoApp(page, { defaultView: true });
+    await page.evaluate(() => { openReminder('fasten'); });
+    await expect(page).toHaveURL(/\/essen\/index\.html#fasten$/);
+    await expect(page.locator('#watch .uhr')).toBeVisible();
+  });
 });
 
 test.describe('reminder', () => {
   test.use({ serviceWorkers: 'block' });
 
   // A phone that can be asked for push, and a sender that writes down what it is told.
-  async function setup(page, { permission = 'granted', push = true, replies = {} } = {}) {
+  async function setup(page, mode = {}) {
+    const { permission = 'granted', push = true, replies = {} } = mode; // mode.fasting: the sender knows the stopwatch
     const calls = [];
     await page.route(`${SENDER}/**`, async route => {
       const request = route.request(), path = new URL(request.url()).pathname;
@@ -94,7 +102,7 @@ test.describe('reminder', () => {
       calls.push({ path, ...body });
       const reply = replies[path]?.(body, calls);
       if (reply === 'abort') return route.abort();
-      return route.fulfill({ status: reply || 200, headers, json: path === '/key' ? { key: KEY } : { ok: true } });
+      return route.fulfill({ status: reply || 200, headers, json: path === '/key' ? { key: KEY } : { ok: true, ...(mode.fasting ? { fasting: true } : {}) } });
     });
     await page.addInitScript(({ permission, push, ENDPOINT }) => {
       if (!push) { delete window.PushManager; return; }
@@ -272,6 +280,118 @@ test.describe('reminder', () => {
     const fs = require('fs');
     expect(fs.readFileSync(await (await download).path(), 'utf8')).not.toContain(CODE);
   });
+
+  // The stopwatch: the two notifications follow the goal and the times of a fast.
+  const H = 36e5;
+  const fasts = (page, list, fastGoal = 16) => page.evaluate(s => { localStorage.setItem('ketoEssen_v1', JSON.stringify(s)); }, { version: 1, fasts: list, fastGoal });
+  async function openFasting(page) {
+    await page.goto('/essen/index.html#fasten');
+    await page.locator('#fastPush summary').click();
+  }
+  const mark = (page, id) => page.locator(`[data-push="${id}"]`);
+
+  test('the switches at the stopwatch tell the sender when the goal is reached, and it moves with goal and start', async ({ page }) => {
+    const calls = await setup(page, { fasting: true });
+    await turnOn(page);
+    const start = Date.now() - 2 * H;
+    await fasts(page, [{ id: 'frun', start, goal: 16 }]);
+    await openFasting(page);
+    await expect(page.locator('#fastPush .fold-hint')).toHaveText('aus');
+    await page.waitForTimeout(1000);
+    expect(calls.some(c => 'fasting' in c)).toBe(false); // nothing about the fast before it is switched on
+    calls.length = 0;
+    await mark(page, 'eat').check();
+    await expect.poll(() => calls.map(c => [c.path, c.fasting])).toEqual([['/kept', { eat: start + 16 * H, fast: null }]]);
+    await expect(page.locator('#fastPush .fold-hint')).toHaveText('an');
+    await expect.poll(() => note(page)).toMatchObject({ fasting: [['eat', start + 16 * H]] });
+    await page.locator('input[name="goal"][value="12"]').check({ force: true });
+    await expect.poll(() => calls.at(-1).fasting).toEqual({ eat: start + 12 * H, fast: null });
+    await page.evaluate(() => KetoPlan.moveFast('frun', { start: KetoPlan.fasting().running.start - 36e5 }));
+    await expect.poll(() => calls.at(-1).fasting).toEqual({ eat: start + 11 * H, fast: null });
+    await mark(page, 'eat').uncheck();
+    await expect.poll(() => calls.at(-1).fasting).toEqual({ eat: null, fast: null });
+    expect(calls.every(c => Object.keys(c).sort().join() === 'code,endpoint,fasting,kept,path')).toBe(true);
+    await expect.poll(async () => Object.keys(await note(page))).toEqual(['kept', 'evening']);
+  });
+
+  test('stopping a fast plans the next start at the end of the eating time', async ({ page }) => {
+    const calls = await setup(page, { fasting: true });
+    await turnOn(page);
+    await fasts(page, [{ id: 'frun', start: Date.now() - 17 * H, goal: 16 }]);
+    await openFasting(page);
+    await mark(page, 'eat').check();
+    await mark(page, 'fast').check();
+    await expect.poll(() => calls.at(-1).fasting).toEqual({ eat: null, fast: null }); // the goal is behind it
+    await page.locator('#fastBtn').click();
+    await expect.poll(() => calls.at(-1).fasting.fast).toBeGreaterThan(Date.now() + 7.9 * H);
+    const end = await page.evaluate(() => KetoPlan.fasting().last.end);
+    expect(calls.at(-1).fasting).toEqual({ eat: null, fast: end + 8 * H });
+    await expect(page.locator('#fastPush')).toContainText('Nächste');
+  });
+
+  test('a moment that has just passed keeps its words until the push is here', async ({ page }) => {
+    await setup(page, { fasting: true });
+    await turnOn(page);
+    const end = Date.now() - 8 * H - 6e4, at = end + 8 * H;
+    await fasts(page, [{ id: 'fa', start: end - 16 * H, end, goal: 16 }]);
+    await page.evaluate(() => KetoReminder.setFasting({ fast: true }));
+    await expect.poll(() => note(page)).toHaveProperty('fasting');
+    const next = (await note(page)).fasting; // the same time tomorrow
+    await page.evaluate(async fasting => (await caches.open('keto-erinnerung')).put('/erinnerung-stand.json', new Response(JSON.stringify({ fasting }))), [['fast', at], ['eat', at - 3 * H]]);
+    await page.evaluate(() => KetoReminder.check());
+    expect((await note(page)).fasting).toEqual([['fast', at], ...next]);
+  });
+
+  test('times saved in Einstellungen keep the moments of the stopwatch', async ({ page }) => {
+    const calls = await setup(page, { fasting: true });
+    await turnOn(page);
+    const start = Date.now() - 2 * H;
+    await fasts(page, [{ id: 'frun', start, goal: 16 }]);
+    await page.evaluate(() => KetoReminder.setFasting({ eat: true, fast: true }));
+    await expect.poll(() => calls.at(-1).fasting).toBeTruthy();
+    await page.locator('#remindEvening').fill('21:15');
+    await page.locator('#remindEvening').blur();
+    await expect(page.locator('#remindSay')).toHaveText('Uhrzeiten gespeichert');
+    expect(calls.at(-1)).toMatchObject({ path: '/on', evening: '21:15', fasting: { eat: start + 16 * H, fast: null } });
+  });
+
+  test('a sender from before the stopwatch is named, and asked again until it is updated', async ({ page }) => {
+    const mode = { fasting: false }, calls = await setup(page, mode);
+    await turnOn(page);
+    await fasts(page, [{ id: 'frun', start: Date.now() - 2 * H, goal: 16 }]);
+    await openFasting(page);
+    await mark(page, 'eat').check();
+    await expect(page.locator('#fastPush')).toContainText('Dein Sender kennt die Stoppuhr noch nicht');
+    await expect(page.locator('#fastPush .fold-hint')).toHaveText('Problem');
+    expect(Object.keys(await note(page))).toEqual(['kept', 'evening']); // it will not ring, so the words must not wait for it
+    mode.fasting = true;
+    await page.reload();
+    await expect(page.locator('#fastPush .fold-hint')).toHaveText('an');
+    await expect.poll(() => note(page)).toHaveProperty('fasting');
+    const sent = calls.length;
+    await page.evaluate(() => KetoReminder.check());
+    expect(calls.length).toBe(sent);
+  });
+
+  test('without the reminder the stopwatch leads to Einstellungen', async ({ page }) => {
+    const calls = await setup(page);
+    await openFasting(page);
+    await expect(mark(page, 'eat')).toHaveCount(0);
+    await page.locator('#fastPush a').click();
+    await expect(page.locator('#setRemind')).toBeVisible();
+    expect(calls).toEqual([]);
+  });
+});
+
+test('the next start rolls on to the same time of day when it was let pass', async ({ page }) => {
+  await gotoApp(page);
+  const next = await page.evaluate(() => {
+    const at = (d, h, m = 0) => new Date(2027, 2, d, h, m).getTime();
+    const state = { fasts: [{ id: 'fa', start: at(26, 20), end: at(27, 12), goal: 16 }], fastGoal: 16 };
+    return [at(27, 13), at(27, 20), at(28, 9), at(28, 20, 5)].map(now => KetoPlan.fastMoments(now, state).fast - at(27, 20)).concat(KetoPlan.fastMoments(at(27, 13), { fasts: [], fastGoal: 16 }).fast, at(28, 20) - at(27, 20), at(29, 20) - at(27, 20));
+  });
+  const [first, day, two] = [0, next[5], next[6]];
+  expect(next.slice(0, 5)).toEqual([first, day, day, two, null]);
 });
 
 test.describe('service worker', () => {
@@ -285,6 +405,35 @@ test.describe('service worker', () => {
     expect(reminderText({ kept: '2026-03-05', evening: '20:00' }, at('20:00')).title).toBe('Heute zählt schon');
     expect(reminderText({}, at('07:00')).to).toBe('morgen-check');
     expect(reminderText({}, at('19:00')).to).toBe('abend');
+  });
+
+  test('a push at the moment of the stopwatch is about the stopwatch, and only once', async () => {
+    const source = require('fs').readFileSync(require('path').join(__dirname, '..', 'sw.js'), 'utf8');
+    const fastingDue = new Function('self', `${source};return fastingDue`)({ addEventListener() {} });
+    const at = Date.parse('2026-03-05T20:00:00');
+    expect(fastingDue({ fasting: [['fast', at]] }, at)).toEqual(['fast', at]);
+    expect(fastingDue({ fasting: [['fast', at + 864e5], ['eat', at]] }, at + 100 * 6e4)).toEqual(['eat', at]);
+    expect(fastingDue({ fasting: [['eat', at]] }, at - 5 * 6e4)).toBe(undefined);
+    expect(fastingDue({ fasting: [['eat', at]] }, at + 3 * 36e5)).toBe(undefined);
+    expect(fastingDue({ kept: null, evening: '20:00' }, at)).toBe(undefined);
+  });
+
+  test('a tap goes to the page with the stopwatch, else to Heute, else opens it', async () => {
+    const source = require('fs').readFileSync(require('path').join(__dirname, '..', 'sw.js'), 'utf8');
+    const home = 'https://app.example/keto/';
+    const tap = async (to, urls) => {
+      const on = {}, did = [];
+      const pages = urls.map(u => ({ url: home + u, focus: async () => {}, postMessage: m => did.push(['message', u, m.to]), navigate: async t => did.push(['navigate', u, t.replace(home, '')]) }));
+      const self = { addEventListener: (name, f) => { on[name] = f; }, registration: { scope: home }, clients: { matchAll: async () => pages, openWindow: async t => did.push(['open', t.replace(home, '')]) } };
+      new Function('self', source)(self);
+      let done; on.notificationclick({ notification: { close() {}, data: { to } }, waitUntil: p => { done = p; } });
+      await done; return did;
+    };
+    expect(await tap('fasten', ['index.html', 'essen/index.html#woche'])).toEqual([['message', 'essen/index.html#woche', 'fasten']]);
+    expect(await tap('fasten', ['index.html'])).toEqual([['message', 'index.html', 'fasten']]);
+    expect(await tap('fasten', ['gym/index.html'])).toEqual([['navigate', 'gym/index.html', 'essen/index.html#fasten']]);
+    expect(await tap('fasten', [])).toEqual([['open', 'essen/index.html#fasten']]);
+    expect(await tap('abend', ['essen/index.html'])).toEqual([['navigate', 'essen/index.html', 'index.html#abend']]);
   });
 
   test('shows a notification for an empty push', async ({ page, context, browserName }) => {
@@ -305,6 +454,12 @@ test.describe('service worker', () => {
     expect((await worker.evaluate(() => self.shown))[0]).toMatchObject({ tag: 'erinnerung', to: expect.stringMatching(/^(morgen-check|abend)$/) });
     // The note the page leaves in the cache changes the words.
     await page.evaluate(async day => (await caches.open('keto-erinnerung')).put('/erinnerung-stand.json', new Response(JSON.stringify({ kept: day, evening: '20:00' }))), today());
+    await push();
+    await expect.poll(() => worker.evaluate(() => self.shown.at(-1).title)).toBe('Heute zählt schon');
+    // At the moment of the stopwatch: first its own words, then the reminder again.
+    await page.evaluate(async day => (await caches.open('keto-erinnerung')).put('/erinnerung-stand.json', new Response(JSON.stringify({ kept: day, evening: '20:00', fasting: [['eat', Date.now() - 1000]] }))), today());
+    await push();
+    await expect.poll(() => worker.evaluate(() => self.shown.at(-1))).toEqual({ title: 'Zeit zu essen', tag: 'fasten', to: 'fasten' });
     await push();
     await expect.poll(() => worker.evaluate(() => self.shown.at(-1).title)).toBe('Heute zählt schon');
   });
