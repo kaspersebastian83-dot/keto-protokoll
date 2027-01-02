@@ -1,7 +1,7 @@
-/* Waage, Blutdruckgerät und Maßband (geraete.js). Farben des Gehäuses: Töne der Kugel. */
-:root{--g-a:#62C6E8;--g-b:#1692A6;--g-rim:#0B6D80;--g-shine:#C9F0FB;--g-pad:#0C6374;--g-rib:#0F7386;--g-lit:#4FE0AE;--g-face:#FFFFFF;--g-low:#EAF3F6;--g-needle:#D8321F;--g-lcd:#CFDCD2;--g-seg:#14211B;--g-room:#E3F2F6;--g-yellow:#F7CB45;--g-hem:#C8961A;--g-denim:#274C7D;--g-pocket:#1F4170;--g-leather:#5B3A21}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g-a:#2A7F98;--g-b:#125766;--g-rim:#0A3A45;--g-shine:#5FB0C6;--g-pad:#0B3E49;--g-rib:#10505D;--g-lit:#3CC493;--g-face:#141A1F;--g-low:#1C252B;--g-needle:#FF6B57;--g-lcd:#A9BBB0;--g-room:#1C2A31;--g-yellow:#E3B63A;--g-hem:#A97D14;--g-denim:#1D3A60;--g-pocket:#18314F;--g-leather:#4A301C}}
-:root[data-theme="dark"]{--g-a:#2A7F98;--g-b:#125766;--g-rim:#0A3A45;--g-shine:#5FB0C6;--g-pad:#0B3E49;--g-rib:#10505D;--g-lit:#3CC493;--g-face:#141A1F;--g-low:#1C252B;--g-needle:#FF6B57;--g-lcd:#A9BBB0;--g-room:#1C2A31;--g-yellow:#E3B63A;--g-hem:#A97D14;--g-denim:#1D3A60;--g-pocket:#18314F;--g-leather:#4A301C}
+/* Waage, Blutdruckgerät, Maßband und Stoppuhr (geraete.js). Farben des Gehäuses: Töne der Kugel. */
+:root{--g-steel-a:#F7FAFC;--g-steel-b:#C3CCD5;--g-steel-c:#8C98A4;--g-steel-rim:#66727E;--g-a:#62C6E8;--g-b:#1692A6;--g-rim:#0B6D80;--g-shine:#C9F0FB;--g-pad:#0C6374;--g-rib:#0F7386;--g-lit:#4FE0AE;--g-face:#FFFFFF;--g-low:#EAF3F6;--g-needle:#D8321F;--g-lcd:#CFDCD2;--g-seg:#14211B;--g-room:#E3F2F6;--g-yellow:#F7CB45;--g-hem:#C8961A;--g-denim:#274C7D;--g-pocket:#1F4170;--g-leather:#5B3A21}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g-steel-a:#98A4AF;--g-steel-b:#5C6772;--g-steel-c:#39424B;--g-steel-rim:#20272D;--g-a:#2A7F98;--g-b:#125766;--g-rim:#0A3A45;--g-shine:#5FB0C6;--g-pad:#0B3E49;--g-rib:#10505D;--g-lit:#3CC493;--g-face:#141A1F;--g-low:#1C252B;--g-needle:#FF6B57;--g-lcd:#A9BBB0;--g-room:#1C2A31;--g-yellow:#E3B63A;--g-hem:#A97D14;--g-denim:#1D3A60;--g-pocket:#18314F;--g-leather:#4A301C}}
+:root[data-theme="dark"]{--g-steel-a:#98A4AF;--g-steel-b:#5C6772;--g-steel-c:#39424B;--g-steel-rim:#20272D;--g-a:#2A7F98;--g-b:#125766;--g-rim:#0A3A45;--g-shine:#5FB0C6;--g-pad:#0B3E49;--g-rib:#10505D;--g-lit:#3CC493;--g-face:#141A1F;--g-low:#1C252B;--g-needle:#FF6B57;--g-lcd:#A9BBB0;--g-room:#1C2A31;--g-yellow:#E3B63A;--g-hem:#A97D14;--g-denim:#1D3A60;--g-pocket:#18314F;--g-leather:#4A301C}
 
 /* Auf niedrigen Bildschirmen wird das Gerät kleiner, damit der Knopf darunter sichtbar bleibt. */
 .geraet{position:relative;width:min(100%,max(236px,(100vh - 344px)*.97));width:min(100%,max(236px,(100dvh - 344px)*.97));margin:0 auto;container-type:inline-size;outline:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -67,6 +67,22 @@
 .idle .g-print input{opacity:.8}
 .geraet .g-pocket{position:absolute;bottom:3%;width:23%;height:17%;min-height:44px;border:2px dashed rgba(255,255,255,.55);border-top-style:solid;border-radius:3cqw 3cqw 7cqw 7cqw;background:var(--g-pocket);font-size:1.1rem;font-weight:650}
 .g-pocket:active{transform:translateY(2px)}.g-pocket.less{left:22.5%}.g-pocket.more{right:22.5%}
+
+/* Stoppuhr: Gehäuse aus Stahl, der rote Zeiger zeigt die Stunden */
+.geraet.uhr{width:min(100%,320px,max(236px,(100vh - 440px)*.89));width:min(100%,320px,max(236px,(100dvh - 440px)*.89))}
+.g-st-a{stop-color:var(--g-steel-a)}.g-st-b{stop-color:var(--g-steel-b)}.g-st-c{stop-color:var(--g-steel-c)}
+.g-steelrim{fill:var(--g-steel-rim)}.g-knurl{stroke:var(--g-steel-rim);stroke-width:1.6;opacity:.6}.g-capedge{stroke:var(--g-steel-rim);stroke-width:1}
+.g-track,.g-aim,.g-gone{fill:none;stroke-width:9}.g-track{stroke:var(--well)}.g-aim{stroke:var(--keto);opacity:.25}.g-gone{stroke:var(--ink)}.reached .g-gone{stroke:var(--keto)}
+.g-mark{fill:var(--keto);stroke:var(--g-face);stroke-width:1.5}
+.g-sub{fill:var(--g-low);stroke:var(--line);stroke-width:1}
+.g-sublabel{fill:var(--muted);font-size:15px;font-weight:600;text-anchor:middle}
+.g-min path,.g-sec path{stroke:var(--text);stroke-width:2.4;stroke-linecap:round}.g-sec path{stroke-width:1.6}.g-min circle,.g-sec circle{fill:var(--text)}
+.g-hour{fill:var(--g-needle)}.g-hub{fill:var(--g-steel-a)}
+.g-glint{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.55}
+.geraet .g-crown{position:absolute;left:36%;top:0;width:28%;height:19%;min-height:44px;border-radius:12px;background:none}
+.uhr:has(.g-crown:active) .g-cap{transform:translateY(9px)}
+.uhr.pressed .g-cap{animation:g-press .22s ease-out}
+@keyframes g-press{40%{transform:translateY(9px)}}
 
 /* Knopf in der Zeile Bauchumfang */
 .row .tape-open{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px}

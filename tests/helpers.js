@@ -28,7 +28,7 @@ function blankState(overrides = {}) {
   if (!Object.prototype.hasOwnProperty.call(overrides.settings || {}, 'carbGoalHistory')) settings.carbGoalHistory = [{ date: null, value: settings.carbGoal }];
   if (!Object.prototype.hasOwnProperty.call(overrides.settings || {}, 'alertHistory')) settings.alertHistory = [{ date: null, value: { ...settings.alerts } }];
   return {
-    dataVersion: 7,
+    dataVersion: 8,
     days: {},
     weeks: {},
     labs: [],

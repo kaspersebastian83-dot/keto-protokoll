@@ -294,7 +294,7 @@ test.describe('90-day Commitment Mode', () => {
         config: S.settings.commitment, plan: S.days[Object.keys(S.days)[0]].plan,
         archived: S.archive[0].data, idempotent: JSON.stringify(migrate(JSON.parse(JSON.stringify(S)))) === JSON.stringify(S),
       }));
-      expect(result.version).toBe(7);
+      expect(result.version).toBe(8);
       expect(result.start).toBe(settings.start || today());
       expect(result.days).toBe(settings.days || 90);
       expect(result.name).toBe(settings.name || '');
@@ -302,7 +302,7 @@ test.describe('90-day Commitment Mode', () => {
       expect(result.config).toEqual({ enabled: settings.commitment?.enabled === true, statement: settings.commitment?.statement || '',
         reason: '', agreedRule: settings.commitment?.agreedRule.slice(0, 240) || '' });
       expect(result.plan).toBe('t');
-      expect(result.archived.dataVersion).toBe(7);
+      expect(result.archived.dataVersion).toBe(8);
       expect(result.archived.settings.commitment).toEqual(result.config);
       expect(result.archived.days[start].plan).toBe('t');
       expect(result.archived.archive[0].data.dataVersion).toBe(6);
@@ -350,7 +350,7 @@ test.describe('90-day Commitment Mode', () => {
     }
     page.once('dialog', d => d.accept());
     await importBackup(page, legacy);
-    await expect.poll(() => page.evaluate(() => S.dataVersion)).toBe(7);
+    await expect.poll(() => page.evaluate(() => S.dataVersion)).toBe(8);
     expect(await page.evaluate(() => ({ days: S.settings.days, reason: S.settings.commitment.reason,
       plan: S.days[today()].plan, recovery: !!readRecovery() })))
       .toEqual({ days: 90, reason: 'Synthetic retained reason', plan: 't', recovery: true });
@@ -367,8 +367,8 @@ test.describe('90-day Commitment Mode', () => {
       plan: S.days[S.settings.start].plan, archivedVersion: S.archive[0].data.dataVersion,
       archivedConfig: S.archive[0].data.settings.commitment,
       idempotent: JSON.stringify(migrate(JSON.parse(JSON.stringify(S)))) === JSON.stringify(S) }))).toEqual({
-      version: 7, config: { enabled: false, statement: '', reason: '', agreedRule: '' }, plan: 'n',
-      archivedVersion: 7, archivedConfig: { enabled: false, statement: '', reason: '', agreedRule: '' }, idempotent: true,
+      version: 8, config: { enabled: false, statement: '', reason: '', agreedRule: '' }, plan: 'n',
+      archivedVersion: 8, archivedConfig: { enabled: false, statement: '', reason: '', agreedRule: '' }, idempotent: true,
     });
   });
 
@@ -394,7 +394,7 @@ test.describe('90-day Commitment Mode', () => {
       await expect(page.locator('#status')).toContainText('ungültiges Datenformat');
       expect(await page.evaluate(() => localStorage.getItem(KEY))).toBe(before);
     }
-    await importBackup(page, { ...imported, dataVersion: 8 });
+    await importBackup(page, { ...imported, dataVersion: 9 });
     await expect(page.locator('#status')).toContainText('neueren App-Version');
   });
 

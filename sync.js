@@ -11,7 +11,10 @@ if(!M)return;
 // The public name of the Dropbox app used for signing in. Not a password: the sign-in (PKCE) needs no secret.
 const APP_KEY='vgkfcbvnnth4g82';
 const FILE='/keto-protokoll.json';
-const DATA_VERSION=7; // keep in sync with DATA_VERSION in index.html
+const DATA_VERSION=8; // keep in sync with DATA_VERSION in index.html
+// The version of the file itself. 2: Essen keeps fasts. An app that only knows 1 would drop them, and its next sync would
+// delete them everywhere, so it has to stop. The data version alone is not enough: only index.html raises it in the data.
+const FILE_VERSION=2;
 const KEYS={protokoll:'ketoProtokoll_v1',essen:'ketoEssen_v1',gym:'gymlog.v1',mahlzeit:'mahlzeit.v1'};
 const NAMES={protokoll:'Tage im Protokoll',essen:'Einträge in Essen',gym:'Einheiten im Training',mahlzeit:'Einträge in Mahlzeit'};
 const STATE_KEY='ketoSync_v1',BASE_KEY='ketoSyncBase_v1',SIGN_IN_KEY='ketoSyncSignIn_v1',RECOVERY_KEY='ketoProtokoll_recovery_v1';
@@ -100,12 +103,12 @@ async function upload(text,rev){
 function serialize(areas,edited,seen){
  const {protokoll,...bereiche}=areas;
  for(const id of Object.keys(bereiche))if(!bereiche[id])delete bereiche[id];
- return JSON.stringify({...(protokoll||{}),bereiche,abgleich:{version:1,edited,seen}});
+ return JSON.stringify({...(protokoll||{}),bereiche,abgleich:{version:FILE_VERSION,edited,seen}});
 }
 function parse(text){
  let data;try{data=JSON.parse(text)}catch(e){}
  if(!isObject(data)||!isObject(data.abgleich))throw new SyncError('unreadable');
- if(data.abgleich.version!==1)throw new SyncError('newer');
+ if(![1,FILE_VERSION].includes(data.abgleich.version))throw new SyncError('newer');
  const {bereiche,abgleich,...protokoll}=data;
  if((protokoll.dataVersion||0)>DATA_VERSION)throw new SyncError('newer');
  const areas={...(isObject(bereiche)?bereiche:{}),protokoll:Object.keys(protokoll).length?protokoll:null},out={};

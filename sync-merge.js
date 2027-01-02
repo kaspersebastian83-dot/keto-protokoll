@@ -14,6 +14,7 @@ const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
 // max/min: the larger or smaller value. count: a running total, both increases are kept.
 const byDate=(a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id-b.id;
 const byHour=(a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.h||0)-(b.h||0);
+const byStart=(a,b)=>a.start-b.start||(a.id<b.id?-1:1);
 const RULES={
  protokoll:{
   'dataVersion':{max:true},'days.*.sym':{set:true},
@@ -22,7 +23,7 @@ const RULES={
   'settings.lastBackup':{max:true},'settings.backupWarnDismissed':{max:true},
   'labs':{list:r=>r.name},'doseChanges':{list:c=>c.medId+'|'+c.date},'archive':{list:a=>a.archivedAt+'|'+a.label}
  },
- essen:{'eaten.*':{set:true},'prep':{set:true},'shop.done':{set:true},'shop.own':{list:i=>i.id}},
+ essen:{'eaten.*':{set:true},'prep':{set:true},'shop.done':{set:true},'shop.own':{list:i=>i.id},'fasts':{list:f=>f.id,sort:byStart}},
  gym:{'sessions':{list:s=>s.id,sort:byDate}},
  mahlzeit:{
   'log':{list:e=>JSON.stringify(stable(e)),sort:byHour},'relapses':{set:true},'msDone':{set:true},
@@ -158,7 +159,7 @@ function entries(area,data){
  if(area==='gym')return new Set((data.sessions||[]).map(s=>String(s.id)));
  if(area==='essen'){
   const shop=isObject(data.shop)?data.shop:{};
-  return new Set([...Object.keys(data.eaten||{}),...(shop.own||[]).map(i=>i.id),...Object.keys(shop.prices||{})]);
+  return new Set([...Object.keys(data.eaten||{}),...(shop.own||[]).map(i=>i.id),...Object.keys(shop.prices||{}),...(data.fasts||[]).map(f=>f.id)]);
  }
  return new Set([...(data.relapses||[]),...(data.log||[]).map((e,i)=>'log'+i)]);
 }
@@ -202,7 +203,7 @@ const VALID={
   ['meds','carbGoalHistory','alertHistory'].every(k=>d.settings[k]===undefined||Array.isArray(d.settings[k])),
  essen:d=>{
   const shop=d.shop===undefined?{}:d.shop,list=(v,ok=()=>true)=>v===undefined||Array.isArray(v)&&v.every(ok);
-  return d.version===1&&isObject(shop)&&[d.eaten,shop.prices].every(v=>v===undefined||isObject(v))&&list(d.prep)&&list(shop.done)&&list(shop.own,isObject);
+  return d.version===1&&isObject(shop)&&[d.eaten,shop.prices].every(v=>v===undefined||isObject(v))&&list(d.prep)&&list(shop.done)&&list(shop.own,isObject)&&list(d.fasts,isObject);
  },
  gym:d=>Array.isArray(d.sessions)&&d.sessions.every(s=>isObject(s)&&Number.isFinite(s.id)&&typeof s.date==='string'&&isObject(s.entries)),
  mahlzeit:d=>['log','relapses','msDone'].every(k=>d[k]===undefined||Array.isArray(d[k]))&&(d.log||[]).every(isObject)

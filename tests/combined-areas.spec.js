@@ -28,7 +28,7 @@ test.describe('Plan data', () => {
   test('damaged stored data falls back to a safe state', async ({ page }) => {
     await page.goto('/essen/index.html');
     await page.evaluate(() => localStorage.setItem('ketoEssen_v1', JSON.stringify({ eaten: { x: ['f'], '2026-01-08': ['f', 'zz'] }, prep: [0, 99], shop: { done: ['eier', 'nope'], prices: { eier: -1, feta: 199, nope: 5 }, own: [{ id: '"><b>', name: 'x' }], budget: 'viel' } })));
-    expect(await page.evaluate(() => window.KetoPlan.load())).toEqual({ version: 1, eaten: { '2026-01-08': ['f'] }, prep: [0], shop: { done: ['eier'], prices: { feta: 199 }, own: [], budget: null } });
+    expect(await page.evaluate(() => window.KetoPlan.load())).toEqual({ version: 1, eaten: { '2026-01-08': ['f'] }, prep: [0], shop: { done: ['eier'], prices: { feta: 199 }, own: [], budget: null }, fasts: [], fastGoal: 16 });
     await page.evaluate(() => localStorage.setItem('ketoEssen_v1', '{kaputt'));
     await page.reload();
     await expect(page.locator('#today')).toBeVisible();

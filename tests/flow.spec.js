@@ -168,7 +168,7 @@ test.describe('Essen opens with the next meal and leads through the week', () =>
     await page.clock.setFixedTime(THURSDAY);
     await page.goto('/essen/index.html');
     await expect(page.locator('h1')).toHaveText('Essen');
-    await expect(page.locator('.tabs [role="tab"]')).toHaveText(['Woche', 'Einkauf', 'Vorkochen', 'Rezepte']);
+    await expect(page.locator('.tabs [role="tab"]')).toHaveText(['Woche', 'Einkauf', 'Vorkochen', 'Rezepte', 'Fasten']);
     const title = page.locator('#heroText b'), act = page.locator('#heroAct button');
     await expect(title).toHaveText(/^Frühstück: /);
     await act.click();

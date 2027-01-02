@@ -262,8 +262,8 @@ test.describe('Laboratory baseline panel import', () => {
     const before = await page.evaluate(() => ({ report: reportHTML(), sheet: sheetHTML(1, true), version: VERSION, dataVersion: DATA_VERSION, keys: [KEY, RECOVERY_KEY] }));
     expect(before.report).toContain('Synthetic parameter');
     expect(before.sheet).not.toContain('Synthetic parameter');
-    expect(before.version).toBe('1.29.0');
-    expect(before.dataVersion).toBe(7);
+    expect(before.version).toBe('1.30.0');
+    expect(before.dataVersion).toBe(8);
     expect(before.keys).toEqual(['ketoProtokoll_v1', 'ketoProtokoll_recovery_v1']);
     await page.evaluate(() => startNewRound());
     const archivedReport = await page.evaluate(() => { window.print = () => {}; viewArchivedReport(0); return document.getElementById('reportViewPage').textContent; });
