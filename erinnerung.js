@@ -3,12 +3,14 @@
 // A web page cannot notify by itself while it is closed. The reminder comes from a small sender that the user
 // runs in their own Cloudflare account (folder erinnerung-sender). Off until the user enters its address in
 // Einstellungen; without that, nothing is sent. The sender learns the push address of this device, the time zone,
-// the two times and the last day with an entry. It never gets a value, a note or a name.
+// the two times and the last day with an entry. Only if the user switches the notifications of the fasting stopwatch on,
+// it also learns when the next one is due. It never gets a value, a note or a name.
 (root=>{
 'use strict';
 const STATE_KEY='ketoErinnerung_v1',DAYS_KEY='ketoProtokoll_v1',MEALS_KEY='ketoEssen_v1';
 const CACHE='keto-erinnerung',NOTE=new URL('./erinnerung-stand.json',document.currentScript.src).href; // read by sw.js
 const DEFAULTS={morning:'07:00',evening:'20:00'};
+const FASTING_LATE_MS=130*60e3; // as in sw.js
 const RETRY_MS=60e3,TIMEOUT_MS=15e3;
 
 const TEXT={
@@ -74,7 +76,24 @@ async function subscribe(to){
 }
 const keptToday=()=>kept(today())?today():null;
 const zoneNow=()=>Intl.DateTimeFormat().resolvedOptions().timeZone;
-const register=(s,endpoint,day)=>ask(s,'/on',{endpoint,zone:s.zone,morning:s.morning,evening:s.evening,kept:day});
+// When the stopwatch wants to be heard next, in ms, or null. Goal and times of a fast move it (see essen-daten.js).
+function moments(s){
+ const at=root.KetoPlan?.fastMoments();
+ return {eat:s.eat&&at?at.eat:null,fast:s.fast&&at?at.fast:null};
+}
+// What the sender should know now. `told` is kept to compare with the next time. A sender that never heard of the
+// stopwatch is not told about it either, and an older one answers without `fasting`.
+function news(s){
+ const day=keptToday(),fasting=s.eat||s.fast?JSON.stringify(moments(s)):'';
+ return {day,fasting};
+}
+async function tell(path,s,endpoint){
+ const {day,fasting}=news(s),body={endpoint,kept:day};
+ if(path==='/on')Object.assign(body,{zone:s.zone,morning:s.morning,evening:s.evening});
+ if(fasting||s.told?.fasting)body.fasting=fasting?JSON.parse(fasting):{eat:null,fast:null};
+ const reply=await ask(s,path,body);
+ return {told:{date:today(),day,...(fasting?{fasting}:{})},...(body.fasting?{knows:reply.fasting===true}:{}),problem:null};
+}
 
 /* ---------- on, off, times ---------- */
 const supported=()=>'serviceWorker' in navigator&&'PushManager' in root&&'Notification' in root;
@@ -88,21 +107,25 @@ const turnOn=(address,times)=>guarded(async()=>{
  if(!to)throw new ReminderError('address');
  if(!s.morning&&!s.evening)throw new ReminderError('times');
  if(await Notification.requestPermission()!=='granted')throw new ReminderError('denied');
- const endpoint=await subscribe(to),day=keptToday();
- await register(s,endpoint,day);
- if(!write({...s,endpoint,told:{date:today(),day},problem:null})){ask(s,'/off',{endpoint}).catch(()=>{});throw new ReminderError('unsaved')}
+ const endpoint=await subscribe(to),done=await tell('/on',s,endpoint);
+ if(!write({...s,endpoint,...done})){ask(s,'/off',{endpoint}).catch(()=>{});throw new ReminderError('unsaved')}
  await note();
  return {ok:true,text:'Erinnerung ist an'};
 });
 const setTimes=times=>guarded(async()=>{
  const s=getState();if(!s.endpoint)return {ok:false,text:''};
- const next={...s,zone:zoneNow(),morning:validTime(times.morning),evening:validTime(times.evening)},day=keptToday();
+ const next={...s,zone:zoneNow(),morning:validTime(times.morning),evening:validTime(times.evening)};
  if(!next.morning&&!next.evening)throw new ReminderError('times');
- await register(next,s.endpoint,day);
- if(!patch({zone:next.zone,morning:next.morning,evening:next.evening,told:{date:today(),day},problem:null}))throw new ReminderError('unsaved');
+ const done=await tell('/on',next,s.endpoint);
+ if(!patch({zone:next.zone,morning:next.morning,evening:next.evening,...done}))throw new ReminderError('unsaved');
  await note();
  return {ok:true,text:'Uhrzeiten gespeichert'};
 });
+// The two notifications of the stopwatch. The switch holds at once; the sender is told right after.
+function setFasting({eat,fast}){
+ if(!patch({eat:!!eat,fast:!!fast}))return false;
+ emit();check();return true;
+}
 const test=()=>guarded(async()=>{
  const s=getState();
  try{await ask(s,'/test',{endpoint:s.endpoint})}
@@ -123,13 +146,22 @@ const turnOff=()=>guarded(async()=>{
 // What the service worker may read while the app is closed, to pick the words of a notification.
 async function note(){
  if(!isOn()||!root.caches)return;
- const s=getState();
- try{await (await caches.open(CACHE)).put(NOTE,new Response(JSON.stringify({kept:keptToday(),evening:s.evening}),{headers:{'Content-Type':'application/json'}}))}catch(e){}
+ const s=getState(),value={kept:keptToday(),evening:s.evening};
+ try{
+  const cache=await caches.open(CACHE);
+  if((s.eat||s.fast)&&s.knows){
+   // A moment that has just passed stays until its push is here: the phone may have been offline.
+   const now=Date.now(),old=await (await cache.match(NOTE))?.json().catch(()=>null);
+   const waiting=Array.isArray(old?.fasting)?old.fasting.filter(([,at])=>at<=now&&now-at<FASTING_LATE_MS):[];
+   value.fasting=[...waiting,...Object.entries(moments(s)).filter(([,at])=>at)];
+  }
+  await cache.put(NOTE,new Response(JSON.stringify(value),{headers:{'Content-Type':'application/json'}}));
+ }catch(e){}
 }
 // The phone or the sender may have dropped the subscription; then this device signs in again.
 async function renew(s){
- const zone=zoneNow(),endpoint=await subscribe(s),day=keptToday();
- await register({...s,zone},endpoint,day);patch({zone,endpoint,told:{date:today(),day},problem:null});
+ const zone=zoneNow(),endpoint=await subscribe(s);
+ patch({zone,endpoint,...await tell('/on',{...s,zone},endpoint)});
 }
 let running=false,again=false,timer=0,looked=false;
 async function check(){
@@ -144,20 +176,21 @@ async function check(){
   // After a journey the sender must learn the new time zone, or it rings in the middle of the night.
   if(!looked&&sub?.endpoint!==s.endpoint||s.zone!==zoneNow())await renew(s);
   else{
-   const day=keptToday(),last=s.told?.date===today()?s.told.day:null; // a new day starts empty, here and at the sender
-   if(day!==last){
-    try{await ask(s,'/kept',{endpoint:s.endpoint,kept:day})}catch(e){if(e.kind!=='unknown')throw e;await renew(s)}
-    patch({told:{date:today(),day}});
+   const {day,fasting}=news(s),last=s.told?.date===today()?s.told.day:null; // a new day starts empty, here and at the sender
+   // A sender without the stopwatch is asked again each time: the user may have updated it.
+   if(day!==last||fasting!==(s.told?.fasting||'')||fasting&&!s.knows){
+    try{patch(await tell('/kept',s,s.endpoint))}catch(e){if(e.kind!=='unknown')throw e;await renew(s)}
    }
    if(s.problem)patch({problem:null});
   }
   looked=true;
+  if(getState().knows!==s.knows)await note();
  }catch(e){
   const kind=TEXT[e.kind]?e.kind:'other';
   patch({problem:kind});
   if(kind==='offline')timer=setTimeout(check,RETRY_MS);
  }finally{
-  running=false;if(getState().problem!==s.problem)emit();
+  running=false;const now=getState();if(now.problem!==s.problem||now.knows!==s.knows)emit();
   if(again){again=false;setTimeout(check,0)}
  }
 }
@@ -166,9 +199,10 @@ let changeTimer=0;
 function changed(){if(!isOn())return;clearTimeout(changeTimer);changeTimer=setTimeout(check,800)}
 function status(){
  const s=getState();
- return {supported:supported(),on:!!s.endpoint,morning:s.morning??DEFAULTS.morning,evening:s.evening??DEFAULTS.evening,text:s.endpoint&&s.problem?TEXT[s.problem]:''};
+ return {supported:supported(),on:!!s.endpoint,morning:s.morning??DEFAULTS.morning,evening:s.evening??DEFAULTS.evening,text:s.endpoint&&s.problem?TEXT[s.problem]:'',
+  eat:!!s.eat,fast:!!s.fast,outdated:!!(s.eat||s.fast)&&s.knows===false};
 }
-root.KetoReminder={kept,dayKept,parseAddress,status,turnOn,turnOff,setTimes,test,changed,check};
+root.KetoReminder={kept,dayKept,parseAddress,status,turnOn,turnOff,setTimes,setFasting,test,changed,check};
 
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();else if(changeTimer){clearTimeout(changeTimer);changeTimer=0;check()}});
 root.addEventListener('online',check);

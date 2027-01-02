@@ -105,13 +105,46 @@ test.describe('sender', () => {
     expect((await s.post('/kept', { kept: null })).status).toBe(404);
   });
 
+  test('the stopwatch rings once at its moment, also on a day with an entry', async () => {
+    const s = await start(), at = time => berlin(`2026-03-05T${time}:00Z`);
+    expect((await s.on({ kept: '2026-03-05', fasting: { eat: at('11:05'), fast: null } })).body).toEqual({ ok: true, fasting: true });
+    await s.ring(); expect(sent.length).toBe(0); // 07:00, the day counts already
+    expect(s.alarmAt()).toBe('2026-03-05T11:05:00.000Z');
+    await s.ring(); expect(sent.length).toBe(1);
+    expect(s.alarmAt()).toBe('2026-03-05T19:00:00.000Z');
+  });
+
+  test('a moved moment replaces the old one, null takes it back, and an entry alone leaves it', async () => {
+    const s = await start(), at = time => berlin(`2026-03-05T${time}:00Z`);
+    await s.on({ morning: '', evening: '', fasting: { eat: at('11:05'), fast: null } });
+    await s.post('/kept', { kept: null, fasting: { eat: at('09:05'), fast: null } });
+    expect(s.alarmAt()).toBe('2026-03-05T09:05:00.000Z');
+    await s.post('/kept', { kept: '2026-03-05' });
+    expect(s.alarmAt()).toBe('2026-03-05T09:05:00.000Z');
+    await s.post('/kept', { kept: '2026-03-05', fasting: { eat: null, fast: at('18:00') } });
+    expect(s.alarmAt()).toBe('2026-03-05T18:00:00.000Z');
+    await s.post('/kept', { kept: '2026-03-05', fasting: { eat: null, fast: null } });
+    expect(s.alarmAt()).toBe(null);
+  });
+
+  test('the stopwatch tries again after a failure, and a late moment is dropped', async () => {
+    const s = await start(), at = time => berlin(`2026-03-05T${time}:00Z`);
+    await s.on({ morning: '', evening: '', fasting: { eat: at('11:00'), fast: null } });
+    status = 503; await s.ring(); expect(s.alarmAt()).toBe('2026-03-05T11:10:00.000Z');
+    status = 201; await s.ring(); expect(sent.length).toBe(2);
+    expect(s.alarmAt()).toBe(null);
+    await s.post('/kept', { kept: null, fasting: { eat: null, fast: at('15:00') } });
+    await s.ring(at('17:30')); expect(sent.length).toBe(2);
+    expect(s.alarmAt()).toBe(null);
+  });
+
   test('turns away other pages, wrong codes, other addresses and bad values', async () => {
     const s = await start();
     expect((await s.post('/key', {}, 'https://example.com')).status).toBe(403);
     expect((await s.post('/key', { code: 'x' })).status).toBe(403);
     for (const endpoint of ['https://example.com/a', 'http://web.push.apple.com/a', 'https://web.push.apple.com.example.com/a', 'https://web.push.apple.com:8443/a', null])
       expect((await s.on({ endpoint })).status, String(endpoint)).toBe(400);
-    for (const bad of [{ zone: 'Nowhere/City' }, { morning: '7:00' }, { evening: '24:00' }, { kept: 'yesterday' }])
+    for (const bad of [{ zone: 'Nowhere/City' }, { morning: '7:00' }, { evening: '24:00' }, { kept: 'yesterday' }, { fasting: null }, { fasting: {} }, { fasting: { eat: '12:00', fast: null } }])
       expect((await s.on(bad)).status, JSON.stringify(bad)).toBe(400);
     for (let i = 0; i < 5; i++) expect((await s.on({ endpoint: `${PHONE}-${i}` })).status).toBe(200);
     expect((await s.on({ endpoint: `${PHONE}-6` })).status).toBe(409);

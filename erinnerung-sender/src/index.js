@@ -1,7 +1,8 @@
 // The sender behind the reminder of Keto-Protokoll. It runs in the user's own Cloudflare account.
 //
-// It keeps, for each device: the push address, the time zone, the two times and the last day with an entry.
-// It never receives a health value. Everything lives in one Durable Object, whose alarm rings at the next time.
+// It keeps, for each device: the push address, the time zone, the two times, the last day with an entry
+// and, if switched on, the next moments of the fasting stopwatch. It never receives a health value.
+// Everything lives in one Durable Object, whose alarm rings at the next time.
 import { DurableObject } from 'cloudflare:workers';
 import { localDate, nextAt, validZone } from './times.js';
 import { createKeys, sendPush, validEndpoint } from './push.js';
@@ -10,11 +11,15 @@ import { page } from './page.js';
 const MAX_DEVICES = 5, MAX_BODY = 4096;
 const LATE_MS = 2 * 3600e3; // a reminder that could not be sent by then is dropped
 const RETRY_MS = 10 * 60e3;
-const SLOTS = ['morning', 'evening'];
+const SLOTS = ['morning', 'evening']; // every day at a fixed time, while the day is empty
+const MOMENTS = ['eat', 'fast']; // once, at the moment the app worked out from its stopwatch
 const PATHS = ['/key', '/on', '/kept', '/test', '/off'];
 
 const validTime = time => time === '' || (typeof time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(time));
 const validDay = day => day === null || (typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day));
+const validMoment = at => at === null || (Number.isSafeInteger(at) && at > 0);
+// Older versions of the app do not send `fasting` at all.
+const validFasting = fasting => fasting === undefined || (!!fasting && MOMENTS.every(slot => validMoment(fasting[slot])));
 const answer = (status, body) => ({ status, body });
 
 export default {
@@ -73,13 +78,15 @@ export class Reminders extends DurableObject {
     if (action === 'key') return answer(200, { key: (await this.keys()).publicKey });
     const { endpoint } = body, now = Date.now();
     if (!validEndpoint(endpoint)) return answer(400, { error: 'endpoint' });
-    const devices = this.devices, device = devices[endpoint];
+    const devices = this.devices, device = devices[endpoint], { fasting } = body;
+    if (!validFasting(fasting)) return answer(400, { error: 'values' });
     if (action === 'on') {
       const { zone, morning, evening, kept } = body;
       if (!validZone(zone) || !validTime(morning) || !validTime(evening) || !validDay(kept)) return answer(400, { error: 'values' });
       if (!device && Object.keys(devices).length >= MAX_DEVICES) return answer(409, { error: 'full' });
       const next = Object.fromEntries(SLOTS.filter(slot => body[slot]).map(slot => [slot, { at: nextAt(now, zone, body[slot]) }]));
       devices[endpoint] = { zone, morning, evening, kept, next };
+      this.plan(devices[endpoint], fasting, now);
     } else if (action === 'off') {
       delete devices[endpoint];
     } else {
@@ -87,6 +94,7 @@ export class Reminders extends DurableObject {
       if (action === 'kept') {
         if (!validDay(body.kept)) return answer(400, { error: 'values' });
         device.kept = body.kept;
+        this.plan(device, fasting, now);
       } else {
         const status = await this.push(endpoint);
         if (status === 404 || status === 410) { await this.forget(endpoint); return answer(404, { error: 'unknown' }); }
@@ -94,7 +102,16 @@ export class Reminders extends DurableObject {
       }
     }
     await this.save(devices);
-    return answer(200, { ok: true });
+    return answer(200, { ok: true, fasting: true }); // tells the app that this sender knows the stopwatch
+  }
+
+  // A new moment replaces the one before; `null` takes it back.
+  plan(device, fasting, now) {
+    if (!fasting) return;
+    for (const slot of MOMENTS) {
+      if (fasting[slot] > now) device.next[slot] = { at: fasting[slot] };
+      else delete device.next[slot];
+    }
   }
 
   async save(devices) {
@@ -121,7 +138,9 @@ export class Reminders extends DurableObject {
     const now = Date.now(), due = [];
     for (const [endpoint, device] of Object.entries(this.devices)) {
       const open = device.kept !== localDate(now, device.zone); // nothing entered yet today
-      for (const slot of SLOTS) if (device.next[slot]?.at <= now) due.push({ endpoint, slot, send: open && now - (device.next[slot].since ?? device.next[slot].at) < LATE_MS });
+      for (const [slot, { at, since = at }] of Object.entries(device.next)) {
+        if (at <= now) due.push({ endpoint, slot, send: (open || MOMENTS.includes(slot)) && now - since < LATE_MS });
+      }
     }
     for (const item of due) item.status = item.send ? await this.push(item.endpoint) : 200;
     // Read again: while sending, a device may have changed its times or signed out.
@@ -133,7 +152,8 @@ export class Reminders extends DurableObject {
       else if (status === 0 || status === 429 || status >= 500) device.next[slot] = { at: now + RETRY_MS, since: planned.since ?? planned.at };
       else {
         if (status >= 300) console.warn('push refused', status);
-        device.next[slot] = { at: nextAt(now, device.zone, device[slot]) };
+        if (MOMENTS.includes(slot)) delete device.next[slot];
+        else device.next[slot] = { at: nextAt(now, device.zone, device[slot]) };
       }
     }
     await this.save(devices);

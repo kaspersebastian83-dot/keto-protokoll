@@ -2,7 +2,7 @@
 //
 // Keep CACHE_NAME's version synchronized with index.html, package.json, and
 // package-lock.json so each release replaces the old service-worker cache.
-const CACHE_NAME = 'keto-protokoll-v1.30.0';
+const CACHE_NAME = 'keto-protokoll-v1.31.0';
 
 // Written by erinnerung.js, read here while the app is closed. It outlives an update.
 const REMINDER_CACHE = 'keto-erinnerung';
@@ -90,20 +90,38 @@ function reminderText({ kept, evening }, now = new Date()) {
   if (evening ? time >= evening : time >= '17:00') return { title: 'Heute ist noch offen', body: 'Eine Angabe genügt, dann zählt der Tag.', to: 'abend' };
   return { title: 'Morgen-Check', body: 'Ein Wert genügt, dann zählt der Tag.', to: 'morgen-check' };
 }
+// The stopwatch. Its moments are in the note too, so a push that arrives at such a moment or up to a good two hours
+// later belongs to it. The moment is used up then: the evening reminder may ring at the same minute.
+const FASTING_TEXT = {
+  eat: { title: 'Zeit zu essen', body: 'Dein Fastenziel ist erreicht.', to: 'fasten' },
+  fast: { title: 'Zeit zu fasten', body: 'Tippe hier und starte die Stoppuhr.', to: 'fasten' }
+};
+const FASTING_LATE_MS = 130 * 60e3;
+const fastingDue = ({ fasting }, now = Date.now()) => (fasting || []).find(([, at]) => at <= now + 60e3 && now - at < FASTING_LATE_MS);
+async function usedUp(note, moment) {
+  try {
+    const rest = { ...note, fasting: note.fasting.filter(m => m !== moment) };
+    await (await caches.open(REMINDER_CACHE)).put(REMINDER_NOTE, new Response(JSON.stringify(rest), { headers: { 'Content-Type': 'application/json' } }));
+  } catch (e) { /* then the next push may say it once more */ }
+}
 self.addEventListener('push', event => {
-  event.waitUntil(reminderNote().then(note => {
-    const { title, body, to } = reminderText(note);
-    return self.registration.showNotification(title, { body, tag: 'erinnerung', lang: 'de', icon: './icon-192.png', data: { to } });
-  }));
+  event.waitUntil((async () => {
+    const note = await reminderNote(), due = fastingDue(note);
+    if (due) await usedUp(note, due);
+    const { title, body, to } = due ? FASTING_TEXT[due[0]] : reminderText(note);
+    await self.registration.showNotification(title, { body, tag: due ? 'fasten' : 'erinnerung', lang: 'de', icon: './icon-192.png', data: { to } });
+  })());
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   const to = event.notification.data?.to || 'heute';
   const home = new URL('./', self.registration.scope);
-  const target = new URL(`index.html#${to}`, home).href;
+  const target = new URL(`${to === 'fasten' ? 'essen/' : ''}index.html#${to}`, home).href;
   event.waitUntil((async () => {
     const open = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(c => c.url.startsWith(home.href));
-    const page = open.find(c => [home.pathname, `${home.pathname}index.html`].includes(new URL(c.url).pathname));
+    // A page that knows what to do with the message: the one with the stopwatch itself, else Heute.
+    const at = folder => open.find(c => [home.pathname + folder, `${home.pathname}${folder}index.html`].includes(new URL(c.url).pathname));
+    const page = (to === 'fasten' && at('essen/')) || at('');
     try {
       if (page) {
         await page.focus();
